@@ -194,7 +194,7 @@ class DeniedPageTests(TestCase):
             self.assertContains(response, email, status_code=403)
         self.assertContains(response, "Try another account", status_code=403)
         self.assertContains(response, f'action="{reverse("google_login")}', status_code=403)
-        self.assertContains(response, "Back to the home page", status_code=403)
+        self.assertContains(response, '<a class="sa-back" href="/">', status_code=403)
         self.assertFalse(signed_in(self.client))
         return response
 
