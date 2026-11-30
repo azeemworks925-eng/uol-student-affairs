@@ -67,3 +67,22 @@ def personal_summary(update_descriptions):
         return Summary(updates[0])
     noun = "update" if others == 1 else "updates"
     return Summary(updates[0], f"You have {others} other {noun}.")
+
+
+# --- Forms (Polish v2 P2b) ---------------------------------------------------------------------
+
+PILL_LIMIT = 6  # a small choice (at most this many options) is shown as pills, not a dropdown
+
+
+def pill_choices(bound_field, pastel_of=lambda value: "accent"):
+    """A small choice field's options as pills: [{value, label, pastel, checked, id}]. The empty
+    option is left out (a pill is always a real choice). `pastel_of` gets the option's value (for a
+    model choice, the ModelChoiceIteratorValue, whose `.instance` is the object)."""
+    current = str(bound_field.value() or "")
+    pills = []
+    for index, (value, label) in enumerate(bound_field.field.choices):
+        if str(value) == "":
+            continue
+        pills.append({"value": str(value), "label": label, "pastel": pastel_of(value),
+                      "checked": str(value) == current, "id": f"{bound_field.auto_id}_{index}"})
+    return pills

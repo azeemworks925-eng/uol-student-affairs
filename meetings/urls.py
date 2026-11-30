@@ -4,6 +4,7 @@ from . import views
 
 student_patterns = [
     path("", views.student_meetings, name="student_meetings"),
+    path("request/", views.student_meeting_request, name="student_meeting_request"),
     path("month/", views.student_month, name="student_meetings_month"),
     path("week/", views.student_week, name="student_meetings_week"),
     path("<int:pk>/", views.student_meeting_detail, name="student_meeting_detail"),

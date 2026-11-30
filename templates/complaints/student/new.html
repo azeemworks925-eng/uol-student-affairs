@@ -1,35 +1,19 @@
-{% extends "layouts/app.html" %}
-{% load static assets %}
-{# Submit a complaint (DEC-030, DEC-220, DEC-225). The cohort comes from the student's registration, never from this form. #}
-{% block title %}Submit a complaint · UOL Student Affairs{% endblock %}
+{% extends "layouts/form.html" %}
+{# New complaint (DEC-030, DEC-220, DEC-225): the forms pattern. The class comes from the student's registration, never from this form. #}
+{% block title %}New complaint · UOL Student Affairs{% endblock %}
 {% block crumb %}<li>New complaint</li>{% endblock %}
-{% block content %}
-<div class="sa-narrow sa-flow">
-  <header class="sa-page-header">
-    <div>
-      <h1 class="sa-page-title">Submit a complaint</h1>
-      <p class="sa-page-subtitle">Goes to your section's Batch Advisors{% if user.student_profile %} {% include "includes/ui/cohort.html" with record=user.student_profile %}{% endif %}</p>
-    </div>
-  </header>
-
-  <form method="post" class="sa-card" novalidate data-once-submit>
-    {% csrf_token %}
-    {% if form.non_field_errors %}<div class="sa-message sa-message--error mb-3" role="alert">{{ form.non_field_errors|join:" " }}</div>{% endif %}
-    {% include "includes/form_field.html" with field=form.category %}
-    {% if form.has_subcategories %}{% include "includes/form_field.html" with field=form.subcategory wrapper_attrs="data-subcategory-field" %}{% endif %}
-    {% include "includes/form_field.html" with field=form.title %}
-    <div class="sa-notice mb-3" data-duplicate-notice data-similar-url="{% url 'student_complaint_similar' %}"{% if not similar %} hidden{% endif %} role="status">
-      <p class="mb-1"><b>You may have already raised this.</b></p>
-      <p class="sa-small sa-muted mb-2">These open complaints have a similar title. You can add information to one of them, or still submit a new complaint.</p>
-      <ul class="sa-notice-list" data-duplicate-list>
-        {% for item in similar %}<li><a href="{{ item.url }}"><span class="sa-ref">{{ item.reference }}</span> {{ item.title }}</a></li>{% endfor %}
-      </ul>
-    </div>
-    {% include "includes/form_field.html" with field=form.description %}
-    <div class="sa-form-actions">
-      <button type="submit" class="btn btn-sa-primary btn-lg" data-submit-label="Submitting…">Submit complaint</button>
-    </div>
-  </form>
-</div>
+{% block banner %}{% include "includes/ui/banner.html" with title="New complaint" icon="file" pastel="sky" %}{% endblock %}
+{% block form %}
+<form method="post" novalidate data-once-submit data-form>
+  {% csrf_token %}
+  <h2 class="visually-hidden" id="form-card-title">Your complaint</h2>
+  {% if form.non_field_errors %}<div class="sa-message sa-message--error mb-3" role="alert">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+  {% if category_pills %}{% include "includes/ui/choice_pills.html" with field=form.category choices=category_pills %}{% else %}{% include "includes/form_field.html" with field=form.category %}{% endif %}
+  {% if form.has_subcategories %}{% include "includes/form_field.html" with field=form.subcategory wrapper_attrs="data-subcategory-field" %}{% endif %}
+  {% include "includes/form_field.html" with field=form.title %}
+  {% include "includes/form_field.html" with field=form.description %}
+  {% url 'student_complaints' as cancel_url %}
+  {% include "includes/ui/form_actions.html" with label="Send complaint" cancel_url=cancel_url %}
+</form>
 {% endblock %}
-{% block scripts %}<script src="{% versioned 'js/complaints.js' %}" defer></script>{% endblock %}
+{% block side %}{% include "includes/ui/similar.html" %}{% endblock %}

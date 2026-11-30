@@ -17,8 +17,11 @@ from .services import NOTE_REQUIRED, STAFF_TRANSITIONS, eligible_advisors
 TITLE_LIMIT = Complaint._meta.get_field("title").max_length
 
 
-def _textarea(rows, placeholder=""):
-    return forms.Textarea(attrs={"class": "form-control", "rows": rows, "maxlength": TEXT_LIMIT, "placeholder": placeholder})
+def _textarea(rows, placeholder="", counter=False):
+    attrs = {"class": "form-control", "rows": rows, "maxlength": TEXT_LIMIT, "placeholder": placeholder}
+    if counter:  # a live character counter (static/js/app.js) instead of a helper sentence
+        attrs["data-counter"] = ""
+    return forms.Textarea(attrs=attrs)
 
 
 class ComplaintSubmissionForm(AccessibleErrorsMixin, forms.Form):
@@ -40,16 +43,13 @@ class ComplaintSubmissionForm(AccessibleErrorsMixin, forms.Form):
     title = forms.CharField(
         max_length=TITLE_LIMIT,
         strip=True,
-        widget=forms.TextInput(attrs={"class": "form-control", "autocomplete": "off"}),
-        help_text="A short summary, for example “Lab timetable clash on Tuesdays”.",
+        widget=forms.TextInput(attrs={"class": "form-control", "autocomplete": "off", "data-counter": ""}),
         error_messages={"required": "Give your complaint a short title."},
     )
     description = forms.CharField(
         max_length=TEXT_LIMIT,
         strip=True,
-        widget=_textarea(8),
-        help_text="Describe what happened and what you would like to be done. You cannot edit this "
-        "after submitting, but you can add further information later.",
+        widget=_textarea(6, counter=True),
         error_messages={"required": "Describe your complaint."},
     )
 

@@ -1,0 +1,19 @@
+{% extends "layouts/form.html" %}
+{# Request a meeting (DEC-328): the forms pattern. The Batch Advisors confirm, suggest another time or decline. #}
+{% block title %}Request a meeting · UOL Student Affairs{% endblock %}
+{% block crumb %}<li>Request a meeting</li>{% endblock %}
+{% block banner %}{% include "includes/ui/banner.html" with title="Request a meeting" icon="calendar" pastel="mint" %}{% endblock %}
+{% block form %}
+<form method="post" action="{% url 'student_meeting_request' %}" novalidate data-once-submit data-form>
+  {% csrf_token %}
+  <h2 class="visually-hidden" id="form-card-title">Your request</h2>
+  {% if form.non_field_errors %}<div class="sa-message sa-message--error mb-3" role="alert">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+  {% include "includes/form_field.html" with field=form.reason %}
+  <div class="sa-meet-two">
+    {% include "includes/form_field.html" with field=form.date %}
+    {% include "includes/form_field.html" with field=form.time %}
+  </div>
+  {% url 'student_meetings' as cancel_url %}
+  {% include "includes/ui/form_actions.html" with label="Send request" cancel_url=cancel_url %}
+</form>
+{% endblock %}

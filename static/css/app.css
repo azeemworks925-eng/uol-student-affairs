@@ -1770,6 +1770,31 @@ a.sa-bar-row:hover .sa-bar-label { text-decoration: none; }
 .sa-person-row b { display: block; font-size: var(--fs-small); }
 .sa-person-row small { font-size: var(--fs-caption); color: var(--text-3); }
 
+/* ==========================================================================
+   Polish v2 P2b: forms, meetings calendar, people, CR/GR management, configuration
+   ========================================================================== */
+/* Forms (one pattern): a centred card and a sticky helper card; counters; pill choices */
+.sa-form-grid { display: grid; gap: var(--gap); align-items: start; }
+@media (min-width: 992px) {
+  .sa-form-grid { grid-template-columns: minmax(0, 720px) minmax(260px, 300px); justify-content: center; }
+  .sa-form-side { position: sticky; top: calc(var(--sa-topbar-h) + 16px); }
+}
+.sa-form-card .sa-stepper { margin-bottom: var(--s-5); }
+.sa-form-card .sa-form-actions { margin-top: var(--s-2); }
+.js .sa-form-card textarea.form-control { overflow: hidden; resize: none; }
+.sa-counter { margin-top: 4px; text-align: right; font-size: var(--fs-caption); color: var(--text-3); font-variant-numeric: tabular-nums; }
+.sa-counter.is-near { color: var(--amber-ink); }
+.sa-counter.is-over { color: var(--rose-ink); font-weight: 600; }
+.sa-form-tips { display: grid; gap: 10px; justify-items: start; }
+.sa-doodle--m { width: 96px; height: 96px; }
+.sa-tip-list { margin: 0; padding-left: 18px; display: grid; gap: 6px; color: var(--text-2); font-size: var(--fs-small); }
+.sa-similar .sa-ref { font-size: var(--fs-caption); color: var(--text-3); }
+.sa-similar-title { font-size: var(--fs-small); overflow-wrap: anywhere; }
+.sa-similar-actions { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.sa-pill-choices .sa-ws-choice { position: relative; }
+.sa-pill-choices input { position: absolute; opacity: 0; pointer-events: none; }
+.sa-pill-choices .sa-ws-choice:has(input:checked) { background: var(--t-bg); color: var(--t-ink); box-shadow: inset 0 0 0 1.5px var(--t-solid); }
+
 /* ---------- Component gallery (DEBUG only, /dev/ui/) ---------- */
 .sa-gallery { display: grid; gap: var(--gap); }
 .sa-gallery-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }

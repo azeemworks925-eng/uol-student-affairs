@@ -71,9 +71,10 @@ NAVIGATION = {
         (None, [
             NavItem("Home", "home", "student_home"),
             NavItem("Complaints", "file", "student_complaints", also_current=STUDENT_COMPLAINT_VIEWS),
-            NavItem("Student Voice", "voice", "student_voice", also_current=("student_voice_detail",)),
+            NavItem("Student Voice", "voice", "student_voice", also_current=("student_voice_new", "student_voice_detail")),
             NavItem("Meetings", "calendar", "student_meetings",
-                    also_current=("student_meetings_month", "student_meetings_week", "student_meeting_detail")),
+                    also_current=("student_meeting_request", "student_meetings_month", "student_meetings_week",
+                                  "student_meeting_detail")),
             NavItem("Section issues", "hand", "student_section_issues", representative_only=True, bottom_tab=False,
                     also_current=("student_issue_new", "student_issue_detail")),
         ]),
@@ -146,8 +147,8 @@ class CreateAction:
 CREATE_ACTIONS = {
     User.Role.STUDENT: [
         CreateAction("New complaint", "file", "student_complaint_new", pastel="sky"),
-        CreateAction("Voice submission", "voice", "student_voice", "?new=1", pastel="lavender"),
-        CreateAction("Request meeting", "calendar", "student_meetings", "?new=1", pastel="mint"),
+        CreateAction("Voice submission", "voice", "student_voice_new", pastel="lavender"),
+        CreateAction("Request meeting", "calendar", "student_meeting_request", pastel="mint"),
     ],
     User.Role.BATCH_ADVISOR: [CreateAction("Schedule meeting", "calendar", "advisor_meeting_schedule", pastel="mint")],
     User.Role.SUPER_ADMIN: [CreateAction("Add Batch Advisor", "user", "super_admin_staff", "?new=1", pastel="mint")],

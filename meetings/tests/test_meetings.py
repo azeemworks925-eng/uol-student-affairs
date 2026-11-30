@@ -220,7 +220,7 @@ class ValidationTests(MeetingTestCase):
     def test_student_form_refuses_a_past_date(self):
         self.client.force_login(self.student)
         yesterday = timezone.localdate() - timedelta(days=1)
-        response = self.client.post(reverse("student_meetings"), {"reason": REASON, "date": yesterday.isoformat(), "time": "10:00"})
+        response = self.client.post(reverse("student_meeting_request"), {"reason": REASON, "date": yesterday.isoformat(), "time": "10:00"})
         self.assertEqual(response.status_code, 400)
         self.assertContains(response, "Choose a date and time in the future.", status_code=400)
         self.assertEqual(Meeting.objects.count(), 0)
@@ -543,9 +543,9 @@ class PageFlowTests(MeetingTestCase):
     def test_student_requests_through_the_page(self):
         self.client.force_login(self.student)
         day = (timezone.localdate() + timedelta(days=2)).isoformat()
-        response = self.client.post(reverse("student_meetings"), {"reason": REASON, "date": day, "time": "11:30"})
-        self.assertRedirects(response, reverse("student_meetings"))
+        response = self.client.post(reverse("student_meeting_request"), {"reason": REASON, "date": day, "time": "11:30"})
         meeting = Meeting.objects.get()
+        self.assertRedirects(response, reverse("student_meeting_detail", args=[meeting.pk]))
         self.assertEqual(timezone.localtime(meeting.preferred_at).strftime("%H:%M"), "11:30")  # Asia/Karachi
 
     def test_advisor_flow_through_the_pages(self):

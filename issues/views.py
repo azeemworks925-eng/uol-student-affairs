@@ -17,8 +17,9 @@ from django.db.models import Q
 from django.http import Http404
 from django.shortcuts import redirect, render
 from django.urls import reverse
-from django.views.decorators.http import require_http_methods, require_POST
+from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
+from accounts import tones
 from accounts.permissions import batch_advisor_required, student_required, super_admin_required
 from accounts.presentation import cohort_key, varies
 from accounts.representation import can_act_as_representative, current_representative
@@ -27,7 +28,7 @@ from dsa.sorting import merge_sort
 
 from . import services
 from .forms import IssueForm, ResolveForm, ResponseForm
-from .models import CollectiveIssue
+from .models import TITLE_MAX, CollectiveIssue
 from .permissions import get_visible_issue, is_cohort_student, is_current_representative_of, visible_issues
 from .presentation import (
     SUPPORT_OPEN,
@@ -108,6 +109,52 @@ def student_issue_support(request, reference):
     return redirect("student_issue_detail", reference=issue.reference)
 
 
+ISSUE_TIPS = ["One issue that affects the whole section", "Say what happens and how often", "Say what would fix it"]
+
+
+def _write_steps(current):
+    """The Write → Review stepper of the issue form (docs/POLISH_V2.md "Forms")."""
+    return [{"label": label, "tone": tones.RECEIVED, "state": "done" if i < current else "current" if i == current else "upcoming"}
+            for i, label in enumerate(("Write", "Review"))]
+
+
+def _similar_context(user, period, title):
+    """Open issues in the representative's own class with a similar title (the same scope as the
+    review screen's warning), with "Support it instead" where the user may still support one."""
+    issues = services.similar_open_issues(period, title) if title else []
+    supported = supported_ids(user, issues)
+    matches = [{
+        "reference": issue.reference, "title": issue.title,
+        "url": reverse("student_issue_detail", args=[issue.reference]),
+        "status_label": issue.get_status_display(), "tone": tones.tone(issue.status, "issue"),
+        "supported": issue.pk in supported,
+        "support_url": reverse("student_issue_support", args=[issue.reference])
+        if issue.support_is_open and is_cohort_student(user, issue) else "",
+    } for issue in issues]
+    return {"matches": matches, "noun": "issues", "tips": ISSUE_TIPS}
+
+
+def _write_page(request, form, period, status=200):
+    form.fields["title"].widget.attrs["data-similar-url"] = reverse("student_issue_similar")
+    title = form["title"].value() or ""
+    return render(request, "issues/new.html", {
+        "form": form, "period": period, "steps": _write_steps(0),
+        **_similar_context(request.user, period, title.strip()),
+    }, status=status)
+
+
+@student_required
+@require_GET
+def student_issue_similar(request):
+    """The form's side card while the CR or GR types a title: an HTML fragment. A 404 for anyone
+    who may not raise an issue, exactly like the form itself. It changes nothing."""
+    period = can_act_as_representative(request.user)
+    if period is None:
+        raise Http404("No page found.")
+    title = " ".join(request.GET.get("title", "").split())[:TITLE_MAX]
+    return render(request, "includes/ui/similar.html", _similar_context(request.user, period, title))
+
+
 @student_required
 @require_http_methods(["GET", "POST"])
 def student_issue_new(request):
@@ -118,13 +165,13 @@ def student_issue_new(request):
     step = request.POST.get("step", "") if request.method == "POST" else ""
     if step == "edit":  # back from the review screen, keeping what was written
         form = IssueForm(initial={"title": request.POST.get("title", ""), "description": request.POST.get("description", "")})
-        return render(request, "issues/new.html", {"form": form, "period": period})
+        return _write_page(request, form, period)
     if step not in ("review", "publish"):
-        return render(request, "issues/new.html", {"form": IssueForm(), "period": period})
+        return _write_page(request, IssueForm(), period)
 
     form = IssueForm(request.POST)
     if not form.is_valid():
-        return render(request, "issues/new.html", {"form": form, "period": period}, status=400)
+        return _write_page(request, form, period, status=400)
     title, description = form.cleaned_data["title"], form.cleaned_data["description"]
     confirm_error = ""
     if step == "publish":
@@ -136,13 +183,15 @@ def student_issue_new(request):
             except ValidationError as error:
                 confirm_error = " ".join(error.messages)
             else:
-                messages.success(request, f"Your issue was published. Its reference is {issue.reference}.")
+                messages.success(request, f"Your issue was published. Its reference is {issue.reference}.",
+                                 extra_tags="moment")
                 return redirect("student_issue_detail", reference=issue.reference)
         else:
             confirm_error = "Confirm that this issue can't be edited or removed."
     return render(request, "issues/review.html", {
-        "title_text": title, "description_text": description, "period": period,
-        "similar": services.similar_open_issues(period, title), "confirm_error": confirm_error,
+        "title_text": title, "description_text": description, "period": period, "steps": _write_steps(1),
+        "confirm_error": confirm_error,
+        **_similar_context(request.user, period, title),
     }, status=400 if confirm_error else 200)
 
 

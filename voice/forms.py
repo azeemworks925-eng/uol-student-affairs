@@ -9,7 +9,7 @@ from .models import LENGTH_MESSAGE, TEXT_MAX, TEXT_MIN, Submission
 
 class SubmissionForm(AccessibleErrorsMixin, forms.Form):
     type = forms.ChoiceField(
-        label="What would you like to share?",
+        label="Type",
         choices=Submission.Type.choices,
         widget=forms.RadioSelect(attrs={"class": "form-check-input"}),
         error_messages={"required": "Choose Idea, Question or Feedback.", "invalid_choice": "Choose Idea, Question or Feedback."},
@@ -19,8 +19,8 @@ class SubmissionForm(AccessibleErrorsMixin, forms.Form):
         min_length=TEXT_MIN,
         max_length=TEXT_MAX,
         strip=True,
-        widget=forms.Textarea(attrs={"class": "form-control", "rows": 4}),
-        help_text=f"{TEXT_MIN} to {TEXT_MAX} characters. You cannot edit it after sending.",
+        # A live counter (static/js/app.js) instead of a helper sentence.
+        widget=forms.Textarea(attrs={"class": "form-control", "rows": 5, "data-counter": "", "data-min": TEXT_MIN}),
         error_messages={"required": "Write your message.", "min_length": LENGTH_MESSAGE, "max_length": LENGTH_MESSAGE},
     )
 

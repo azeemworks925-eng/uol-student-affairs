@@ -1,0 +1,27 @@
+{% comment %}
+  The form side card while the title is typed (Polish v2 "Live duplicate check"): open items with a
+  similar title (dsa/edit_distance.py, 0.6), each with "View" and, for section issues the student
+  can still support, "Support it instead". Nothing similar: the tips card.
+  Rendered on the form page and returned on its own by the similar-items endpoints.
+  matches: [{reference, title, url, status_label, tone, support_url, supported}]; noun; tips.
+{% endcomment %}
+{% if matches %}
+<section class="sa-card sa-similar" aria-labelledby="similar-title" role="status">
+  {% include "includes/ui/card_head.html" with title="Similar "|add:noun id="similar-title" %}
+  <ul class="sa-mini-list">
+    {% for item in matches %}
+    <li>
+      <span class="sa-ref">{{ item.reference }}</span>
+      <b class="sa-similar-title">{{ item.title }}</b>
+      <div class="sa-mini-meta">
+        {% if item.status_label %}<span class="sa-status sa-tone--{{ item.tone }}">{{ item.status_label }}</span>{% endif %}
+        <span class="sa-similar-actions">
+          <a class="btn btn-sa-secondary btn-sm" href="{{ item.url }}">View</a>
+          {% if item.supported %}{% include "includes/ui/pill.html" with label="Supported ✓" tone="resolved" %}{% elif item.support_url %}<form method="post" action="{{ item.support_url }}">{% csrf_token %}<button type="submit" class="btn btn-sa-primary btn-sm">Support it instead</button></form>{% endif %}
+        </span>
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% else %}{% include "includes/ui/form_tips.html" %}{% endif %}

@@ -28,11 +28,11 @@ def _time_field(label):
     )
 
 
-def _reason_field(label, help_text):
+def _reason_field(label):
+    # A live counter (static/js/app.js) instead of a helper sentence.
     return forms.CharField(
         label=label, min_length=REASON_MIN, max_length=REASON_MAX, strip=True,
-        widget=forms.Textarea(attrs={"class": "form-control", "rows": 3}),
-        help_text=help_text,
+        widget=forms.Textarea(attrs={"class": "form-control", "rows": 3, "data-counter": ""}),
         error_messages={"required": "Write the reason for the meeting.", "min_length": REASON_MESSAGE,
                         "max_length": REASON_MESSAGE},
     )
@@ -53,8 +53,7 @@ class FutureTimeMixin:
 
 
 class RequestForm(FutureTimeMixin, AccessibleErrorsMixin, forms.Form):
-    reason = _reason_field("Why would you like to meet?",
-                           f"{REASON_MIN} to {REASON_MAX} characters. Only you, your Batch Advisors and the Super Admin can read it.")
+    reason = _reason_field("Why would you like to meet?")
     date = _date_field("Preferred date")
     time = _time_field("Preferred time")
 
@@ -113,7 +112,7 @@ class ScheduleForm(SlotForm):
         widget=forms.Select(attrs={"class": "form-select"}),
         error_messages={"required": "Choose a student.", "invalid_choice": "Choose a student from your cohorts."},
     )
-    reason = _reason_field("Purpose of the meeting", f"{REASON_MIN} to {REASON_MAX} characters. The student can read this.")
+    reason = _reason_field("Purpose of the meeting")
 
     def __init__(self, *args, advisor, **kwargs):
         super().__init__(*args, **kwargs)

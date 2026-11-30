@@ -15,13 +15,13 @@ from django.contrib import messages
 from django.core.exceptions import ValidationError
 from django.core.paginator import Paginator
 from django.db.models import Count, Max, Q
-from django.http import JsonResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from accounts.permissions import student_required
-from accounts.presentation import cohort_key, varies
+from accounts.presentation import PILL_LIMIT, cohort_key, pill_choices, varies
+from accounts.tones import category_pastel
 
 from . import services
 from .forms import CancellationRequestForm, ComplaintSubmissionForm, FurtherInformationForm, StillNotResolvedForm
@@ -52,20 +52,29 @@ def _field_errors(form, error):
 
 
 def _similar_complaints(student, title):
-    """For the non-blocking duplicate warning (DEC-225): the student's own open complaints with
-    a similar title, from services.possible_duplicates. Only reference and title."""
+    """For the non-blocking duplicate check (DEC-225): the student's own open complaints with a
+    similar title, from services.possible_duplicates (dsa.edit_distance). Never anyone else's."""
     return [
-        {"reference": c.reference, "title": c.title, "url": reverse("student_complaint_detail", args=[c.reference])}
+        {"reference": c.reference, "title": c.title, "url": reverse("student_complaint_detail", args=[c.reference]),
+         "status_label": c.get_status_display(), "tone": status_tone(c.status)}
         for c in services.possible_duplicates(student, title)
     ]
+
+
+COMPLAINT_TIPS = ["One concern per complaint", "Say what happened and when", "Say what would fix it"]
+
+
+def _similar_context(student, title):
+    return {"matches": _similar_complaints(student, title), "noun": "complaints", "tips": COMPLAINT_TIPS}
 
 
 @student_required
 @require_GET
 def complaint_similar(request):
-    """The duplicate warning's data while the student types a title. It changes nothing."""
+    """The form's side card while the student types a title: an HTML fragment, scoped exactly like
+    the duplicate warning (the student's own open complaints). It changes nothing."""
     title = request.GET.get("title", "")[:Complaint._meta.get_field("title").max_length]
-    return JsonResponse({"matches": _similar_complaints(request.user, title)})
+    return render(request, "includes/ui/similar.html", _similar_context(request.user, title))
 
 
 @student_required
@@ -87,12 +96,16 @@ def complaint_new(request):
         except ValidationError as error:
             _apply_service_errors(form, error)
         else:
-            messages.success(request, f"Your complaint was submitted. Its reference is {complaint.reference}.")
+            messages.success(request, f"Your complaint was submitted. Its reference is {complaint.reference}.", extra_tags="moment")
             return redirect("student_complaint_detail", reference=complaint.reference)
+    categories = form.fields["category"].queryset
+    form.fields["title"].widget.attrs["data-similar-url"] = reverse("student_complaint_similar")
     return render(request, "complaints/student/new.html", {
         "form": form,
-        # After a failed submit the warning is already there, even without JavaScript.
-        "similar": _similar_complaints(request.user, request.POST.get("title", "")) if form.is_bound else [],
+        "category_pills": (pill_choices(form["category"], lambda value: category_pastel(value.instance))
+                           if len(categories) <= PILL_LIMIT else None),
+        # After a failed submit the similar complaints are already there, even without JavaScript.
+        **_similar_context(request.user, request.POST.get("title", "") if form.is_bound else ""),
     })
 
 

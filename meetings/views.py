@@ -17,7 +17,7 @@ from django.utils import timezone
 from django.views.decorators.http import require_http_methods, require_POST
 
 from accounts.permissions import batch_advisor_required, student_required, super_admin_required
-from accounts.presentation import cohort_key, varies
+from accounts.presentation import cohort_key, pill_choices, varies
 from complaints.presentation import current_post
 from complaints.workspace import advisor_cohorts, cohort_value
 from dsa.sorting import merge_sort
@@ -83,19 +83,32 @@ def _history(meeting, *, staff):
 
 # --- Student ---------------------------------------------------------------------------------
 
+REQUEST_TIPS = ["Say what you would like to discuss", "Your Batch Advisor confirms or suggests a time", "Times are Pakistan time"]
+SCHEDULE_TIPS = ["Confirmed straight away; the student is notified", "Times are Pakistan time"]
+
+
 @student_required
 @require_http_methods(["GET", "POST"])
-def student_meetings(request):
+def student_meeting_request(request):
+    """Request a meeting (the forms pattern). Sent: the meeting's page and a toast."""
     form = RequestForm(request.POST if request.method == "POST" else None)
     if request.method == "POST" and form.is_valid():
         try:
-            services.request_meeting(request.user, reason=form.cleaned_data["reason"],
-                                     preferred_at=form.cleaned_data["starts_at"])
+            meeting = services.request_meeting(request.user, reason=form.cleaned_data["reason"],
+                                               preferred_at=form.cleaned_data["starts_at"])
         except ValidationError as error:
             _add_service_errors(form, error)
         else:
-            messages.success(request, "Request sent. Your Batch Advisors can now see it.")
-            return redirect("student_meetings")
+            messages.success(request, "Request sent. Your Batch Advisors can now see it.", extra_tags="moment")
+            return redirect("student_meeting_detail", pk=meeting.pk)
+    return render(request, "meetings/request.html", {"form": form, "tips": REQUEST_TIPS},
+                  status=400 if form.is_bound else 200)
+
+
+@student_required
+def student_meetings(request):
+    if request.GET.get("new"):  # older links (?new=1) open the form page
+        return redirect("student_meeting_request")
     visible = visible_meetings(request.user).select_related("advisor", "semester", "section").order_by()
     status = _status(request)
     own = decorate(list(visible.filter(status=status) if status else visible), request.user)
@@ -107,14 +120,12 @@ def student_meetings(request):
         ("Past and closed", closed),
     ]
     return render(request, "meetings/student.html", {
-        "form": form,
         "groups": [(title, items) for title, items in groups if items],
         "total": visible.count(),
         "stats": meeting_stats(visible),
         **_list_context(request, status),
         "view_urls": VIEW_URLS["student_meetings"],
-        "open_new": form.is_bound or bool(request.GET.get("new")),
-    }, status=400 if form.is_bound else 200)
+    })
 
 
 def _student_detail(request, meeting, cancel_form=None, status=200):
@@ -345,7 +356,8 @@ def advisor_schedule(request):
                 return redirect("advisor_meeting_detail", pk=meeting.pk)
     invalid = form.is_bound and bool(form.errors)
     return render(request, "meetings/schedule.html", {
-        "form": form, "overlap_warnings": warnings, "overlap_token": token,
+        "form": form, "overlap_warnings": warnings, "overlap_token": token, "tips": SCHEDULE_TIPS,
+        "duration_pills": pill_choices(form["duration"]),
     }, status=400 if invalid else 200)
 
 
