@@ -25,45 +25,21 @@
 
   {% elif card.state == "represented" %}
   <div class="sa-rep-actions">
-    {% for post, form in card.replace_forms %}
-    <details class="sa-rep-action"{% if card.open_form == post %} open{% endif %}>
-      <summary class="btn btn-sa-secondary btn-sm">Replace {% if post == "cr" %}CR{% else %}GR{% endif %}</summary>
-      <div class="sa-rep-action-body">
-        {% if card.candidates %}
-        <form method="post" action="{% url scope.replace_url_name card.cohort.key post %}" novalidate data-once-submit>
-          {% csrf_token %}
-          {% if form.non_field_errors %}<div class="sa-message sa-message--error mb-3" role="alert">{{ form.non_field_errors|join:" " }}</div>{% endif %}
-          {{ form.expected_period }}
-          {% include "includes/form_field.html" with field=form.person hide_optional=True %}
-          <button type="submit" class="btn btn-sa-primary btn-sm" data-submit-label="Replacing…">Replace {% if post == "cr" %}CR{% else %}GR{% endif %}</button>
-        </form>
-        {% else %}
-        <p class="sa-small mb-0">No other active student of this class is free.</p>
-        {% endif %}
-      </div>
-    </details>
-    {% endfor %}
+    {% if card.candidates %}
+    <a class="btn btn-sa-secondary btn-sm" href="{% url scope.pick_url_name card.cohort.key 'cr' %}">Replace CR</a>
+    <a class="btn btn-sa-secondary btn-sm" href="{% url scope.pick_url_name card.cohort.key 'gr' %}">Replace GR</a>
+    {% else %}
+    <p class="sa-small mb-0">No other active student of this class is free.</p>
+    {% endif %}
   </div>
 
+  {% elif card.candidates|length >= 2 %}
+  <a class="sa-rep-post sa-rep-slot sa-rep-slot-head" href="{% url scope.pick_url_name card.cohort.key 'cr' %}"><svg class="sa-i" aria-hidden="true" focusable="false"><use href="#i-plus"/></svg>Appoint CR and GR</a>
   {% else %}
-  <details class="sa-rep-post sa-rep-slot"{% if card.open_form == "appoint" %} open{% endif %}>
-    <summary class="sa-rep-slot-head"><svg class="sa-i" aria-hidden="true" focusable="false"><use href="#i-plus"/></svg>Appoint CR and GR</summary>
-    {% if card.candidates|length >= 2 %}
-    {% with form=card.forms.appoint %}
-    <form method="post" action="{% url scope.appoint_url_name card.cohort.key %}" class="sa-rep-appoint" novalidate data-once-submit>
-      {% csrf_token %}
-      {% if form.non_field_errors %}<div class="sa-message sa-message--error mb-3" role="alert">{{ form.non_field_errors|join:" " }}</div>{% endif %}
-      <div class="sa-rep-appoint-fields">
-        {% include "includes/form_field.html" with field=form.cr hide_optional=True %}
-        {% include "includes/form_field.html" with field=form.gr hide_optional=True %}
-      </div>
-      <button type="submit" class="btn btn-sa-primary" data-submit-label="Appointing…">Appoint CR and GR</button>
-    </form>
-    {% endwith %}
-    {% else %}
+  <div class="sa-rep-post sa-rep-slot">
+    <p class="sa-rep-slot-head mb-0"><svg class="sa-i" aria-hidden="true" focusable="false"><use href="#i-plus"/></svg>Appoint CR and GR</p>
     <p class="sa-small mb-0">Needs two active students of this class who hold no other post{% if card.candidates %}; there is {{ card.candidates|length }}{% else %}; there are none{% endif %}.</p>
-    {% endif %}
-  </details>
+  </div>
   {% endif %}
 
   {% if card.history %}

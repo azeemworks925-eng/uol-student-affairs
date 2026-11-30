@@ -718,6 +718,44 @@
     check();
   });
 
+  // --- CR/GR picker (P4b, DEC-351): instant trie search and the "Current → New" strip ---------
+  // The server answers ?format=json with the ids that match (accounts.people.matching_students);
+  // cards not in it are hidden. Without JavaScript the search is a plain GET form.
+  each("[data-pick]", function (root) {
+    var input = root.querySelector("[data-pick-q]");
+    var search = root.querySelector("[data-pick-search]");
+    var none = root.querySelector("[data-pick-none]");
+    var chosen = root.querySelector("[data-pick-new]");
+    var hint = root.querySelector("[data-pick-empty]");
+    var items = root.querySelectorAll("[data-pick-list] > li");
+    root.addEventListener("change", function (event) {
+      if (event.target.type !== "radio" || !chosen) return;
+      chosen.textContent = event.target.getAttribute("data-name");
+      if (hint) hint.hidden = true;
+    });
+    if (!input || !search || !window.fetch || !items.length) return;
+    search.addEventListener("submit", function (event) { event.preventDefault(); });
+    var timer = null, latest = 0;
+    input.addEventListener("input", function () {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(function () {
+        var request = ++latest;
+        window.fetch(search.getAttribute("data-pick-search") + encodeURIComponent(input.value.trim()), { credentials: "same-origin" })
+          .then(function (response) { return response.ok ? response.json() : null; })
+          .then(function (data) {
+            if (!data || request !== latest) return;
+            var shown = 0;
+            Array.prototype.forEach.call(items, function (item) {
+              item.hidden = data.ids.indexOf(parseInt(item.getAttribute("data-id"), 10)) < 0;
+              if (!item.hidden) shown += 1;
+            });
+            if (none) none.hidden = shown > 0;
+          })
+          .catch(function () { /* the full list stays */ });
+      }, 150);
+    });
+  });
+
   // --- Sticky side panel taller than the window: it sticks by its bottom edge ------------------
   var panel = document.querySelector("[data-sticky-panel]");
   function placePanel() {

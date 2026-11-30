@@ -107,21 +107,27 @@ def student_display(rows):
     return rows
 
 
+def matching_students(people, query):
+    """The user ids, from (user id, full name, SAP ID) triples, whose full name, a word of their
+    name, or SAP ID starts with the query (trie). Shared by the Students page and the CR/GR
+    picker (P4b)."""
+    trie = Trie()
+    for pk, full_name, sap_id in people:
+        name = " ".join((full_name or "").split())
+        if name:
+            trie.insert(name, pk)
+            for word in name.split(" ")[1:]:
+                trie.insert(word, pk)
+        if sap_id:
+            trie.insert(sap_id, pk)
+    return set(trie.starts_with(" ".join((query or "").split())))
+
+
 def search_students(rows, query):
     """Rows whose full name, a word of their name, or SAP ID starts with the query (trie)."""
-    query = " ".join((query or "").split())
-    if not query:
+    if not " ".join((query or "").split()):
         return rows
-    trie = Trie()
-    for row in rows:
-        name = " ".join((row.user.full_name or "").split())
-        if name:
-            trie.insert(name, row.user.pk)
-            for word in name.split(" ")[1:]:
-                trie.insert(word, row.user.pk)
-        if row.sap_id:
-            trie.insert(row.sap_id, row.user.pk)
-    found = set(trie.starts_with(query))
+    found = matching_students([(row.user.pk, row.user.full_name, row.sap_id) for row in rows], query)
     return [row for row in rows if row.user.pk in found]
 
 
