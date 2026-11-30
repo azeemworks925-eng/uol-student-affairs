@@ -101,6 +101,10 @@ class NoCohortWordingTests(TestCase):
                 self.assertEqual(problems, [])
 
     def test_the_class_chip_keeps_the_full_class_in_its_tooltip(self):
-        self.client.force_login(User.objects.get(email="12345678@student.uol.edu.pk"))
-        html = self.client.get("/student/complaints/CMP-2026-00001/").content.decode()
+        from complaints.models import Complaint
+
+        student = User.objects.get(email="12345678@student.uol.edu.pk")
+        self.client.force_login(student)
+        reference = Complaint.objects.filter(student=student).first().reference
+        html = self.client.get(f"/student/complaints/{reference}/").content.decode()
         self.assertIn('class="sa-cohort" title="DEMO', html)  # a CSS class name, not wording
