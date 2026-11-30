@@ -1,0 +1,9 @@
+{% extends "layouts/auth.html" %}
+{# Error page (400): the compact card. Rendered without a request for some errors, so it uses no context. #}
+{% block title %}Something went wrong · UOL Student Affairs{% endblock %}
+{% block doodle %}error-404{% endblock %}
+{% block content %}
+  <h1 class="sa-auth-title">Something went wrong</h1>
+  <p class="sa-auth-line">The request couldn't be read. Go back and try again.</p>
+  <a class="btn btn-sa-primary btn-lg" href="{% url 'home' %}">Go home</a>
+{% endblock %}
