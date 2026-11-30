@@ -12,6 +12,29 @@ Rules:
 
 ---
 
+## 2026-11-30 — Polish v2, Prompt 2a: pages (homes, lists, detail pages)
+
+Branch `feat/polish-v2-pages-a`, created from `main` at `11660e6`. No new dependencies and no migrations. Decisions DEC-339 (small-cohort suppression removed; amends DEC-315, DEC-318 and DEC-319) and DEC-340 (the P2a page model).
+
+**What was done**
+
+- New shared components: stat tabs, a list bar (status tabs, List / Cards toggle, “3 | 4 per row”, remembered), active filter pills with “Reset · N”, a detail hero with the stepper, a donut chart and a date block. `chart_grid`, `chart_stacked` and the greeting partial are retired.
+- Homes for all four roles: a Tier 1 hero and a 12-column bento. Super Admin: stats, weekly complaints chart, resolved / open donut, category and section bars, anonymous recent activity. Batch Advisor: “Next complaint” hero (`dsa/heap.py`) or “All caught up”, per-cohort bars, meetings, activity, Voice and issues waiting. Student and CR/GR: hero actions replace Quick access; complaints, meetings, updates, Voice answers and Your section. Each shared stat has one function in `accounts/dashboards.py`.
+- Lists for complaints, section issues, Student Voice, meetings and the staff workspaces: Tier 2 banner, stat cards as filter tabs, status tabs, filter bar, `list_row` / `card_item`, one empty state; a column every row shares is hidden.
+- Detail pages for complaints, section issues, Student Voice and meetings on the section issue model: status-tinted hero with stepper, toned timeline, sticky action and details cards, “View only” for oversight roles.
+- Page titles and breadcrumbs match the sidebar (the student “My submissions” page is “Complaints”).
+- Super Admin Overview: the heatmap and all small-cohort suppression (planner, hidden and withheld states, legend, footer and their tests) are removed.
+- `static/css/app.css`: 169 unreferenced selectors deleted (171.8 KB at its peak on the branch, 155.4 KB at the end; 153.8 KB on `main` before P2a). A full consolidation is recorded as known debt in `STATUS.md`.
+- Visual-check fixes: the “Add to Google Calendar” pill wraps in narrow home cards; on phones the filter bar wraps (search on its own line) instead of scrolling, so opened dropdowns are no longer clipped, and the bar sits above the list; banner actions go under the title on phones.
+- Docs: `POLISH_V2.md` now reads “Build: 28 Nov – final submission”; `STATUS.md` updated.
+
+**Verified**
+
+- Full test suite at `a62a358`: MySQL 8.0, 1175 passed; CI SQLite settings, 1140 passed and 35 skipped.
+- Visual check on a throwaway SQLite copy of the demo data: every changed page at 1280×800, 1100×800 and 360×740 in light and dark before the session paused; after the fixes, the four homes, the advisor complaints list and a complaint detail at 1280×800 and 360×740 in light.
+
+---
+
 ## 2026-11-28 — Polish v2, Prompt 1: foundation
 
 Branch `feat/polish-v2-foundation`, created from `main` at `4ec60db`. No new dependencies and no migrations. Decisions DEC-332 to DEC-338 (amending DEC-301 and DEC-330; resolving O30 and O34).

@@ -1,6 +1,6 @@
 # Polish v2 — Design spec (owner-approved, 24 Nov 2026)
 
-Source of truth for the four Polish v2 sessions (P1 Foundation, P2 Pages, P3 Doodles + auth, P4 Logic). Freeze: **Thursday 26 Nov, 01:00**. If time runs out, unfinished items are cut cleanly — nothing half-built ships.
+Source of truth for the four Polish v2 sessions (P1 Foundation, P2 Pages, P3 Doodles + auth, P4 Logic). Build: **28 Nov – final submission**. If time runs out, unfinished items are cut cleanly — nothing half-built ships.
 
 ## Global rules (every page, every role)
 - **Consistency first:** one thoughtful product, not three things glued together. Same components, spacing, radii, motion and colours on every page and role.
