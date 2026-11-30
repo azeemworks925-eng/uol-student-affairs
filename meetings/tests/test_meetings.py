@@ -52,9 +52,9 @@ class MeetingTestCase(TestCase):
         cls.outsider = make_student("70000009@student.uol.edu.pk", academics=cls.academics, cohort=cls.other_cohort,
                                     full_name="Other Section")
         cls.advisor = make_advisor(cohorts=[cls.cohort], full_name="First Advisor")
-        cls.co_advisor = make_advisor("co@uol.edu.pk", cohorts=[cls.cohort], full_name="Second Advisor")
-        cls.other_advisor = make_advisor("other@uol.edu.pk", cohorts=[cls.other_cohort], full_name="Other Advisor")
-        cls.near_advisor = make_advisor("near@uol.edu.pk", cohorts=[cohort(cls.academics, semester="other_semester")],
+        cls.co_advisor = make_advisor("co@se.uol.edu.pk", cohorts=[cls.cohort], full_name="Second Advisor")
+        cls.other_advisor = make_advisor("other@se.uol.edu.pk", cohorts=[cls.other_cohort], full_name="Other Advisor")
+        cls.near_advisor = make_advisor("near@se.uol.edu.pk", cohorts=[cohort(cls.academics, semester="other_semester")],
                                         full_name="Near Advisor")
         cls.admin = make_super_admin()
 
@@ -665,7 +665,7 @@ class SeedTests(TestCase):
         call_command("seed_demo", stdout=StringIO())
         request = Meeting.objects.get(status=Status.REQUESTED, reason__startswith="I would like advice on choosing")
         advisor = Meeting.objects.get(reason__startswith="Let us review your elective").advisor
-        self.assertEqual(advisor.email, "demo.advisor@uol.edu.pk")
+        self.assertEqual(advisor.email, "demo.advisor@se.uol.edu.pk")
         self.assertEqual(len(overlap_warnings(advisor, request.preferred_at, 30)), 2)
 
     @override_settings(DEBUG=True, DEMO_STAFF_EMAILS=["head@example.com", "teacher@example.com"])

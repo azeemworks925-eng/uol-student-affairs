@@ -152,7 +152,7 @@ class AdvisorHomeTests(TestCase):
     def setUpTestData(cls):
         cls.academics = make_academics()
         cls.advisor = make_advisor(cohorts=[cohort(cls.academics), cohort(cls.academics, section="other_section")])
-        cls.unassigned = make_advisor("advisor2@uol.edu.pk")
+        cls.unassigned = make_advisor("advisor2@se.uol.edu.pk")
 
     def test_sidebar_and_assigned_cohorts(self):
         self.client.force_login(self.advisor)
@@ -204,7 +204,8 @@ class SuperAdminHomeTests(TestCase):
         sidebar = self.html[self.html.index('<aside class="sa-sidebar"'):self.html.index("</aside>")]
         labels = re.findall(r'<a class="sa-nav-link" href="[^"]+"[^>]*>.*?</svg><span class="sa-nav-text">([^<]+)</span></a>', sidebar)
         self.assertEqual(labels, ["Overview", "Complaints", "Collective Issues", "Student Voice", "Meetings", "Students", "Staff",
-                                  "CR/GR Management", "Academic Structure", "Academic Terms", "Complaint Categories"])
+                                  "CR/GR Management", "Academic Structure", "Academic Terms", "Complaint Categories",
+                                  "Departments"])
         for text in ("Calendar", *UNBUILT_WORDING):
             self.assertNotIn(text, self.html)
 

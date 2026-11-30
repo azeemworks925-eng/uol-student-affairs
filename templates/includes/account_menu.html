@@ -1,4 +1,4 @@
-{% load ui %}{# Avatar menu: name, email, role (and cohort for students), theme, and Sign out (the existing POST). #}
+{% load ui %}{# Avatar menu: name, email, role (and cohort for students), theme, Edit name (DEC-348) and Sign out (the existing POST). #}
 <details class="sa-pop sa-account" data-pop>
   <summary class="sa-iconbtn sa-account-btn" aria-label="Account menu for {{ user.get_full_name }}">
     {% include "includes/ui/avatar.html" with name=user.get_full_name %}
@@ -14,6 +14,7 @@
       </div>
     </div>
     {% if sa_show_theme_toggle %}<div class="sa-account-theme"><span>Theme</span>{% include "includes/ui/theme_toggle.html" %}</div>{% endif %}
+    <a class="sa-menu-item" href="{% url 'account_name' %}"><svg class="sa-i" aria-hidden="true" focusable="false"><use href="#i-edit"/></svg>Edit name</a>
     <form method="post" action="{% url 'account_logout' %}">
       {% csrf_token %}
       <button class="sa-menu-item sa-menu-item--danger" type="submit"><svg class="sa-i" aria-hidden="true" focusable="false"><use href="#i-signout"/></svg>Sign out</button>

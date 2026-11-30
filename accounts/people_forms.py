@@ -1,6 +1,7 @@
 """Forms for the Super Admin's People pages. They shape input; the services decide (DEC-330)."""
 
 from django import forms
+from django.urls import reverse
 from django.db.models import Q
 
 from academics.models import Batch, Section, Semester
@@ -120,14 +121,21 @@ def active_cohort_choices():
 class StaffCreateForm(AccessibleErrorsMixin, forms.Form):
     role = forms.ChoiceField(choices=[(User.Role.BATCH_ADVISOR, "Batch Advisor"), (User.Role.SUPER_ADMIN, "Super Admin")],
                              widget=forms.HiddenInput)
-    full_name = forms.CharField(max_length=150, widget=forms.TextInput(attrs={"class": "form-control", "autocomplete": "off"}))
-    email = forms.EmailField(label="Official email", help_text="They sign in with Google using this address. No password is set.",
-                             widget=forms.EmailInput(attrs={"class": "form-control", "autocomplete": "off"}))
+    # The email comes first: typing it fills the name with the suggestion (DEC-348), which stays
+    # editable. Left empty, the service uses the suggestion too.
+    email = forms.EmailField(label="Department email", help_text="name@<code>.uol.edu.pk. They sign in with Google; no password is set.",
+                             widget=forms.EmailInput(attrs={"class": "form-control", "autocomplete": "off",
+                                                            "aria-describedby": "staff-email-status"}))
+    full_name = forms.CharField(max_length=150, required=False, help_text="Suggested from the email. Google's name replaces it "
+                                                                         "on the first sign-in unless you change it.",
+                                widget=forms.TextInput(attrs={"class": "form-control", "autocomplete": "off",
+                                                              "data-suggested-name": ""}))
     cohorts = forms.MultipleChoiceField(required=False, label="Classes", widget=forms.CheckboxSelectMultiple)
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["cohorts"].choices = active_cohort_choices()
+        self.fields["email"].widget.attrs["data-email-check-url"] = reverse("super_admin_staff_email_check")
 
     def clean(self):
         cleaned = super().clean()

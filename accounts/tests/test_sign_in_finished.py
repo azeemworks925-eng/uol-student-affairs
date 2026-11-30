@@ -207,8 +207,8 @@ class DeniedPageTests(TestCase):
         self.assert_denied(google_claims(email), "wrong_email", email)
 
     def test_staff_email_with_no_account(self):
-        response = self.assert_denied(google_claims("new.teacher@uol.edu.pk"), "staff_not_set_up", "new.teacher@uol.edu.pk")
-        self.assertContains(response, escape("Your staff account hasn't been set up yet. Contact the Super Admin."),
+        response = self.assert_denied(google_claims("new.teacher@se.uol.edu.pk"), "staff_not_set_up", "new.teacher@se.uol.edu.pk")
+        self.assertContains(response, escape("Your account isn't set up yet. Ask your department's Super Admin."),
                             status_code=403)
         self.assertFalse(User.objects.exists())
 
@@ -324,7 +324,7 @@ class SeedDemoStaffTests(TestCase):
         self.assertTrue(advisor.is_batch_advisor)
         self.assertEqual(set(AdvisorAssignment.objects.filter(advisor=advisor).values_list("section__name", flat=True)),
                          {"DEMO-A", "DEMO-B"})
-        for existing in ("demo.admin@uol.edu.pk", "demo.advisor@uol.edu.pk", "12345678@student.uol.edu.pk"):
+        for existing in ("demo.admin@se.uol.edu.pk", "demo.advisor@se.uol.edu.pk", "12345678@student.uol.edu.pk"):
             self.assertTrue(User.objects.filter(email=existing).exists())
         users, assignments = User.objects.count(), AdvisorAssignment.objects.count()
         self.assertIn("Demo data already present", self.run_seed())

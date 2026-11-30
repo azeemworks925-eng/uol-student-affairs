@@ -47,7 +47,7 @@ class SeedDemoTests(TestCase):
         self.assertTrue(AcademicTerm.objects.filter(is_current=True).exists())
         self.assertEqual(User.objects.filter(role=User.Role.BATCH_ADVISOR).count(), 2)
         self.assertEqual(AdvisorAssignment.objects.filter(batch=batch).count(), 3)
-        self.assertTrue(User.objects.get(email="demo.admin@uol.edu.pk").is_super_admin)
+        self.assertTrue(User.objects.get(email="demo.admin@se.uol.edu.pk").is_super_admin)
 
         complaints = Complaint.objects.all()
         self.assertEqual(complaints.count(), 15)

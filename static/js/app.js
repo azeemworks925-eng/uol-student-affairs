@@ -676,6 +676,38 @@
     });
   });
 
+  // --- Add staff: the email's department and a suggested name while typing (DEC-348) ----------
+  // The server answers with {ok, message, name}. The name box is filled only while it is empty
+  // or still holds the last suggestion, so a name the admin typed is never overwritten.
+  each("[data-email-check-url]", function (input) {
+    var form = input.form;
+    var status = document.getElementById("staff-email-status");
+    var name = form && form.querySelector("[data-suggested-name]");
+    if (!window.fetch) return;
+    var timer = null, latest = 0, suggested = "";
+    input.addEventListener("input", function () {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(function () {
+        var request = ++latest;
+        window.fetch(input.getAttribute("data-email-check-url") + "?email=" + encodeURIComponent(input.value.trim()), { credentials: "same-origin" })
+          .then(function (response) { return response.ok ? response.json() : null; })
+          .then(function (data) {
+            if (!data || request !== latest) return;
+            if (status) {
+              status.textContent = data.message;
+              status.classList.toggle("is-ok", data.ok);
+              status.classList.toggle("is-problem", !data.ok && !!data.message);
+            }
+            if (name && (!name.value.trim() || name.value === suggested)) {
+              name.value = suggested = data.name;
+              name.dispatchEvent(new Event("input", { bubbles: true }));
+            }
+          })
+          .catch(function () { /* the check is only a help */ });
+      }, 300);
+    });
+  });
+
   // --- "Not ready" primary buttons: grey until the form is valid -------------------------------
   each("[data-requires-valid]", function (button) {
     var form = button.form || button.closest("form");

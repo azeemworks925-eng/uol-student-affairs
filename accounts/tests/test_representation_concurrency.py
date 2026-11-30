@@ -22,7 +22,7 @@ from accounts import services
 from accounts.models import CohortRepresentation, StudentProfile, User
 from accounts.representation import Cohort
 
-from .helpers import make_advisor, make_student, make_super_admin
+from .helpers import make_advisor, make_student, make_super_admin, restore_seed_department
 
 WAIT = 5
 _sap = itertools.count(46000000)
@@ -44,6 +44,7 @@ def outcome(fn):
 @skipUnlessDBFeature("has_select_for_update")
 class RepresentationRaceTests(TransactionTestCase):
     def setUp(self):
+        restore_seed_department()
         self.batch = Batch.objects.create(name="Fall 2024")
         self.other_batch = Batch.objects.create(name="Spring 2025")
         self.semester = Semester.objects.create(number=4)

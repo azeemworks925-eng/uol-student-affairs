@@ -9,7 +9,15 @@ change. Every caller (the admin now, portal pages later) must use them.
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
 
-from .models import AdvisorAssignment, CohortRepresentation, StudentProfile, StudentProfileChange, User
+from . import identity
+from .models import (
+    AccountNameChange,
+    AdvisorAssignment,
+    CohortRepresentation,
+    StudentProfile,
+    StudentProfileChange,
+    User,
+)
 from .representation import (  # noqa: F401  (the representation operations are part of this API)
     DETAILS_CHANGED,
     Cohort,
@@ -61,10 +69,10 @@ def register_student(user, *, full_name, batch, semester, section):
         raise ValueError("Only student accounts can register a student profile.")
     if StudentProfile.objects.filter(user_id=fresh.pk).exists():
         raise AlreadyRegistered("This student has already registered.")
-    fresh.full_name = full_name.strip()
+    fresh.full_name, fresh.name_source = full_name.strip(), User.NameSource.SELF  # DEC-201
     fresh.full_clean()
-    fresh.save(update_fields=["full_name"])
-    user.full_name = fresh.full_name
+    fresh.save(update_fields=["full_name", "name_source"])
+    user.full_name, user.name_source = fresh.full_name, fresh.name_source
     profile = StudentProfile(user=fresh, batch=batch, semester=semester, section=section)
     profile.full_clean(exclude=["sap_id"])
     profile.save()
@@ -91,19 +99,22 @@ def record_profile_changes(profile, changes, changed_by):
 
 
 @transaction.atomic
-def bootstrap_super_admin(*, email, full_name):
+def bootstrap_super_admin(*, email, full_name=""):
     """
     Create the initial Super Admin (DEC-203).
 
     Runs only from the server shell (manage.py bootstrap_super_admin), refuses to run
     once a Super Admin exists, and sets no password: the account signs in with Google.
+    The email must pass the staff rule (an active department's email, DEC-348). Without a
+    full name, the name suggested from the email is used until Google's replaces it.
     """
     if User.objects.filter(role=User.Role.SUPER_ADMIN).exists():
         raise BootstrapError("A Super Admin already exists. Bootstrap can only create the first one.")
     email = User.objects.normalize_email(email)
     if User.objects.filter(email=email).exists():
         raise BootstrapError(f"An account already exists for {email}.")
-    return User.objects.create_superuser(email=email, password=None, full_name=full_name.strip())
+    name, source = staff_name(email, full_name)
+    return User.objects.create_superuser(email=email, password=None, full_name=name, name_source=source)
 
 
 # ---------------------------------------------------------------------------------------------
@@ -227,28 +238,44 @@ def clean_full_name(full_name):
     return name
 
 
-def _create_account(email, full_name, role):
+def staff_name(email, typed=""):
+    """A new staff account's name and where it came from (DEC-348): the name the admin typed,
+    or else the one suggested from the email. Keeping the suggestion unchanged counts as
+    suggested, so Google's profile name replaces it on the first sign-in."""
+    suggestion = identity.suggest_name_from_email(email)
+    name = clean_full_name(typed or suggestion)
+    return name, User.NameSource.SUGGESTED if name == suggestion else User.NameSource.ADMIN
+
+
+def _create_account(email, full_name, role, name_source=User.NameSource.ADMIN):
     """A Google-only account: no usable password. Validates the role's email rule."""
     try:
         with transaction.atomic():
-            return User.objects.create_user(email=email, full_name=full_name, role=role)
+            return User.objects.create_user(email=email, full_name=full_name, role=role, name_source=name_source)
     except IntegrityError as error:  # the same email saved at the same moment
         raise ValidationError({"email": ACCOUNT_EXISTS}) from error
 
 
 @transaction.atomic
-def set_account_name(user, full_name, *, actor):
-    """Change an account's display name. A registered student's change is audited (DEC-211)."""
+def set_account_name(user, full_name, *, actor, source=None):
+    """Change an account's display name; every change is audited (DEC-211, DEC-348). A registered
+    student's change goes in their profile history (StudentProfileChange); any other account's in
+    AccountNameChange. `actor` is None for the name taken from Google at the first sign-in.
+    The source is the user themselves, or else a Super Admin, unless `source` says otherwise."""
     name = clean_full_name(full_name)
+    if source is None:
+        source = User.NameSource.SELF if actor is not None and actor.pk == user.pk else User.NameSource.ADMIN
     fresh = lock_users([user.pk])[user.pk]
     previous = fresh.full_name
     if previous != name:
-        fresh.full_name = name
-        fresh.save(update_fields=["full_name"])
+        fresh.full_name, fresh.name_source = name, source
+        fresh.save(update_fields=["full_name", "name_source"])
         profile = StudentProfile.objects.filter(user_id=fresh.pk).first()
         if profile is not None:
             record_profile_changes(profile, {"full_name": (previous, name)}, actor)
-    user.full_name = name
+        else:
+            AccountNameChange.objects.create(user=fresh, old_value=previous, new_value=name, changed_by=actor)
+    user.full_name, user.name_source = fresh.full_name, fresh.name_source
     return fresh
 
 
@@ -282,17 +309,18 @@ ASSIGNMENT_GONE = "This assignment was already removed."
 @transaction.atomic
 def create_staff_account(*, email, full_name, role, actor, cohorts=()):
     """A Batch Advisor (with any exact cohorts) or Super Admin who signs in with Google. The
-    model enforces the staff email rule, including DEMO_STAFF_EMAILS only while DEBUG."""
+    model enforces the staff email rule (an active department's email, DEC-348), including
+    DEMO_STAFF_EMAILS only while DEBUG. An empty name falls back to the suggested one."""
     if role not in User.STAFF_ROLES:
         raise ValueError("Only staff accounts are created here.")
     if cohorts and role != User.Role.BATCH_ADVISOR:
         raise ValueError("Only a Batch Advisor has class assignments.")
-    name = clean_full_name(full_name)
+    name, source = staff_name(email, full_name)
     wanted = list(dict.fromkeys(cohorts))
     lock_sections([cohort.section_id for cohort in wanted])
     if not all(cohort_is_active(cohort) for cohort in wanted):
         raise ValidationError({"cohorts": INACTIVE_TARGET})
-    user = _create_account(email, name, role)
+    user = _create_account(email, name, role, source)
     for cohort in wanted:
         AdvisorAssignment.objects.create(advisor=user, assigned_by=actor, **cohort.filter())
     return user

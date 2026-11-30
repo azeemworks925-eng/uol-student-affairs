@@ -54,8 +54,9 @@
       {% csrf_token %}
       <input type="hidden" name="role" value="{% if tab == 'admins' %}super_admin{% else %}batch_advisor{% endif %}">
       {% if add_form.non_field_errors %}<div class="sa-message sa-message--error mb-3" role="alert">{{ add_form.non_field_errors|join:" " }}</div>{% endif %}
-      {% include "includes/form_field.html" with field=add_form.full_name %}
-      {% include "includes/form_field.html" with field=add_form.email %}
+      {% include "includes/form_field.html" with field=add_form.email wrapper_class="mb-1" %}
+      <p class="form-text sa-email-status mb-3" id="staff-email-status" aria-live="polite"></p>
+      {% include "includes/form_field.html" with field=add_form.full_name hide_optional=True %}
       {% if tab == "admins" %}
       {% else %}
       <fieldset class="mb-3">

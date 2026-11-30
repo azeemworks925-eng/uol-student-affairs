@@ -64,7 +64,7 @@ class AccessTests(TermAdminTestCase):
         academics = make_academics()
         student = make_student(academics=academics)
         advisor = make_advisor()
-        inactive_head = make_super_admin("former@uol.edu.pk")
+        inactive_head = make_super_admin("former@se.uol.edu.pk")
         inactive_head.is_active = False
         inactive_head.save()
         for user in (None, student, advisor, inactive_head):

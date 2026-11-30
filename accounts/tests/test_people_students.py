@@ -124,9 +124,9 @@ class ListTests(StudentPagesBase):
         self.assertEqual(user.role, User.Role.STUDENT)
 
     def test_add_student_refuses_a_non_student_email(self):
-        response = self.client.post(self.list_url, {"full_name": "X", "email": "someone@uol.edu.pk"})
+        response = self.client.post(self.list_url, {"full_name": "X", "email": "someone@se.uol.edu.pk"})
         self.assertEqual(response.status_code, 400)
-        self.assertFalse(User.objects.filter(email="someone@uol.edu.pk").exists())
+        self.assertFalse(User.objects.filter(email="someone@se.uol.edu.pk").exists())
 
 
 class DetailTests(StudentPagesBase):
@@ -137,7 +137,7 @@ class DetailTests(StudentPagesBase):
         self.assertNotContains(response, 'name="email"')
 
     def test_sap_and_email_can_not_be_posted(self):
-        self.edit(sap_id="99999999", email="x@uol.edu.pk", full_name="Ayesha K")
+        self.edit(sap_id="99999999", email="x@se.uol.edu.pk", full_name="Ayesha K")
         self.student.refresh_from_db()
         self.assertEqual(self.student.email, sap(10000001))
         self.assertEqual(self.student.student_profile.sap_id, "10000001")

@@ -5,6 +5,7 @@ from . import staff_views as staff
 
 urlpatterns = [
     path("staff/", staff.staff, name="super_admin_staff"),
+    path("staff/check-email/", staff.staff_email_check, name="super_admin_staff_email_check"),
     path("staff/<int:pk>/", staff.staff_detail, name="super_admin_staff_detail"),
     path("staff/<int:pk>/name/", staff.staff_name, name="super_admin_staff_name"),
     path("staff/<int:pk>/active/", staff.staff_active, name="super_admin_staff_active"),

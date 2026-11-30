@@ -68,6 +68,16 @@ class User(AbstractUser):
     # compatibility but are not used by the portal.
     full_name = models.CharField(max_length=150, blank=True)
 
+    class NameSource(models.TextChoices):
+        # DEC-348: the name the admin typed wins, then Google's profile name on the first
+        # sign-in, then the name parsed from the email. Only a suggested name is replaced.
+        SUGGESTED = "suggested", "Suggested from the email"
+        ADMIN = "admin", "Entered by a Super Admin"
+        GOOGLE = "google", "Google profile"
+        SELF = "self", "Entered by the user"
+
+    name_source = models.CharField(max_length=10, choices=NameSource.choices, default=NameSource.ADMIN)
+
     role = models.CharField(
         max_length=20,
         choices=Role.choices,
@@ -92,10 +102,7 @@ class User(AbstractUser):
                           f"at @{identity.STUDENT_EMAIL_DOMAIN}."}
             )
         if self.role in self.STAFF_ROLES and not identity.is_staff_email(self.email):
-            domains = ", ".join(sorted(identity.staff_email_domains())) or "(none configured)"
-            raise ValidationError(
-                {"email": f"Staff accounts must use an official UOL staff email address ({domains})."}
-            )
+            raise ValidationError({"email": identity.staff_email_problem(self.email)})
 
     def save(self, *args, **kwargs):
         # Review M1: the role is the single source of truth. Only the Super Admin can
@@ -224,6 +231,25 @@ class StudentProfileChange(models.Model):
 
     def __str__(self):
         return f"{self.profile.sap_id}: {self.field_name} changed"
+
+
+class AccountNameChange(models.Model):
+    """Audit record of a change to an account's display name when there is no student profile
+    to hold it (staff, DEC-348). `changed_by` is empty for the name taken from Google."""
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="name_changes")
+    old_value = models.CharField(max_length=150, blank=True)
+    new_value = models.CharField(max_length=150, blank=True)
+    changed_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="+"
+    )
+    changed_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-changed_at", "-id"]
+
+    def __str__(self):
+        return f"{self.user}: name changed"
 
 
 # ---------------------------------------------------------------------------------------------

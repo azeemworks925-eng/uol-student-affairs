@@ -4,8 +4,10 @@
 - Runs only when DEBUG is True (never on a production settings file).
 - Safe to run again: everything is looked up first and created only if missing; a complaint
   that already exists (same student and title) is left exactly as it is.
-- Keeps the existing demo accounts (demo.admin@uol.edu.pk, demo.advisor@uol.edu.pk,
-  12345678@student.uol.edu.pk) and the "DEMO — Fall 2026" batch.
+- Keeps the existing demo accounts (demo.admin@se.uol.edu.pk, demo.advisor@se.uol.edu.pk,
+  12345678@student.uol.edu.pk) and the "DEMO — Fall 2026" batch. Demo staff saved earlier at
+  plain @uol.edu.pk (no longer a staff address, DEC-348) are renamed to @se.uol.edu.pk if they
+  have no Google sign-in linked; no other account is touched.
 - Complaints, status changes, responses, owner changes and student actions go only through
   complaints.services, Student Voice only through voice.services, meetings only through
   meetings.services and section issues only through issues.services and
@@ -21,6 +23,8 @@ from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 from django.utils import timezone
+
+from allauth.socialaccount.models import SocialAccount
 
 from academics import services as academic_services
 from academics.models import AcademicTerm, Batch, Section, Semester
@@ -43,8 +47,12 @@ from voice.models import Submission
 BATCH_NAME = "DEMO — Fall 2026"
 OLD_BATCH_NAMES = ("DEMO ? Fall 2026",)  # the same batch, saved earlier without its em dash
 TERM = ("Fall 2026", date(2026, 9, 1), date(2027, 1, 15))
-ADMIN = ("demo.admin@uol.edu.pk", "Demo Super Admin")
-ADVISORS = [("demo.advisor@uol.edu.pk", "Dr. Ayesha Rahman"), ("demo.advisor2@uol.edu.pk", "Dr. Kamran Siddiqui")]
+ADMIN = ("demo.admin@se.uol.edu.pk", "Demo Super Admin")
+ADVISORS = [("demo.advisor@se.uol.edu.pk", "Dr. Ayesha Rahman"), ("demo.advisor2@se.uol.edu.pk", "Dr. Kamran Siddiqui")]
+# The same demo staff before P4a (DEC-348): renamed only if they exist and have no Google link.
+OLD_STAFF_EMAILS = {"demo.admin@uol.edu.pk": "demo.admin@se.uol.edu.pk",
+                    "demo.advisor@uol.edu.pk": "demo.advisor@se.uol.edu.pk",
+                    "demo.advisor2@uol.edu.pk": "demo.advisor2@se.uol.edu.pk"}
 DEMO_STUDENT = "12345678@student.uol.edu.pk"
 CATEGORIES = ["Academic", "Non-academic", "Personal/Wellbeing", "Other"]
 
@@ -67,7 +75,7 @@ STUDENTS = {
     ],
 }
 # Who handles each section's complaints in the script below.
-SECTION_ADVISOR = {"DEMO-A": "demo.advisor@uol.edu.pk", "DEMO-B": "demo.advisor2@uol.edu.pk"}
+SECTION_ADVISOR = {"DEMO-A": "demo.advisor@se.uol.edu.pk", "DEMO-B": "demo.advisor2@se.uol.edu.pk"}
 
 # (student email, category, title, description, steps). Each step: (days ago, action, text).
 # Actions: review, respond, resolve, reject, still (student: still not resolved), info (student:
@@ -267,7 +275,18 @@ class Command(BaseCommand):
             self.created.append(f"{user.get_role_display()} {email}")
         return user
 
+    def _rename_old_demo_staff(self):
+        """Move the old @uol.edu.pk demo staff rows to their @se.uol.edu.pk address (DEC-348). Only
+        those exact rows, only without a Google link, and only when the new address is free."""
+        for old, new in OLD_STAFF_EMAILS.items():
+            row = User.objects.filter(email=old).first()
+            if row is None or User.objects.filter(email=new).exists() or SocialAccount.objects.filter(user=row).exists():
+                continue
+            User.objects.filter(pk=row.pk).update(email=new)
+            self.created.append(f"rename of {old} to {new}")
+
     def _people(self, structure):
+        self._rename_old_demo_staff()
         admin = self._user(*ADMIN, User.Role.SUPER_ADMIN)
         advisors = {email: self._user(email, name, User.Role.BATCH_ADVISOR) for email, name in ADVISORS}
         batch, semester = structure["batch"], structure["semester"]

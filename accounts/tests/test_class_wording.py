@@ -91,8 +91,8 @@ class NoCohortWordingTests(TestCase):
     def test_no_role_sees_the_word_cohort(self):
         users = {
             "student": User.objects.get(email="12345678@student.uol.edu.pk"),
-            "batch advisor": User.objects.get(email="demo.advisor@uol.edu.pk"),
-            "super admin": User.objects.get(email="demo.admin@uol.edu.pk"),
+            "batch advisor": User.objects.get(email="demo.advisor@se.uol.edu.pk"),
+            "super admin": User.objects.get(email="demo.admin@se.uol.edu.pk"),
         }
         for role, user in users.items():
             with self.subTest(role=role):

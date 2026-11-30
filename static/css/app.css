@@ -1957,3 +1957,6 @@ html:has(.sa-pub) { scroll-behavior: smooth; scroll-padding-top: 80px; }
   .btn:active, .sa-chip:active, a.sa-stat:hover, .sa-citem:hover, .sa-collection[data-view="cards"] .sa-item:hover { transform: none; }
   html:not(.js) .sa-toast { opacity: 1; visibility: visible; }
 }
+/* P4a (DEC-348): the Add staff dialog's live email check. */
+.sa-email-status.is-ok { color: var(--sa-success); }
+.sa-email-status.is-problem { color: var(--rose-ink); }

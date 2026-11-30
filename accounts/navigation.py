@@ -122,6 +122,9 @@ NAVIGATION = {
                     also_current=("super_admin_term_add", "super_admin_term_edit", "super_admin_term_current",
                                   "super_admin_term_clear")),
             NavItem("Complaint Categories", "tags", "super_admin_categories", also_current=CATEGORY_VIEWS),
+            NavItem("Departments", "building", "super_admin_departments",
+                    also_current=("super_admin_department_add", "super_admin_department_edit",
+                                  "super_admin_department_active")),
         ]),
     ],
 }

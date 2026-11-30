@@ -116,7 +116,7 @@ class CohortScopeTests(TestCase):
         )
         cls.advisor_a = make_advisor(cohorts=[cls.cohort_a])
         cls.co_advisor_a = make_advisor(OTHER_ADVISOR_EMAIL, cohorts=[cls.cohort_a])
-        cls.unassigned_advisor = make_advisor("idle@uol.edu.pk")
+        cls.unassigned_advisor = make_advisor("idle@se.uol.edu.pk")
         cls.head = make_super_admin()
 
     def visible(self, user):
@@ -136,7 +136,7 @@ class CohortScopeTests(TestCase):
 
     def test_advisor_with_several_cohorts_sees_each_exactly(self):
         a = self.academics
-        multi = make_advisor("multi@uol.edu.pk", cohorts=[self.cohort_a, cohort(a, batch="other_batch")])
+        multi = make_advisor("multi@se.uol.edu.pk", cohorts=[self.cohort_a, cohort(a, batch="other_batch")])
 
         self.assertEqual(self.visible(multi), {self.student_a.email, self.other_batch_student.email})
         self.assertTrue(can_access_cohort(multi, *cohort(a, batch="other_batch")))

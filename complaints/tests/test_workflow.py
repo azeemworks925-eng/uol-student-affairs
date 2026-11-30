@@ -30,7 +30,7 @@ class WorkflowTestCase(TestCase):
         cls.student = make_student(academics=cls.academics)
         cls.classmate = make_student(OTHER_STUDENT_EMAIL, academics=cls.academics)
         cls.advisor = make_advisor(cohorts=[cohort(cls.academics)])
-        cls.other_advisor = make_advisor("other@uol.edu.pk", cohorts=[cohort(cls.academics, batch="other_batch")])
+        cls.other_advisor = make_advisor("other@se.uol.edu.pk", cohorts=[cohort(cls.academics, batch="other_batch")])
         cls.admin = make_super_admin()
 
     def setUp(self):
@@ -186,7 +186,7 @@ class ResponsibleOwnerTests(WorkflowTestCase):
         self.assertIsNone(self.complaint.responsible)
 
     def test_super_admin_assigns_reassigns_and_takes_over(self):
-        co_advisor = make_advisor("coadvisor@uol.edu.pk", cohorts=[cohort(self.academics)])
+        co_advisor = make_advisor("coadvisor@se.uol.edu.pk", cohorts=[cohort(self.academics)])
         services.assign_responsible(self.admin, self.complaint, self.advisor)
         services.assign_responsible(self.admin, self.complaint, co_advisor)
         complaint = services.assign_responsible(self.admin, self.complaint, self.admin)

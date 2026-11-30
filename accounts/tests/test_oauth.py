@@ -89,7 +89,7 @@ class StaffGoogleSignInTests(TestCase):
     def test_provisioned_advisor_is_activated_by_first_sign_in(self):
         advisor = make_advisor()
 
-        response = google_sign_in(self.client, google_claims("Advisor@UOL.edu.pk", sub="sub-advisor"))
+        response = google_sign_in(self.client, google_claims("Advisor@se.UOL.edu.pk", sub="sub-advisor"))
 
         self.assertRedirects(response, reverse("home"), fetch_redirect_response=False)
         self.assertEqual(signed_in_user(self.client), advisor)
@@ -97,10 +97,10 @@ class StaffGoogleSignInTests(TestCase):
         self.assertRedirects(self.client.get(reverse("home")), reverse("advisor_home"))
 
     def test_unprovisioned_staff_email_cannot_self_register(self):
-        response = google_sign_in(self.client, google_claims("new.teacher@uol.edu.pk"))
+        response = google_sign_in(self.client, google_claims("new.teacher@se.uol.edu.pk"))
 
         self.assertEqual(response.status_code, 403)
-        self.assertContains(response, "been set up yet. Contact the Super Admin.", status_code=403)
+        self.assertContains(response, "set up yet. Ask your department&#x27;s Super Admin.", status_code=403)
         self.assertFalse(User.objects.exists())
         self.assertIsNone(signed_in_user(self.client))
 

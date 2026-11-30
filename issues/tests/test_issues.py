@@ -14,7 +14,9 @@ from academics.models import Batch, Section, Semester
 from accounts import representation as rep
 from accounts.models import CohortRepresentation
 from accounts.representation import Cohort
-from accounts.tests.helpers import cohort, make_academics, make_advisor, make_student, make_super_admin
+from accounts.tests.helpers import (
+    cohort, make_academics, make_advisor, make_student, make_super_admin, restore_seed_department,
+)
 from issues import services
 from issues.models import CollectiveIssue, IssueEvent, ProtectedIssueError, Support
 from issues.permissions import visible_issues
@@ -42,8 +44,8 @@ class IssueTestCase(TestCase):
         cls.outsider = make_student("10000005@student.uol.edu.pk", academics=cls.academics, cohort=cls.away, full_name="Omar Away")
         cls.outsider2 = make_student("10000006@student.uol.edu.pk", academics=cls.academics, cohort=cls.away, full_name="Ola Away")
         cls.advisor = make_advisor(cohorts=[cls.home], full_name="First Advisor")
-        cls.co_advisor = make_advisor("co@uol.edu.pk", cohorts=[cls.home], full_name="Second Advisor")
-        cls.other_advisor = make_advisor("other@uol.edu.pk", cohorts=[cls.away], full_name="Other Advisor")
+        cls.co_advisor = make_advisor("co@se.uol.edu.pk", cohorts=[cls.home], full_name="Second Advisor")
+        cls.other_advisor = make_advisor("other@se.uol.edu.pk", cohorts=[cls.away], full_name="Other Advisor")
         cls.admin = make_super_admin()
         cls.period = rep.appoint_representatives(cls.admin, cls.key, cr=cls.cr, gr=cls.gr)
 
@@ -578,6 +580,7 @@ class ConcurrentSupportTests(TransactionTestCase):
     """Real concurrent requests on separate database connections (MySQL)."""
 
     def setUp(self):
+        restore_seed_department()
         batch, semester, section = Batch.objects.create(name="Fall 2024"), Semester.objects.create(number=4), Section.objects.create(name="A")
         home = (batch, semester, section)
         academics = {"batch": batch, "semester": semester, "section": section}

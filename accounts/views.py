@@ -1,5 +1,6 @@
 from urllib.parse import urlencode
 
+from django.contrib import messages
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError
 from django.http import HttpResponseRedirect
@@ -18,12 +19,14 @@ from meetings.presentation import student_home_updates
 
 from .dashboards import advisor_dashboard, student_dashboard, super_admin_dashboard
 from .forms import StudentRegistrationForm
-from .identity import extract_sap_id
+from .identity import department_for_email, extract_sap_id, inactive_department_for_email
 from .models import StudentProfile, User
+from .people_forms import NameForm
+from .people_views import apply_service_error
 from .permissions import batch_advisor_required, student_required, super_admin_required
 from .presentation import hello, personal_summary
 from .search import quick_search
-from .services import AlreadyRegistered, register_student
+from .services import AlreadyRegistered, register_student, set_account_name
 
 ROLE_HOME_URL_NAMES = {
     User.Role.STUDENT: "student_home",
@@ -130,3 +133,36 @@ def admin_login_redirect(request):
     if not url_has_allowed_host_and_scheme(next_url, allowed_hosts={request.get_host()}):
         next_url = reverse("admin:index")
     return HttpResponseRedirect(f"{reverse('account_login')}?{urlencode({'next': next_url})}")
+
+
+def _account_department(user):
+    """The department shown (locked) on the Edit name page: a student's from their profile, a
+    staff member's from their email (DEC-348), or nothing for a demo address."""
+    if user.is_student:
+        profile = StudentProfile.objects.filter(user=user).first()
+        return profile.department if profile else ""
+    department = department_for_email(user.email) or inactive_department_for_email(user.email)
+    return department.name if department else ""
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+def account_name(request):
+    """Edit name, for every user (DEC-348): one field, only for the signed-in user's own
+    account (there is no id in the URL). Email, role and department are shown and locked.
+    The change is audited through services.set_account_name."""
+    user = request.user
+    form = NameForm(request.POST if request.method == "POST" else None, initial={"full_name": user.full_name})
+    if request.method == "POST" and form.is_valid():
+        try:
+            set_account_name(user, form.cleaned_data["full_name"], actor=user)
+        except ValidationError as error:
+            apply_service_error(form, error)
+        else:
+            messages.success(request, "Your name was updated.")
+            return redirect("account_name")
+    return render(request, "accounts/account_name.html", {
+        "form": form,
+        "department": _account_department(user),
+        "tips": ["Use the name people know you by", "Your email and role can't be changed here"],
+    }, status=400 if form.errors else 200)

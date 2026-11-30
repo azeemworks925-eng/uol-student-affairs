@@ -50,7 +50,7 @@ class AssignmentBatchMigrationTests(TransactionTestCase):
     def test_existing_assignments_stop_the_migration_before_any_change(self):
         old_apps = self.migrate(BEFORE)
         User = old_apps.get_model("accounts", "User")
-        advisor = User.objects.create(email="advisor@uol.edu.pk", role="batch_advisor")
+        advisor = User.objects.create(email="advisor@se.uol.edu.pk", role="batch_advisor")
         semester = old_apps.get_model("academics", "Semester").objects.create(number=4)
         section = old_apps.get_model("academics", "Section").objects.create(name="A")
         old_apps.get_model("accounts", "AdvisorAssignment").objects.create(
@@ -60,7 +60,7 @@ class AssignmentBatchMigrationTests(TransactionTestCase):
         with self.assertRaises(migration_0003.UnscopedAssignmentsExist) as ctx:
             self.migrate(AFTER)
 
-        self.assertIn("advisor@uol.edu.pk: semester 4, section A", str(ctx.exception))
+        self.assertIn("advisor@se.uol.edu.pk: semester 4, section A", str(ctx.exception))
         self.assertNotIn("batch_id", self.columns())  # No schema change, even on MySQL.
         self.assertIn("unique_advisor_assignment", self.constraint_names())
         self.assertEqual(self.row_count(), 1)  # Data preserved.

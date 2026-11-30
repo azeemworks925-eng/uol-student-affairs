@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import term_views, views
+from . import department_views, term_views, views
 
 urlpatterns = [
     path("terms/", term_views.terms, name="super_admin_terms"),
@@ -12,4 +12,8 @@ urlpatterns = [
     path("structure/<str:kind>/add/", views.entry_add, name="super_admin_structure_add"),
     path("structure/<str:kind>/<int:pk>/edit/", views.entry_edit, name="super_admin_structure_edit"),
     path("structure/<str:kind>/<int:pk>/active/", views.entry_active, name="super_admin_structure_active"),
+    path("departments/", department_views.departments, name="super_admin_departments"),
+    path("departments/add/", department_views.department_add, name="super_admin_department_add"),
+    path("departments/<int:pk>/edit/", department_views.department_edit, name="super_admin_department_edit"),
+    path("departments/<int:pk>/active/", department_views.department_active, name="super_admin_department_active"),
 ]

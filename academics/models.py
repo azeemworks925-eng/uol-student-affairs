@@ -5,6 +5,7 @@ Entries are deactivated rather than deleted, so students and historical records 
 refer to them are preserved (DEC-210). Inactive entries are hidden from new choices.
 """
 
+import re
 import unicodedata
 from datetime import date, datetime, time, timedelta
 from zoneinfo import ZoneInfo
@@ -61,6 +62,60 @@ class Section(models.Model):
 
     def __str__(self):
         return f"Section {self.name}"
+
+
+# ---------------------------------------------------------------------------------------------
+# Departments (DEC-348): staff sign in as <name>@<code>.uol.edu.pk, where <code> is an active
+# Department. The Super Admin manages them in Configuration; no code is hard-coded in Python.
+# ---------------------------------------------------------------------------------------------
+
+STAFF_EMAIL_PARENT_DOMAIN = "uol.edu.pk"
+DEPARTMENT_CODE_RE = re.compile(r"[a-z0-9]{2,10}")
+# Never a department: "student" would collide with student.uol.edu.pk; www and mail are hosts.
+RESERVED_DEPARTMENT_CODES = frozenset({"student", "www", "mail"})
+CODE_FORMAT_MESSAGE = "Use 2 to 10 lowercase letters or digits."
+CODE_RESERVED_MESSAGE = "This code is reserved. Choose another."
+CODE_FIXED_MESSAGE = "A department's code can't be changed."
+
+
+class Department(models.Model):
+    code = models.CharField(max_length=10, unique=True, help_text="2 to 10 lowercase letters or digits. It can't be changed later.")
+    name = models.CharField(max_length=100, help_text="The department's full name.")
+    is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    objects = ActiveQuerySet.as_manager()
+
+    class Meta:
+        ordering = ["name", "code"]
+
+    def __str__(self):
+        return self.name
+
+    @property
+    def email_domain(self):
+        return f"{self.code}.{STAFF_EMAIL_PARENT_DOMAIN}"
+
+    def _stored_code(self):
+        if self._state.adding or self.pk is None:
+            return None
+        return Department.objects.filter(pk=self.pk).values_list("code", flat=True).first()
+
+    def clean(self):
+        if not DEPARTMENT_CODE_RE.fullmatch(self.code or ""):
+            raise ValidationError({"code": CODE_FORMAT_MESSAGE})
+        if self.code in RESERVED_DEPARTMENT_CODES:
+            raise ValidationError({"code": CODE_RESERVED_MESSAGE})
+        stored = self._stored_code()
+        if stored is not None and stored != self.code:
+            raise ValidationError({"code": CODE_FIXED_MESSAGE})
+
+    def save(self, *args, **kwargs):
+        # The code is part of every staff email in the department, so it never changes.
+        stored = self._stored_code()
+        if stored is not None and stored != self.code:
+            raise ValidationError({"code": CODE_FIXED_MESSAGE})
+        super().save(*args, **kwargs)
 
 
 # ---------------------------------------------------------------------------------------------

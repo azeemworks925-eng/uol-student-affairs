@@ -7,14 +7,14 @@ from urllib.parse import parse_qs, urlparse
 import jwt
 from django.urls import reverse
 
-from academics.models import Batch, Section, Semester
+from academics.models import Batch, Department, Section, Semester
 from accounts.models import AdvisorAssignment, StudentProfile, User
 
 STUDENT_EMAIL = "12345678@student.uol.edu.pk"
 OTHER_STUDENT_EMAIL = "87654321@student.uol.edu.pk"
-ADVISOR_EMAIL = "advisor@uol.edu.pk"
-OTHER_ADVISOR_EMAIL = "advisor2@uol.edu.pk"
-SUPER_ADMIN_EMAIL = "head@uol.edu.pk"
+ADVISOR_EMAIL = "advisor@se.uol.edu.pk"
+OTHER_ADVISOR_EMAIL = "advisor2@se.uol.edu.pk"
+SUPER_ADMIN_EMAIL = "head@se.uol.edu.pk"
 
 GOOGLE_CLIENT_ID = "test-client-id.apps.googleusercontent.com"
 GOOGLE_PROVIDERS = {
@@ -28,6 +28,12 @@ GOOGLE_PROVIDERS = {
 # Signature checks are skipped for tokens fetched directly from Google over TLS (OIDC
 # Core 3.1.3.7), so the key is irrelevant; issuer, audience and expiry are still checked.
 _TEST_SIGNING_KEY = "test-signing-key-that-is-long-enough-for-hs256"
+
+
+def restore_seed_department():
+    """The "se" department seeded by academics/0004 (DEC-348). A TransactionTestCase flush
+    removes migration data, so test classes that flush call this before creating staff."""
+    Department.objects.get_or_create(code="se", defaults={"name": "Software Engineering"})
 
 
 def make_academics():

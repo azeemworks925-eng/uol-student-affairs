@@ -97,7 +97,7 @@ class MultipleSuperAdminTests(TestCase):
         self.head = make_super_admin()
         self.client.force_login(self.head)
 
-    def add_super_admin(self, email="deputy@uol.edu.pk"):
+    def add_super_admin(self, email="deputy@se.uol.edu.pk"):
         return self.client.post(
             reverse("admin:accounts_user_add"),
             {"email": email, "full_name": "Deputy Head", "role": User.Role.SUPER_ADMIN},
@@ -107,10 +107,10 @@ class MultipleSuperAdminTests(TestCase):
         return self.client.post(reverse("admin:accounts_user_change", args=[user.pk]), {"full_name": user.full_name})
 
     def test_super_admin_provisions_another_super_admin_without_password(self):
-        response = self.add_super_admin("Deputy@UOL.edu.pk")
+        response = self.add_super_admin("Deputy@se.UOL.edu.pk")
 
         self.assertEqual(response.status_code, 302)
-        deputy = User.objects.get(email="deputy@uol.edu.pk")
+        deputy = User.objects.get(email="deputy@se.uol.edu.pk")
         self.assertEqual(deputy.role, User.Role.SUPER_ADMIN)
         self.assertEqual((deputy.is_staff, deputy.is_superuser, deputy.is_active), (True, True, True))
         self.assertFalse(deputy.has_usable_password())
@@ -127,18 +127,18 @@ class MultipleSuperAdminTests(TestCase):
         self.add_super_admin()
         self.client.logout()
 
-        google_sign_in(self.client, google_claims("deputy@uol.edu.pk", sub="sub-deputy"))
+        google_sign_in(self.client, google_claims("deputy@se.uol.edu.pk", sub="sub-deputy"))
 
         self.assertEqual(self.client.get(reverse("admin:index")).status_code, 200)
         self.assertEqual(self.client.get(reverse("super_admin_home")).status_code, 200)
 
     def test_bootstrap_still_refuses_once_any_super_admin_exists(self):
         with self.assertRaisesMessage(CommandError, "already exists"):
-            call_command("bootstrap_super_admin", email="other@uol.edu.pk", full_name="Other")
+            call_command("bootstrap_super_admin", email="other@se.uol.edu.pk", full_name="Other")
 
     def test_a_super_admin_can_be_deactivated_while_another_remains_active(self):
         self.add_super_admin()
-        deputy = User.objects.get(email="deputy@uol.edu.pk")
+        deputy = User.objects.get(email="deputy@se.uol.edu.pk")
 
         response = self.deactivate(deputy)
 
@@ -156,7 +156,7 @@ class MultipleSuperAdminTests(TestCase):
 
     def test_last_active_check_ignores_inactive_super_admins(self):
         self.add_super_admin()
-        User.objects.filter(email="deputy@uol.edu.pk").update(is_active=False)
+        User.objects.filter(email="deputy@se.uol.edu.pk").update(is_active=False)
 
         response = self.deactivate(self.head)
 

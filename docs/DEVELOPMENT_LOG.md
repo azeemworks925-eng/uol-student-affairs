@@ -12,6 +12,32 @@ Rules:
 
 ---
 
+## 2026-11-30 — Polish v2, Prompt 4a: staff sign-in by university email
+
+Branch `feat/polish-v2-p4a`, created from `main` at `5c5820b`. No new dependencies. Migrations `academics` 0004 (Department, seeds `se` = Software Engineering) and `accounts` 0006 (`User.name_source`, `AccountNameChange`; existing students marked `self`). Decision DEC-350 (P4a choices under DEC-348); DEC-348 and O2 amended to say it is built.
+
+**What was done**
+
+- Departments: `academics.Department` (code 2 to 10 lowercase letters or digits, fixed once created; reserved `student`, `www`, `mail`), and a Departments page as the fourth Configuration item, built like Complaint Categories (Add dialog, Edit name, active toggle, email pattern on each row). Deactivation is refused while the department has active staff accounts, with the count.
+- Staff email rule (strict DEC-348): `identity.department_for_email` for both `User.clean` and sign-in; plain `@uol.edu.pk` is no longer staff; `UOL_STAFF_EMAIL_DOMAINS` removed from settings, `.env.example` and `identity.py`.
+- Sign-in: new refusal `department_inactive`; `staff_not_set_up` now reads "Your account isn't set up yet. Ask your department's Super Admin."; `hd` is accepted from the list or an active department's own domain.
+- `bootstrap_super_admin`: `--email` falls back to `UOL_FIRST_SUPER_ADMIN_EMAIL`, `--full-name` is optional; the email must pass the new rule.
+- Names: `suggest_name_from_email`; name priority admin → Google (first sign-in) → suggestion via `name_source`; Edit name page for every user (avatar menu); every change audited (`StudentProfileChange` for registered students, `AccountNameChange` otherwise, shown as Name history on the staff page). The Add staff dialog asks a Super Admin-only JSON endpoint for the department and the suggested name as the email is typed.
+- Demo data and fixtures: demo staff moved to `@se.uol.edu.pk`; `seed_demo` renames the old `@uol.edu.pk` demo rows if they have no Google link. Test fixtures changed by a mechanical replace; four MySQL-only `TransactionTestCase` classes restore the seeded department after a flush. Tests asserting the old `staff_not_set_up` wording, the old staff-domain setting and the required `--full-name` were updated to the new behaviour; none were removed.
+- `static/css/app.css`: 166,703 → 166,874 bytes (+171).
+
+**Verified**
+
+- Full test suite at `3f49a4f`: MySQL 8.0, 1307 passed, 0 skipped; CI SQLite settings, 1272 passed and 35 skipped. `makemigrations --check` clean.
+- Visual check in light at 1280 and 360 (headless Chrome, no horizontal overflow): the Departments page and its Add dialog, the Add staff dialog with the live check (a valid and an unknown department), the Edit name page, the avatar menu, and the `staff_not_set_up` refusal card (rendered from the real template).
+- Local database: migrated; `seed_demo` renamed the three `demo.*@uol.edu.pk` rows. The two `DEMO_STAFF_EMAILS` Gmail rows stay valid only while `DEBUG` is on.
+
+**Not verified**
+
+- No real UOL Google account has signed in. Which `hd` a real `@se.uol.edu.pk` account sends, and whether that domain exists on Google Workspace, are unknown (AUTHENTICATION.md, section 8).
+
+---
+
 ## 2026-11-30 — Polish v2, Prompt 3a: public home page, auth family, error pages
 
 Branch `feat/polish-v2-p3a`, created from `main` at `35e8fce`. No new dependencies and no migrations. Decisions DEC-347 (public home page; amends POLISH_V2 "Auth family"), DEC-348 (staff sign-in by university email; approved, built in P4a, nothing built here) and DEC-349 (P3a implementation choices).

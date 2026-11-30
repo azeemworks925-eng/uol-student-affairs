@@ -7,13 +7,14 @@ Every view is a 404 for other roles, and every change goes through accounts.serv
 from django.contrib import messages
 from django.core.exceptions import ValidationError
 from django.core.paginator import Paginator
+from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
-from django.views.decorators.http import require_http_methods, require_POST
+from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from academics.models import Batch, Section, Semester
 from dsa.sorting import merge_sort
 
-from . import people
+from . import identity, people
 from .models import AdvisorAssignment, User
 from .people_forms import AccountActiveForm, AssignmentForm, NameForm, StaffCreateForm
 from .people_views import PAGE_SIZE, apply_service_error, change_active, choice
@@ -102,6 +103,25 @@ def staff(request):
     return _staff_page(request, tab, add_form=form, status=400)
 
 
+@super_admin_or_404
+@require_GET
+def staff_email_check(request):
+    """The Add staff dialog's live check while the email is typed (DEC-348): the department the
+    address belongs to, or why it can't be a staff email, and the suggested name. It changes
+    nothing; creating the account checks everything again."""
+    email = identity.normalize_email(request.GET.get("email", ""))[:254]
+    department = identity.department_for_email(email)
+    if department is not None:
+        ok, message = True, department.name
+    elif identity.is_demo_staff_email(email):
+        ok, message = True, "Demo staff address (DEBUG only)"
+    elif "@" not in email:
+        ok, message = False, ""
+    else:
+        ok, message = False, identity.staff_email_problem(email)
+    return JsonResponse({"ok": ok, "message": message, "name": identity.suggest_name_from_email(email)})
+
+
 # --- Detail --------------------------------------------------------------------------------------
 
 def _member(pk):
@@ -144,6 +164,7 @@ def _detail(request, user, *, name_form=None, active_form=None, assignment_form=
         "coverage": people.advisor_coverage(user, assignments) if user.is_batch_advisor else None,
         "activity": people.advisor_activity(user) if user.is_batch_advisor else [],
         "google_linked": people.google_linked(user),
+        "name_changes": user.name_changes.select_related("changed_by")[:10],
         "name_form": name_form or NameForm(initial={"full_name": user.full_name}),
         "active_form": active_form or AccountActiveForm(user=user),
         "assignment_form": assignment_form or AssignmentForm(),

@@ -51,12 +51,12 @@ class SuperAdminWorkspaceTestCase(TestCase):
         cls.mine = submit(cls.student, cls.categories["academic"], title="Lab timetable clash")
         cls.theirs = submit(cls.other_student, cls.categories["other"], title="Library hours")
         cls.advisor = make_advisor(cohorts=[cls.home], full_name="Dr. Ayesha Rahman")
-        cls.co_advisor = make_advisor("coadvisor@uol.edu.pk", cohorts=[cls.home], full_name="Mr. Bilal Shah")
-        cls.other_advisor = make_advisor("otherbatch@uol.edu.pk", cohorts=[cls.other], full_name="Ms. Other Advisor")
+        cls.co_advisor = make_advisor("coadvisor@se.uol.edu.pk", cohorts=[cls.home], full_name="Mr. Bilal Shah")
+        cls.other_advisor = make_advisor("otherbatch@se.uol.edu.pk", cohorts=[cls.other], full_name="Ms. Other Advisor")
         cls.admin = make_super_admin()
         cls.admin.full_name = "Head of Batch Advisors"
         cls.admin.save()
-        cls.second_admin = make_super_admin("deputy@uol.edu.pk")
+        cls.second_admin = make_super_admin("deputy@se.uol.edu.pk")
 
     def setUp(self):
         self.client.force_login(self.admin)
@@ -261,7 +261,7 @@ class OwnerAssignmentTests(SuperAdminWorkspaceTestCase):
         return [label for _, label in self.client.get(detail(complaint)).context["owner_form"].fields["owner"].choices]
 
     def test_choices_are_exact_cohort_advisors_and_taking_it_over(self):
-        inactive = make_advisor("inactive@uol.edu.pk", cohorts=[self.home], full_name="Inactive Advisor")
+        inactive = make_advisor("inactive@se.uol.edu.pk", cohorts=[self.home], full_name="Inactive Advisor")
         inactive.is_active = False
         inactive.save()
         self.assertEqual(self.owner_choices(self.mine), [
@@ -297,7 +297,7 @@ class OwnerAssignmentTests(SuperAdminWorkspaceTestCase):
     def test_ineligible_owners_are_rejected(self):
         # Wrong-cohort advisor, student and inactive advisor are ineligible (DEC-310). Another
         # active Super Admin is not offered either: the form offers taking it over yourself.
-        inactive = make_advisor("inactive@uol.edu.pk", cohorts=[self.home])
+        inactive = make_advisor("inactive@se.uol.edu.pk", cohorts=[self.home])
         inactive.is_active = False
         inactive.save()
         for person in (self.other_advisor, self.student, inactive, self.second_admin):

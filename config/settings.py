@@ -148,13 +148,17 @@ if GOOGLE_OAUTH_CLIENT_ID and GOOGLE_OAUTH_CLIENT_SECRET:
         "key": "",
     }
 
-# UOL identity rules (see accounts/identity.py and open item O2).
-UOL_STAFF_EMAIL_DOMAINS = env_list("UOL_STAFF_EMAIL_DOMAINS", "uol.edu.pk")
+# UOL identity rules (see accounts/identity.py). Staff emails are <name>@<code>.uol.edu.pk for an
+# active Department, managed in Configuration (DEC-348); there is no staff-domain setting.
 # Require Google's hosted-domain (hd) claim, which only Google Workspace accounts carry.
 UOL_GOOGLE_REQUIRE_HOSTED_DOMAIN = env_bool("UOL_GOOGLE_REQUIRE_HOSTED_DOMAIN", True)
+# Accepted hd values. An active Department's own domain (for example <code>.uol.edu.pk) is
+# accepted as well; which hd a real department account sends is not verified yet.
 UOL_GOOGLE_ALLOWED_HOSTED_DOMAINS = env_list(
     "UOL_GOOGLE_ALLOWED_HOSTED_DOMAINS", "student.uol.edu.pk,uol.edu.pk"
 )
+# The first Super Admin's email for `manage.py bootstrap_super_admin` when --email is not given.
+UOL_FIRST_SUPER_ADMIN_EMAIL = os.getenv("UOL_FIRST_SUPER_ADMIN_EMAIL", "").strip()
 # Laptop demo only (DEC-327): used only while DEBUG is True (see accounts.identity).
 DEMO_STAFF_EMAILS = env_list("DEMO_STAFF_EMAILS")
 

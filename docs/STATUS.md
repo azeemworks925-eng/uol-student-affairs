@@ -12,8 +12,8 @@ Every V1 module is merged into `main`:
 
 | Module | App | What it covers |
 |---|---|---|
-| Sign-in and accounts | `accounts` | Google sign-in for every role, student self-registration, a 30-minute idle timeout, role home pages, and CR/GR assignment |
-| Super Admin management | `accounts`, `academics` | Portal pages for Students, Staff, Academic Structure (the DSA department tree) and Academic Terms. The Django admin is kept only as a fallback. |
+| Sign-in and accounts | `accounts` | Google sign-in for every role, student self-registration, staff sign-in by department email (`<name>@<code>.uol.edu.pk`, invite-only), Edit name for every user, a 30-minute idle timeout, role home pages, and CR/GR assignment |
+| Super Admin management | `accounts`, `academics` | Portal pages for Students, Staff, Academic Structure (the DSA department tree), Academic Terms and Departments. The Django admin is kept only as a fallback. |
 | Complaints | `complaints` | Submission, workflow and history; the Batch Advisor and Super Admin workspaces; categories; owner assignment; DSA sorting, search, "Go to reference", "Next complaint" and duplicate warnings |
 | Analytics | `complaints` | Super Admin Overview for the current term; every cohort is shown with its real count (suppression removed, DEC-339) |
 | Notifications | `notifications` | In-app notifications and the bell |
@@ -30,8 +30,8 @@ Every V1 module is merged into `main`:
 | P2a Pages | Homes for all four roles (Tier 1 hero + bento), every list page, every detail page, page naming, Overview heatmap and small-cohort suppression removed | Done (DEC-339, DEC-340) |
 | P2b Pages | Forms (one pattern, live duplicate check), meetings Month / Week calendar, Google Calendar option A, People, CR/GR management, Configuration, static cache-busting, "class" wording | Done (DEC-341 to DEC-346) |
 | P3a Public home + auth | Teacher feedback recorded (DEC-347, DEC-348); scrolling public home page at `/`; split-screen sign-in page; one compact card for every other auth page; 400 / 403 / 404 / 500 error pages | Done (DEC-347 to DEC-349) |
-| P4a Staff sign-in | Staff sign-in by university email `<name>@<code>.uol.edu.pk`, Department rows, invite-only staff, display names (DEC-348) | Next |
-| P4b, P4c Logic | Gender field (P4b, with registration and complete-your-profile), GR rule, Swap CR and GR removal, CR/GR picker, global search typeahead, role switcher (if safe), demo-data cleanup; the split between P4b and P4c beyond gender is decided when P4b starts | Not started |
+| P4a Staff sign-in | Staff sign-in by university email `<name>@<code>.uol.edu.pk`, Department rows, invite-only staff, display names (DEC-348) | Done (DEC-350) |
+| P4b, P4c Logic | Gender field (P4b, with registration and complete-your-profile), GR rule, Swap CR and GR removal, CR/GR picker, global search typeahead, role switcher (if safe), demo-data cleanup; the split between P4b and P4c beyond gender is decided when P4b starts | P4b next |
 | P3b Doodles + moments | The doodle set into every empty slot P1, P2 and P3a left (auth, error pages, form tips, banners, detail heroes, empty states), success moments and the loading plane | Not started |
 | CSS consolidation | `static/css/app.css` into one layer (see Known limitations) | Not started |
 | Final QA | Full pass of every page, every role, light and dark, before the final submission | Not started |
@@ -45,26 +45,27 @@ is P4).
 
 ## Last verified commit
 
-`31f82d5` on `feat/polish-v2-p3a` (the last code commit of P3a; later commits change docs only).
-The full suite of 1249 tests was run on it:
+`3f49a4f` on `feat/polish-v2-p4a` (the last code commit of P4a; later commits change docs only).
+The full suite of 1307 tests was run on it:
 
-- locally on MySQL 8.0: 1249 passed, 0 skipped;
-- with the CI SQLite settings: 1214 passed, 35 skipped (the MySQL row-lock concurrency tests).
+- locally on MySQL 8.0: 1307 passed, 0 skipped;
+- with the CI SQLite settings: 1272 passed, 35 skipped (the MySQL row-lock concurrency tests).
 
 GitHub Actions runs the SQLite suite again on the pull request.
 
 ## Known limitations
 
-- **Real UOL staff sign-in is not yet tested.** All sign-in tests use simulated Google
-  responses. Sign-in with real `@uol.edu.pk` and `@student.uol.edu.pk` Google Workspace
-  accounts, including the hosted-domain (`hd`) claim, still has to be verified
+- **Real UOL sign-in is not yet tested.** All sign-in tests use simulated Google responses.
+  Staff now sign in as `<name>@<code>.uol.edu.pk` for an active department (DEC-348, DEC-350).
+  Whether `se.uol.edu.pk` accounts exist on Google Workspace, which hosted-domain (`hd`) claim
+  they send (`se.uol.edu.pk` or `uol.edu.pk`; both are accepted today), and real
+  `@student.uol.edu.pk` sign-in all still have to be verified
   ([`technical/AUTHENTICATION.md`](technical/AUTHENTICATION.md), section 8). For the laptop
-  demo, `DEMO_STAFF_EMAILS` (`DEBUG` only) stands in for staff accounts. Staff sign-in by
-  `<name>@<code>.uol.edu.pk` (DEC-348) is approved and comes in P4a.
+  demo, `DEMO_STAFF_EMAILS` (`DEBUG` only) stands in for staff accounts.
 - **The Overview shows small classes.** Small-cohort suppression was removed (DEC-339), so a
   class with one or two students shows its real complaint count. The Overview is Super Admin
   only and never names a student, but the figures are not anonymous (DEC-341).
-- **`static/css/app.css` is about 167 KB.** P3a added about 6.7 KB (166,703 bytes); the file
+- **`static/css/app.css` is about 167 KB.** P4a added 171 bytes (166,874 bytes); the file
   still stacks three layers (original, redesign, Polish v2). Consolidating it into one layer is
   known debt for a separate, later task.
 - **Production static files need `collectstatic`.** With `DEBUG` off the portal serves hashed

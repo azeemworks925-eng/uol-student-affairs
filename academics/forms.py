@@ -42,3 +42,21 @@ class TermForm(AccessibleErrorsMixin, forms.Form):
         if start and end and end <= start:
             self.add_error("end_date", "The last day must be after the first day.")
         return cleaned
+
+
+class DepartmentForm(AccessibleErrorsMixin, forms.Form):
+    """Add (code and name) or Edit (name only: the code never changes, DEC-348)."""
+
+    code = forms.CharField(max_length=10, help_text="2 to 10 lowercase letters or digits. It can't be changed later.",
+                           widget=forms.TextInput(attrs={"class": "form-control", "autocomplete": "off",
+                                                         "autocapitalize": "none", "pattern": "[a-z0-9]{2,10}",
+                                                         "data-pattern-message": "Use 2 to 10 lowercase letters or digits."}))
+    name = forms.CharField(max_length=100, widget=forms.TextInput(attrs={"class": "form-control", "autocomplete": "off"}))
+
+    def __init__(self, *args, editing=False, **kwargs):
+        super().__init__(*args, **kwargs)
+        if editing:
+            del self.fields["code"]
+
+    def clean_code(self):
+        return self.cleaned_data["code"].strip().lower()
