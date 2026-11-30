@@ -4,7 +4,7 @@
   {% if has_assignments %}<p class="visually-hidden">{{ headline }}</p>{% endif %}
 
   {% if not has_assignments %}
-    {% include "includes/ui/empty.html" with title="No cohorts yet" text="Assigned cohorts appear here." icon="users" %}
+    {% include "includes/ui/empty.html" with title="No classes yet" text="Assigned classes appear here." icon="users" %}
   {% else %}
   {% include "includes/ui/stat_tabs.html" %}
 
@@ -15,7 +15,7 @@
       <input id="ws-search" type="search" name="q" maxlength="100" value="{{ current.q }}" placeholder="Search complaints">
       {% for key, value in search_hidden %}<input type="hidden" name="{{ key }}" value="{{ value }}">{% endfor %}
     </form>
-    {% if show_cohort_filter %}{% include "includes/ui/filter_chip.html" with label="Cohort" param="cohort" choices=filters.fields.cohort.choices current=current.cohort %}{% endif %}
+    {% if show_cohort_filter %}{% include "includes/ui/filter_chip.html" with label="Class" param="cohort" choices=filters.fields.cohort.choices current=current.cohort %}{% endif %}
     {% include "includes/ui/filter_chip.html" with label="Category" param="category" choices=filters.fields.category.choices current=current.category %}
     {% if filters.term %}{% include "includes/ui/filter_chip.html" with label="Term" param="term" choices=filters.fields.term.choices current=current.term %}{% endif %}
     {% if filters.owner %}{% include "includes/ui/filter_chip.html" with label="Owner" param="owner" choices=filters.fields.owner.choices current=current.owner %}{% endif %}
@@ -29,7 +29,7 @@
     {% include "complaints/_collection.html" with key="staff-complaints" detail_url_name=urls.detail show_person=True %}
     {% include "includes/ui/pagination.html" with label="Complaint list pages" %}
   {% elif empty_cohort_label %}
-    {% url urls.list as all_url %}{% include "includes/ui/empty.html" with title="No complaints in this cohort" text=empty_cohort_label link_url=all_url link_label="Show all complaints" %}
+    {% url urls.list as all_url %}{% include "includes/ui/empty.html" with title="No complaints in this class" text=empty_cohort_label link_url=all_url link_label="Show all complaints" %}
   {% elif has_filters %}
     {% include "includes/ui/empty.html" with variant="no-results" title="No results" text="Nothing matches these filters." %}
   {% else %}

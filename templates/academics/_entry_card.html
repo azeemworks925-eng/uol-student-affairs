@@ -38,9 +38,9 @@
             <input type="hidden" name="active" value="{% if row.entry.is_active %}0{% else %}1{% endif %}">
             {% if row.entry.is_active %}
             <p><strong>{{ row.entry }}</strong> keeps its {{ row.students }} student{{ row.students|pluralize }} and all history, but is hidden from new registrations and assignments.</p>
-            <p class="sa-small sa-muted">Its cohorts become inactive. Nothing is closed.</p>
+            <p class="sa-small sa-muted">Its classes become inactive. Nothing is closed.</p>
             {% else %}
-            <p><strong>{{ row.entry }}</strong> can be chosen again for registrations and assignments. Cohorts become active again if their other entries are active.</p>
+            <p><strong>{{ row.entry }}</strong> can be chosen again for registrations and assignments. Classes become active again if their other entries are active.</p>
             {% endif %}
             <div class="sa-form-actions"><button type="submit" class="btn btn-sa-primary">{% if row.entry.is_active %}Deactivate{% else %}Reactivate{% endif %}</button><button type="button" class="btn btn-sa-ghost" data-dialog-close>Cancel</button></div>
           </form>

@@ -110,7 +110,7 @@ class ScheduleForm(SlotForm):
     student = StudentChoiceField(
         label="Student", queryset=User.objects.none(), empty_label="Choose a student",
         widget=forms.Select(attrs={"class": "form-select"}),
-        error_messages={"required": "Choose a student.", "invalid_choice": "Choose a student from your cohorts."},
+        error_messages={"required": "Choose a student.", "invalid_choice": "Choose a student from your classes."},
     )
     reason = _reason_field("Purpose of the meeting")
 
@@ -128,11 +128,11 @@ class FilterForm(forms.Form):
     """Super Admin list filters (GET). An invalid value is ignored, so a filter can only narrow the list."""
 
     status = forms.ChoiceField(label="Status", required=False, choices=[("", "All statuses"), *Meeting.Status.choices])
-    cohort = forms.ChoiceField(label="Cohort", required=False)
+    cohort = forms.ChoiceField(label="Class", required=False)
 
     def __init__(self, data, *, cohorts):
         super().__init__(data)
-        self.fields["cohort"].choices = [("", "All cohorts"), *cohorts]
+        self.fields["cohort"].choices = [("", "All classes"), *cohorts]
         for field in self.fields.values():
             field.widget.attrs["class"] = "form-select"
 

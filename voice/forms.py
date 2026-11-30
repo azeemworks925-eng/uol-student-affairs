@@ -45,7 +45,7 @@ class FilterForm(forms.Form):
     SORTS = [("newest", "Newest first"), ("oldest", "Oldest first")]
 
     type = forms.ChoiceField(label="Type", required=False, choices=[("", "All types"), *Submission.Type.choices])
-    cohort = forms.ChoiceField(label="Cohort", required=False)
+    cohort = forms.ChoiceField(label="Class", required=False)
     status = forms.ChoiceField(label="Status", required=False, choices=[("", "All statuses"), *Submission.Status.choices])
     sort = forms.ChoiceField(label="Sort by", required=False, choices=SORTS)
 

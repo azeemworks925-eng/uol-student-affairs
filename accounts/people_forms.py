@@ -40,7 +40,7 @@ class ReplacementMixin:
         field = forms.ModelChoiceField(
             queryset=eligible_candidates(Cohort.of(period)), required=False, empty_label="Choose a student",
             label=f"New {POST_LABELS[post]} ({POST_NAMES[post]})",
-            help_text=f"This student is the cohort's {POST_LABELS[post]}. The post can't be left vacant.",
+            help_text=f"This student is the class's {POST_LABELS[post]}. The post can't be left vacant.",
             widget=forms.Select(attrs={"class": "form-select"}),
         )
         field.label_from_instance = replacement_label
@@ -123,7 +123,7 @@ class StaffCreateForm(AccessibleErrorsMixin, forms.Form):
     full_name = forms.CharField(max_length=150, widget=forms.TextInput(attrs={"class": "form-control", "autocomplete": "off"}))
     email = forms.EmailField(label="Official email", help_text="They sign in with Google using this address. No password is set.",
                              widget=forms.EmailInput(attrs={"class": "form-control", "autocomplete": "off"}))
-    cohorts = forms.MultipleChoiceField(required=False, label="Cohorts", widget=forms.CheckboxSelectMultiple)
+    cohorts = forms.MultipleChoiceField(required=False, label="Classes", widget=forms.CheckboxSelectMultiple)
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)

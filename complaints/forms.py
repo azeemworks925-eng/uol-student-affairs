@@ -184,13 +184,13 @@ class ComplaintListFilterForm(forms.Form):
     UNASSIGNED = "unassigned"
 
     q = forms.CharField(label="Search", required=False, max_length=100, strip=True, widget=forms.SearchInput)
-    cohort = forms.ChoiceField(label="Cohort", required=False)
+    cohort = forms.ChoiceField(label="Class", required=False)
     status = forms.ChoiceField(label="Status", required=False)
     category = forms.ChoiceField(label="Category", required=False)
     sort = forms.ChoiceField(label="Sort by", required=False, choices=SORTS)
 
     def __init__(self, data, *, cohorts, categories, owners=None, terms=None, include_open=True,
-                 all_cohorts_label="All assigned cohorts"):
+                 all_cohorts_label="All assigned classes"):
         super().__init__(data)
         self.fields["cohort"].choices = [("", all_cohorts_label)] + cohorts
         self.fields["status"].choices = (

@@ -138,7 +138,7 @@ class ListTests(SuperAdminWorkspaceTestCase):
                                          semester=self.academics["semester"], section=self.academics["other_section"])
         response = self.client.get(LIST)
         labels = [label for _, label in response.context["filters"].fields["cohort"].choices]
-        self.assertEqual(labels, ["All cohorts", "Fall 2024 · Semester 4 · Section A",
+        self.assertEqual(labels, ["All classes", "Fall 2024 · Semester 4 · Section A",
                                   "Fall 2024 · Semester 4 · Section B", "Spring 2025 · Semester 4 · Section A"])
         home = cohort_value(*(e.pk for e in self.home))
         self.assertEqual(self.refs(self.client.get(LIST, {"cohort": home})), [self.mine.reference])
@@ -150,7 +150,7 @@ class ListTests(SuperAdminWorkspaceTestCase):
                                          semester=self.academics["semester"], section=self.academics["other_section"])
         empty = cohort_value(self.academics["batch"].pk, self.academics["semester"].pk, self.academics["other_section"].pk)
         self.assertContains(self.client.get(LIST, {"cohort": empty}),
-                            "No complaints in this cohort")
+                            "No complaints in this class")
         self.assertContains(self.client.get(LIST, {"cohort": empty}), "Fall 2024 · Semester 4 · Section B")
         self.assertContains(self.client.get(LIST, {"q": "nothing like this"}), "Nothing matches these filters.")
 

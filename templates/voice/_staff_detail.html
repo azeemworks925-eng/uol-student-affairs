@@ -27,7 +27,7 @@
         </div>
         <dl class="sa-facts">
           <div><dt>Type</dt><dd>{% include "includes/ui/pill.html" with label=submission.get_type_display tone=submission.pastel %}</dd></div>
-          <div><dt>Cohort</dt><dd>{% include "includes/ui/cohort.html" with record=submission %}</dd></div>
+          <div><dt>Class</dt><dd>{% include "includes/ui/cohort.html" with record=submission %}</dd></div>
           <div><dt>Sent</dt><dd><time datetime="{{ submission.created_at|date:'c' }}" title="{{ submission.created_at|date:'j M Y, H:i' }}">{{ submission.created_at|date:"j M Y" }}</time></dd></div>
         </dl>
       </section>

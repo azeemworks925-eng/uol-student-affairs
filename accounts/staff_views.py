@@ -62,8 +62,8 @@ def _staff_page(request, tab, add_form=None, status=200):
         "stats": [
             {"value": len(advisors), "label": "Batch Advisors", "icon": "users"},
             {"value": sum(1 for row in advisors if row.is_active), "label": "Active", "icon": "check", "tone": "resolved"},
-            {"value": len(covered), "label": "Cohorts covered", "icon": "layers"},
-            {"value": len(uncovered), "label": "Cohorts without an advisor", "icon": "inbox",
+            {"value": len(covered), "label": "Classes covered", "icon": "layers"},
+            {"value": len(uncovered), "label": "Classes without an advisor", "icon": "inbox",
              "tone": "review" if uncovered else "accent"},
         ],
         "uncovered": _cohort_labels(uncovered),
@@ -116,7 +116,7 @@ def _active_effect(request, user):
     """What the confirmation dialog says will happen."""
     if not user.is_active:
         if user.is_batch_advisor:
-            return "They can sign in again with Google. Their cohort assignments are unchanged."
+            return "They can sign in again with Google. Their class assignments are unchanged."
         return "They can sign in again with Google and manage the portal."
     if user.pk == request.user.pk:
         return "This is your own account. You will be signed out on your next request. Your history is kept."
@@ -124,7 +124,7 @@ def _active_effect(request, user):
     if user.is_batch_advisor:
         left = people.cohorts_left_uncovered(user)
         if left:
-            effect += f" These cohorts would have no active advisor: {_assignment_labels(left)}."
+            effect += f" These classes would have no active advisor: {_assignment_labels(left)}."
         owned = people.owned_open_complaints(user)
         if owned:
             effect += f" They are the responsible owner of {_plural(owned, 'open complaint')}, which should be reassigned."
@@ -187,7 +187,7 @@ def staff_active(request, pk):
     if response is not None:
         return response
     if left:
-        messages.warning(request, f"These cohorts now have no active advisor: {_assignment_labels(left)}.")
+        messages.warning(request, f"These classes now have no active advisor: {_assignment_labels(left)}.")
     return redirect("super_admin_staff_detail", pk)
 
 
@@ -202,7 +202,7 @@ def assignment_add(request, pk):
         except ValidationError as error:
             apply_service_error(form, error)
         else:
-            messages.success(request, "The cohort was assigned.")
+            messages.success(request, "The class was assigned.")
             return redirect("super_admin_staff_detail", pk)
     return _detail(request, user, assignment_form=form, status=400)
 

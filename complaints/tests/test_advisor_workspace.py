@@ -109,7 +109,7 @@ class AccessTests(WorkspaceTestCase):
     def test_advisor_without_assignments_sees_the_empty_state(self):
         self.client.force_login(make_advisor("new@uol.edu.pk"))
         response = self.client.get(LIST)
-        self.assertContains(response, "No cohorts yet")
+        self.assertContains(response, "No classes yet")
         self.assertEqual(list(response.context["page"].object_list), [])
 
     def test_actions_require_post(self):
@@ -229,11 +229,11 @@ class SearchFilterSortTests(WorkspaceTestCase):
 
     def test_headline_uses_true_counts_only(self):
         services.change_status(self.advisor, self.mine, Status.UNDER_REVIEW)
-        self.assertContains(self.client.get(LIST), "Your cohorts have 2 open complaints: 1 received and 1 under review.")
+        self.assertContains(self.client.get(LIST), "Your classes have 2 open complaints: 1 received and 1 under review.")
         services.change_status(self.advisor, self.mine, Status.RESOLVED, "Done.")
-        self.assertContains(self.client.get(LIST), "Your cohorts have 1 open complaint: 1 received.")
+        self.assertContains(self.client.get(LIST), "Your classes have 1 open complaint: 1 received.")
         services.change_status(self.advisor, self.classmates, Status.REJECTED, "Not ours.")
-        self.assertContains(self.client.get(LIST), "There are no open complaints in your cohorts.")
+        self.assertContains(self.client.get(LIST), "There are no open complaints in your classes.")
 
     def test_no_matches_and_empty_states(self):
         self.assertContains(self.client.get(LIST, {"q": "nothing like this"}), "Nothing matches these filters.")

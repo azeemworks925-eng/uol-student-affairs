@@ -50,7 +50,7 @@
           {% if meeting.duration_minutes %}<div><dt>Duration</dt><dd>{{ meeting.duration_minutes }} min</dd></div>{% endif %}
           {% if meeting.location %}<div><dt>Where</dt><dd>{{ meeting.location }}</dd></div>{% endif %}
           {% if viewer_is_advisor or viewer_is_admin %}{% if meeting.advisor %}<div><dt>Advisor</dt><dd>{{ meeting.advisor.get_full_name }}</dd></div>{% endif %}{% endif %}
-          <div><dt>Cohort</dt><dd>{% include "includes/ui/cohort.html" with record=meeting %}</dd></div>
+          <div><dt>Class</dt><dd>{% include "includes/ui/cohort.html" with record=meeting %}</dd></div>
         </dl>
       </section>
     </div>

@@ -180,7 +180,7 @@ def _render_workspace(request, pk=None, *, answer_form=None, status=200):
     visible = visible_submissions(user)
     cohorts = _submission_cohorts(visible) if read_only else advisor_cohorts(user)
     filters = FilterForm(request.GET, cohorts=cohorts,
-                         all_cohorts_label="All cohorts" if read_only else "All assigned cohorts")
+                         all_cohorts_label="All classes" if read_only else "All assigned classes")
     base = _filtered(visible, filters, with_status=False)
     query = _query(request)
     if query:  # students by name or SAP ID, from a trie of the visible submissions only
@@ -204,7 +204,7 @@ def _render_workspace(request, pk=None, *, answer_form=None, status=200):
         "status_tabs": STATUS_TABS,
         "show_cohort_filter": show_cohort_filter,
         "filter_specs": [("q", "Search", None), ("type", "Type", filters.fields["type"].choices)]
-        + ([("cohort", "Cohort", filters.fields["cohort"].choices)] if show_cohort_filter else [])
+        + ([("cohort", "Class", filters.fields["cohort"].choices)] if show_cohort_filter else [])
         + [("sort", "Sort", filters.fields["sort"].choices)],
         "list_defaults": {"sort": "newest"},
         "current": {name: filters.value(name) for name in ("type", "cohort", "status", "sort")},

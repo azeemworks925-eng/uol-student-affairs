@@ -41,7 +41,7 @@
         </div>
         <dl class="sa-facts-list">
           <div><dt>Email</dt><dd>{{ person.email }}</dd></div>
-          <div><dt>Cohort</dt><dd>{% if profile %}{% include "includes/ui/cohort.html" with record=profile %}<span class="d-block sa-small sa-muted">{{ profile|cohort_full }}</span>{% else %}Not registered yet{% endif %}</dd></div>
+          <div><dt>Class</dt><dd>{% if profile %}{% include "includes/ui/cohort.html" with record=profile %}<span class="d-block sa-small sa-muted">{{ profile|cohort_full }}</span>{% else %}Not registered yet{% endif %}</dd></div>
         </dl>
       </section>
 

@@ -242,7 +242,7 @@ def _render_list(request, *, section=False):
     read_only = user.is_super_admin
     visible = list(visible_issues(user).select_related("batch", "semester", "section").order_by())
     cohorts = [] if section else _cohort_choices(user, visible)
-    cohort_filter = [("", "All cohorts" if read_only else "All assigned cohorts"), *cohorts]
+    cohort_filter = [("", "All classes" if read_only else "All assigned classes"), *cohorts]
     current = {
         "cohort": _clean_choice(request.GET.get("cohort", ""), cohorts),
         "status": _clean_choice(request.GET.get("status", ""), Status.choices),
@@ -257,7 +257,7 @@ def _render_list(request, *, section=False):
     add_display(page.object_list, show_cohort=varies(page.object_list, cohort_key))
     state = _list_state(request)
     show_cohort_filter = len(cohorts) > 1 or (read_only and bool(cohorts))
-    specs = [("q", "Search", None)] + ([("cohort", "Cohort", cohort_filter)] if show_cohort_filter else [])
+    specs = [("q", "Search", None)] + ([("cohort", "Class", cohort_filter)] if show_cohort_filter else [])
     return render(request, "issues/section.html" if section else "issues/workspace.html", {
         "read_only": read_only, "urls": SUPER_ADMIN_URLS if read_only else ADVISOR_URLS, "page": page,
         "stats": issue_stats(stats_base), "query": query, "current": current,

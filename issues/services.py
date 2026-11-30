@@ -116,7 +116,7 @@ def support_issue(student, issue):
 
 def _start_action(advisor, issue, expected_status):
     if not can_act(advisor, issue):
-        raise PermissionDenied("Only a Batch Advisor of this cohort can act on this issue.")
+        raise PermissionDenied("Only a Batch Advisor of this class can act on this issue.")
     issue = _locked(issue)
     if issue.status == Status.RESOLVED:
         raise ValidationError(ISSUE_FINAL)

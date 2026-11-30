@@ -263,14 +263,14 @@ def advisor_meetings(request):
         ("Upcoming", [m for m in upcoming if m.is_confirmed]),
         ("Past and closed", closed[:CLOSED_LIMIT]),
     ]
-    cohort_choices = [("", "All assigned cohorts"), *cohorts]
+    cohort_choices = [("", "All assigned classes"), *cohorts]
     return render(request, "meetings/advisor.html", {
         "groups": [(title, items) for title, items in groups if items],
         "stats": meeting_stats(visible),
         **_list_context(request, status, cohort, extra_keys=("cohort",)),
         "cohort_choices": cohort_choices,
         "show_cohort_filter": len(cohorts) > 1,
-        "filter_specs": [("cohort", "Cohort", cohort_choices)],
+        "filter_specs": [("cohort", "Class", cohort_choices)],
         "view_urls": VIEW_URLS["advisor_meetings"],
         "has_cohorts": bool(cohorts),
     })
@@ -402,7 +402,7 @@ def super_admin_meetings(request):
         "filters": filters, "page": page,
         "stats": meeting_stats(base),
         **_list_context(request, filters.value("status"), filters.value("cohort"), extra_keys=("cohort",)),
-        "filter_specs": [("cohort", "Cohort", filters.fields["cohort"].choices)],
+        "filter_specs": [("cohort", "Class", filters.fields["cohort"].choices)],
         "view_urls": VIEW_URLS["super_admin_meetings"],
     })
 

@@ -109,7 +109,7 @@ def schedule(advisor, student, *, reason, starts_at, duration, location):
     if not (advisor.is_active and advisor.is_batch_advisor and AdvisorAssignment.objects.filter(
         advisor=advisor, batch=profile.batch, semester=profile.semester, section=profile.section,
     ).exists()):
-        raise PermissionDenied("This student is not in one of your cohorts.")
+        raise PermissionDenied("This student is not in one of your classes.")
     location = _clean_slot(starts_at, duration, location)
     meeting = Meeting(
         student=student, batch=profile.batch, semester=profile.semester, section=profile.section,

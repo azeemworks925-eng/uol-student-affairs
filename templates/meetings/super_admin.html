@@ -6,7 +6,7 @@
   {% include "includes/ui/banner.html" with title="Meetings" icon="calendar" pastel="mint" action_template="issues/_view_only.html" %}
   {% include "includes/ui/stat_tabs.html" %}
   <div class="sa-filterbar">
-    {% include "includes/ui/filter_chip.html" with label="Cohort" param="cohort" choices=filters.fields.cohort.choices current=current.cohort %}
+    {% include "includes/ui/filter_chip.html" with label="Class" param="cohort" choices=filters.fields.cohort.choices current=current.cohort %}
     {% include "includes/ui/active_filters.html" %}
   </div>
   {% include "includes/ui/list_bar.html" with status_choices=status_tabs status_current=current.status key="admin-meetings" extra_template="meetings/_views_extra.html" %}

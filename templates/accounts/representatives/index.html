@@ -15,7 +15,7 @@
 
   {% if breaches %}
   <section class="sa-rep-breach" role="alert" aria-labelledby="breach-title">
-    <h2 class="sa-h2" id="breach-title">{{ breaches|length }} cohort{{ breaches|length|pluralize }} need{{ breaches|length|pluralize:"s," }} attention</h2>
+    <h2 class="sa-h2" id="breach-title">{{ breaches|length }} class{{ breaches|length|pluralize:"es" }} need{{ breaches|length|pluralize:"s," }} attention</h2>
     <p class="sa-small mb-2">Their CR or GR is no longer an active student of the class. Replace the representative named below.</p>
     <ul class="sa-rep-breach-list">
       {% for period, posts in breaches %}
@@ -26,7 +26,7 @@
   {% endif %}
 
   {% if filters %}
-  <div class="sa-filterbar" aria-label="Filter cohorts">
+  <div class="sa-filterbar" aria-label="Filter classes">
     {% for name, label, choices, value in filter_choices %}{% include "includes/ui/filter_chip.html" with label=label param=name choices=choices current=value %}{% endfor %}
     {% include "includes/ui/active_filters.html" %}
   </div>
@@ -39,7 +39,7 @@
   {% elif filtered %}
     {% include "includes/ui/empty.html" with variant="no-results" title="No results" text="Nothing matches these filters." %}
   {% else %}
-    {% include "includes/ui/empty.html" with title="No cohorts yet" icon="badge" %}
+    {% include "includes/ui/empty.html" with title="No classes yet" icon="badge" %}
   {% endif %}
 </div>
 {% endblock %}

@@ -78,13 +78,13 @@ class ListTests(StaffBase):
                      cohort=(self.a["other_batch"], self.a["other_semester"], self.a["other_section"]))
         response = self.client.get(self.url)
         stats = {s["label"]: s["value"] for s in response.context["stats"]}
-        self.assertEqual(stats, {"Batch Advisors": 1, "Active": 1, "Cohorts covered": 1, "Cohorts without an advisor": 1})
+        self.assertEqual(stats, {"Batch Advisors": 1, "Active": 1, "Classes covered": 1, "Classes without an advisor": 1})
         self.assertContains(response, "Spring 2025 · Semester 5 · Section B")
 
     def test_a_deactivated_advisor_does_not_cover_a_cohort(self):
         User.objects.filter(pk=self.advisor.pk).update(is_active=False)
         stats = {s["label"]: s["value"] for s in self.client.get(self.url).context["stats"]}
-        self.assertEqual((stats["Cohorts covered"], stats["Cohorts without an advisor"]), (0, 1))
+        self.assertEqual((stats["Classes covered"], stats["Classes without an advisor"]), (0, 1))
 
     def test_new_menu_target_opens_the_dialog(self):
         response = self.client.get(self.url, {"new": "1"})

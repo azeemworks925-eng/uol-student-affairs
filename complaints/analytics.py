@@ -104,7 +104,7 @@ def cohort_label(batch, semester, section):
 
 def _cohort_takeaway(cohorts):
     if not cohorts:
-        return "No cohorts are recorded yet."
+        return "No classes are recorded yet."
     top = max(c.count for c in cohorts)
     if top == 0:
         return "No complaints this term."

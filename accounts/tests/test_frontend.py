@@ -179,7 +179,7 @@ class AdvisorHomeTests(TestCase):
 
     def test_no_assignments(self):
         self.client.force_login(self.unassigned)
-        self.assertContains(self.client.get(reverse("advisor_home")), "No cohorts assigned yet.")
+        self.assertContains(self.client.get(reverse("advisor_home")), "No classes assigned yet.")
 
 
 class SuperAdminHomeTests(TestCase):

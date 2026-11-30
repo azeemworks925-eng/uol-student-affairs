@@ -42,7 +42,7 @@ from .representation import (
 
 COHORT_FIELDS = ("batch_id", "semester_id", "section_id")
 FILTER_KEYS = ("status", "batch", "semester", "section")
-STATUS_CHOICES = [("", "All cohorts"), ("awaiting", "Awaiting representatives"),
+STATUS_CHOICES = [("", "All classes"), ("awaiting", "Awaiting representatives"),
                   ("represented", "Represented"), ("inactive", "Inactive")]
 
 

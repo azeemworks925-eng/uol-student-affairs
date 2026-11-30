@@ -6,7 +6,7 @@
   {% if read_only %}{% include "includes/ui/banner.html" with title="Collective Issues" icon="hand" pastel="amber" action_template="issues/_view_only.html" %}{% else %}{% include "includes/ui/banner.html" with title="Collective Issues" icon="hand" pastel="amber" %}{% endif %}
 
   {% if not has_cohorts %}
-    {% include "includes/ui/empty.html" with title="No cohorts yet" text="Assigned cohorts appear here." icon="users" %}
+    {% include "includes/ui/empty.html" with title="No classes yet" text="Assigned classes appear here." icon="users" %}
   {% else %}
   {% include "includes/ui/stat_tabs.html" %}
   {% include "issues/_filters.html" %}

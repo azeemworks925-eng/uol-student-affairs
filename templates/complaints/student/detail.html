@@ -29,7 +29,7 @@
           <div><dt>Category</dt><dd>{{ complaint.category }}{% if complaint.subcategory %} · {{ complaint.subcategory.name }}{% endif %}</dd></div>
           <div><dt>Submitted</dt><dd><time datetime="{{ complaint.created_at|date:'c' }}" title="{{ complaint.created_at|date:'j M Y, H:i' }}">{{ complaint.created_at|date:"j M Y" }}</time></dd></div>
           <div><dt>Updated</dt><dd><time datetime="{{ last_activity|date:'c' }}" title="{{ last_activity|date:'j M Y, H:i' }}">{{ last_activity|date:"j M Y" }}</time></dd></div>
-          <div><dt>Cohort</dt><dd>{% include "includes/ui/cohort.html" with record=complaint %}</dd></div>
+          <div><dt>Class</dt><dd>{% include "includes/ui/cohort.html" with record=complaint %}</dd></div>
         </dl>
       </section>
     </div>

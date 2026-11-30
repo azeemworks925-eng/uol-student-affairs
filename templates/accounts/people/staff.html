@@ -7,7 +7,7 @@
   {% include "includes/ui/stat_tabs.html" %}
   {% if uncovered and tab == "advisors" %}
   <div class="sa-notice" role="note">
-    <p class="fw-semibold mb-1">{{ uncovered|length }} active cohort{{ uncovered|length|pluralize }} without an advisor</p>
+    <p class="fw-semibold mb-1">{{ uncovered|length }} active class{{ uncovered|length|pluralize:"es" }} without an advisor</p>
     <p class="sa-small mb-0">{{ uncovered|join:", " }}</p>
   </div>
   {% endif %}
@@ -59,12 +59,12 @@
       {% if tab == "admins" %}
       {% else %}
       <fieldset class="mb-3">
-        <legend class="form-label">Cohorts <span class="sa-muted fw-normal">(optional)</span></legend>
+        <legend class="form-label">Classes <span class="sa-muted fw-normal">(optional)</span></legend>
         {% if add_form.fields.cohorts.choices %}
         <div class="sa-check-list">
           {% for box in add_form.cohorts %}<label class="sa-check">{{ box.tag }}<span>{{ box.choice_label }}</span></label>{% endfor %}
         </div>
-        {% else %}<p class="sa-muted sa-small mb-0">No active cohort combinations yet. Add them in Academic Structure.</p>{% endif %}
+        {% else %}<p class="sa-muted sa-small mb-0">No active class combinations yet. Add them in Academic Structure.</p>{% endif %}
         {% if add_form.cohorts.errors %}<div class="invalid-feedback">{{ add_form.cohorts.errors|join:" " }}</div>{% endif %}
       </fieldset>
       {% endif %}

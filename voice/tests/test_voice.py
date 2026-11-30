@@ -320,7 +320,7 @@ class AdvisorWorkspaceTests(VoiceTestCase):
 
     def test_no_assignments(self):
         self.client.force_login(make_advisor("none@uol.edu.pk"))
-        self.assertContains(self.client.get(self.url), "No cohorts yet")
+        self.assertContains(self.client.get(self.url), "No classes yet")
 
 
 class NotificationTests(VoiceTestCase):

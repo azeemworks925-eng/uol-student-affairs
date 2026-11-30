@@ -620,7 +620,7 @@ class ManagementPageTests(RepresentationTestCase):
         self.assertNotIn(self.cohort, [c.cohort for c in page.context["cards"]])
         User.objects.filter(pk=self.s[0].pk).update(is_active=False)
         page = self.client.get(self.url("super_admin"))
-        self.assertContains(page, "1 cohort needs attention")
+        self.assertContains(page, "1 class needs attention")
 
     def test_navigation_links_are_live(self):
         self.client.force_login(self.advisor)

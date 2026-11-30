@@ -23,7 +23,7 @@ from . import identity
 from . import tones
 from .models import AdvisorAssignment, CohortRepresentation, User
 
-STUDENT_SORTS = [("", "Name"), ("sap", "SAP ID"), ("cohort", "Cohort"), ("newest", "Newest registered")]
+STUDENT_SORTS = [("", "Name"), ("sap", "SAP ID"), ("cohort", "Class"), ("newest", "Newest registered")]
 STUDENT_STATUSES = [("", "All"), ("active", "Active"), ("inactive", "Inactive"), ("rep", "CR/GR"),
                     ("unregistered", "Not registered")]
 STAFF_STATUSES = [("", "All"), ("active", "Active"), ("inactive", "Inactive")]
