@@ -2,7 +2,7 @@
 {% load ui %}
 {% comment %}
   Batch Advisor Overview: Tier 1 hero with "Next complaint" (a min-heap, dsa/heap.py) and the bento
-  (docs/POLISH_V2.md "Batch Advisor"). Every figure is scoped to the advisor's exact cohorts.
+  (docs/POLISH_V2.md "Batch Advisor"). Every figure is scoped to the advisor's exact classes.
 {% endcomment %}
 {% block title %}Overview · UOL Student Affairs{% endblock %}
 {% block content %}
@@ -15,7 +15,7 @@
 
   <section class="sa-card sa-col-8" aria-labelledby="chart-open">
     {% url 'advisor_complaints' as complaints_url %}
-    {% include "includes/ui/card_head.html" with title="Open complaints per cohort" id="chart-open" action_url=complaints_url action_label="View all" %}
+    {% include "includes/ui/card_head.html" with title="Open complaints per class" id="chart-open" action_url=complaints_url action_label="View all" %}
     {% if d.has_open %}{% include "includes/ui/chart_bars.html" with rows=d.cohort_bars %}{% else %}{% include "includes/ui/empty.html" with variant="all-caught-up" title="All caught up" size="sm" %}{% endif %}
   </section>
 
@@ -56,7 +56,7 @@
     {% else %}{% include "includes/ui/empty.html" with variant="all-caught-up" title="All caught up" size="sm" %}{% endif %}
   </section>
   {% else %}
-  <div class="sa-col-12">{% include "includes/ui/hero.html" with greeting=hello date=today lead="No cohorts assigned yet." %}</div>
+  <div class="sa-col-12">{% include "includes/ui/hero.html" with greeting=hello date=today lead="No classes assigned yet." %}</div>
   {% endif %}
 </div>
 {% endwith %}

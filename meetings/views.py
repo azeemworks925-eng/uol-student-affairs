@@ -10,14 +10,16 @@ The Super Admin has one list and no POST routes, so that role is read-only by co
 from urllib.parse import urlencode
 
 from django.contrib import messages
+from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
 from django.core.paginator import Paginator
+from django.http import Http404, HttpResponse
 from django.shortcuts import redirect, render
 from django.utils import timezone
-from django.views.decorators.http import require_http_methods, require_POST
+from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from accounts.permissions import batch_advisor_required, student_required, super_admin_required
-from accounts.presentation import cohort_key, varies
+from accounts.presentation import cohort_key, pill_choices, varies
 from complaints.presentation import current_post
 from complaints.workspace import advisor_cohorts, cohort_value
 from dsa.sorting import merge_sort
@@ -26,7 +28,7 @@ from . import services
 from .forms import FilterForm, ReasonForm, RequestForm, ScheduleForm, SlotForm, SuggestForm
 from .models import Meeting
 from .permissions import get_visible_meeting, visible_meetings
-from .presentation import (build_month, build_week, decorate, latest_first, list_display, meeting_stats, overlap_token,
+from .presentation import (build_month, build_week, decorate, google_calendar_url, ics_calendar, latest_first, list_display, meeting_stats, overlap_token,
                            overlap_warnings, split_upcoming, status_journey, timeline)
 
 Status = Meeting.Status
@@ -83,19 +85,32 @@ def _history(meeting, *, staff):
 
 # --- Student ---------------------------------------------------------------------------------
 
+REQUEST_TIPS = ["Say what you would like to discuss", "Your Batch Advisor confirms or suggests a time", "Times are Pakistan time"]
+SCHEDULE_TIPS = ["Confirmed straight away; the student is notified", "Times are Pakistan time"]
+
+
 @student_required
 @require_http_methods(["GET", "POST"])
-def student_meetings(request):
+def student_meeting_request(request):
+    """Request a meeting (the forms pattern). Sent: the meeting's page and a toast."""
     form = RequestForm(request.POST if request.method == "POST" else None)
     if request.method == "POST" and form.is_valid():
         try:
-            services.request_meeting(request.user, reason=form.cleaned_data["reason"],
-                                     preferred_at=form.cleaned_data["starts_at"])
+            meeting = services.request_meeting(request.user, reason=form.cleaned_data["reason"],
+                                               preferred_at=form.cleaned_data["starts_at"])
         except ValidationError as error:
             _add_service_errors(form, error)
         else:
-            messages.success(request, "Request sent. Your Batch Advisors can now see it.")
-            return redirect("student_meetings")
+            messages.success(request, "Request sent. Your Batch Advisors can now see it.", extra_tags="moment")
+            return redirect("student_meeting_detail", pk=meeting.pk)
+    return render(request, "meetings/request.html", {"form": form, "tips": REQUEST_TIPS},
+                  status=400 if form.is_bound else 200)
+
+
+@student_required
+def student_meetings(request):
+    if request.GET.get("new"):  # older links (?new=1) open the form page
+        return redirect("student_meeting_request")
     visible = visible_meetings(request.user).select_related("advisor", "semester", "section").order_by()
     status = _status(request)
     own = decorate(list(visible.filter(status=status) if status else visible), request.user)
@@ -107,14 +122,12 @@ def student_meetings(request):
         ("Past and closed", closed),
     ]
     return render(request, "meetings/student.html", {
-        "form": form,
         "groups": [(title, items) for title, items in groups if items],
         "total": visible.count(),
         "stats": meeting_stats(visible),
         **_list_context(request, status),
         "view_urls": VIEW_URLS["student_meetings"],
-        "open_new": form.is_bound or bool(request.GET.get("new")),
-    }, status=400 if form.is_bound else 200)
+    })
 
 
 def _student_detail(request, meeting, cancel_form=None, status=200):
@@ -173,26 +186,25 @@ def student_week(request):
 # --- Month view (student and advisor) ----------------------------------------------------------
 
 def _calendar_viewer(user):
-    """Who a Google Calendar link is for. Read-only oversight has none."""
-    return None if user.is_super_admin else user
+    """Who the calendar links are for: everyone who may see the meeting (option A)."""
+    return user
+
+
+def _calendar_context(request, list_url_name, detail_url_name):
+    return {"list_url_name": list_url_name, "detail_url_name": detail_url_name, "view_urls": VIEW_URLS[list_url_name],
+            "show_student": not request.user.is_student, "is_student": request.user.is_student}
 
 
 def _render_month(request, list_url_name, detail_url_name):
-    month = build_month(visible_meetings(request.user), request.GET.get("month"), request.GET.get("day"),
-                        _calendar_viewer(request.user))
-    return render(request, "meetings/month.html", {
-        "month": month, "list_url_name": list_url_name, "detail_url_name": detail_url_name,
-        "view_urls": VIEW_URLS[list_url_name], "show_student": not request.user.is_student,
-    })
+    month = build_month(visible_meetings(request.user), request.GET.get("month"), request.GET.get("show"),
+                        _calendar_viewer(request.user), for_student=request.user.is_student)
+    return render(request, "meetings/month.html", {"month": month, **_calendar_context(request, list_url_name, detail_url_name)})
 
 
 def _render_week(request, list_url_name, detail_url_name):
     week = build_week(visible_meetings(request.user), request.GET.get("week"), request.GET.get("day"),
-                      _calendar_viewer(request.user))
-    return render(request, "meetings/week.html", {
-        "week": week, "list_url_name": list_url_name, "detail_url_name": detail_url_name,
-        "view_urls": VIEW_URLS[list_url_name], "show_student": not request.user.is_student,
-    })
+                      request.GET.get("show"), _calendar_viewer(request.user), for_student=request.user.is_student)
+    return render(request, "meetings/week.html", {"week": week, **_calendar_context(request, list_url_name, detail_url_name)})
 
 
 # --- Batch Advisor ---------------------------------------------------------------------------
@@ -251,14 +263,14 @@ def advisor_meetings(request):
         ("Upcoming", [m for m in upcoming if m.is_confirmed]),
         ("Past and closed", closed[:CLOSED_LIMIT]),
     ]
-    cohort_choices = [("", "All assigned cohorts"), *cohorts]
+    cohort_choices = [("", "All assigned classes"), *cohorts]
     return render(request, "meetings/advisor.html", {
         "groups": [(title, items) for title, items in groups if items],
         "stats": meeting_stats(visible),
         **_list_context(request, status, cohort, extra_keys=("cohort",)),
         "cohort_choices": cohort_choices,
         "show_cohort_filter": len(cohorts) > 1,
-        "filter_specs": [("cohort", "Cohort", cohort_choices)],
+        "filter_specs": [("cohort", "Class", cohort_choices)],
         "view_urls": VIEW_URLS["advisor_meetings"],
         "has_cohorts": bool(cohorts),
     })
@@ -345,7 +357,8 @@ def advisor_schedule(request):
                 return redirect("advisor_meeting_detail", pk=meeting.pk)
     invalid = form.is_bound and bool(form.errors)
     return render(request, "meetings/schedule.html", {
-        "form": form, "overlap_warnings": warnings, "overlap_token": token,
+        "form": form, "overlap_warnings": warnings, "overlap_token": token, "tips": SCHEDULE_TIPS,
+        "duration_pills": pill_choices(form["duration"]),
     }, status=400 if invalid else 200)
 
 
@@ -389,7 +402,7 @@ def super_admin_meetings(request):
         "filters": filters, "page": page,
         "stats": meeting_stats(base),
         **_list_context(request, filters.value("status"), filters.value("cohort"), extra_keys=("cohort",)),
-        "filter_specs": [("cohort", "Cohort", filters.fields["cohort"].choices)],
+        "filter_specs": [("cohort", "Class", filters.fields["cohort"].choices)],
         "view_urls": VIEW_URLS["super_admin_meetings"],
     })
 
@@ -408,7 +421,7 @@ def super_admin_week(request):
 def super_admin_meeting_detail(request, pk):
     """Read-only oversight (DEC-262): no forms and no POST route."""
     meeting = get_visible_meeting(request.user, pk)
-    decorate([meeting])
+    decorate([meeting], request.user)
     return render(request, "meetings/detail.html", {
         "meeting": meeting,
         "viewer_is_admin": True,
@@ -416,3 +429,31 @@ def super_admin_meeting_detail(request, pk):
         "student_post": current_post(meeting.student),
         **_history(meeting, staff=True),
     })
+
+
+# --- Google Calendar, option A (every role that may see the meeting) ---------------------------
+
+def _confirmed_meeting(request, pk):
+    """The meeting for its student, its class's Batch Advisors and the Super Admin, and only when
+    it is Confirmed; a 404 for anyone and anything else (meetings.permissions)."""
+    meeting = get_visible_meeting(request.user, pk)
+    if not meeting.is_confirmed:
+        raise Http404("No meeting found.")
+    return meeting
+
+
+@login_required
+@require_GET
+def meeting_google_calendar(request, pk):
+    """The prefilled "Add to Google Calendar" link, built only after the permission check."""
+    return redirect(google_calendar_url(_confirmed_meeting(request, pk), request.user))
+
+
+@login_required
+@require_GET
+def meeting_ics(request, pk):
+    """The meeting as an .ics file for any calendar app."""
+    meeting = _confirmed_meeting(request, pk)
+    response = HttpResponse(ics_calendar(meeting, request.user), content_type="text/calendar; charset=utf-8")
+    response["Content-Disposition"] = f'attachment; filename="meeting-{meeting.pk}.ics"'
+    return response

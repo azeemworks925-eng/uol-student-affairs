@@ -4,6 +4,7 @@ from django.urls import include, path
 from accounts.dev_views import component_gallery
 from accounts.views import admin_login_redirect
 from issues.urls import advisor_patterns as issues_advisor, student_patterns as issues_student, super_admin_patterns as issues_super_admin
+from meetings.views import meeting_google_calendar, meeting_ics
 from meetings.urls import advisor_patterns as meetings_advisor, student_patterns as meetings_student, super_admin_patterns as meetings_super_admin
 from voice.urls import advisor_patterns as voice_advisor, student_patterns as voice_student, super_admin_patterns as voice_super_admin
 
@@ -27,6 +28,9 @@ urlpatterns = [
     path("student/section-issues/", include(issues_student)),
     path("advisor/collective-issues/", include(issues_advisor)),
     path("super-admin/collective-issues/", include(issues_super_admin)),
+    # Google Calendar option A for confirmed meetings, for every role that may see the meeting.
+    path("meetings/<int:pk>/google-calendar/", meeting_google_calendar, name="meeting_google_calendar"),
+    path("meetings/<int:pk>/calendar.ics", meeting_ics, name="meeting_ics"),
     path("notifications/", include("notifications.urls")),
     # DEBUG-only component gallery (404 otherwise); not linked anywhere.
     path("dev/ui/", component_gallery, name="dev_component_gallery"),

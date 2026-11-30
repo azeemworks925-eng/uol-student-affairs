@@ -10,16 +10,17 @@ from .services import validate_content
 
 
 class IssueForm(AccessibleErrorsMixin, forms.Form):
+    # Live counters (static/js/app.js) instead of helper sentences; the service checks the limits.
     title = forms.CharField(
         label="Title",
-        widget=forms.TextInput(attrs={"class": "form-control", "maxlength": TITLE_MAX}),
-        help_text=f"{TITLE_MIN} to {TITLE_MAX} characters.",
+        widget=forms.TextInput(attrs={"class": "form-control", "autocomplete": "off", "data-counter": "",
+                                      "data-min": TITLE_MIN, "data-max": TITLE_MAX}),
         error_messages={"required": "Write a title."},
     )
     description = forms.CharField(
         label="Description",
-        widget=forms.Textarea(attrs={"class": "form-control", "rows": 7}),
-        help_text=f"{DESCRIPTION_MIN} to {DESCRIPTION_MAX} characters. Explain the problem for your whole section.",
+        widget=forms.Textarea(attrs={"class": "form-control", "rows": 6, "data-counter": "",
+                                     "data-min": DESCRIPTION_MIN, "data-max": DESCRIPTION_MAX}),
         error_messages={"required": "Write a description."},
     )
 

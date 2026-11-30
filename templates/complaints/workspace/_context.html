@@ -20,11 +20,11 @@
         <div><dt>Reference</dt><dd><span class="sa-ref">{{ complaint.reference }}</span><button type="button" class="sa-copy" data-copy="{{ complaint.reference }}" data-tip="Copy" aria-label="Copy {{ complaint.reference }}"><svg class="sa-i" aria-hidden="true" focusable="false"><use href="#i-copy"/></svg></button></dd></div>
         {# Staff only: inactive categories and subcategories are marked (Part 4 Stage 2). #}
         <div><dt>Category</dt><dd>{{ complaint.category }}{% if not complaint.category.is_active %} (inactive){% endif %}{% if complaint.subcategory %} · {{ complaint.subcategory.name }}{% if not complaint.subcategory.is_active %} (inactive){% endif %}{% endif %}</dd></div>
-        <div><dt>Cohort</dt><dd>{% include "includes/ui/cohort.html" with record=complaint %}</dd></div>
+        <div><dt>Class</dt><dd>{% include "includes/ui/cohort.html" with record=complaint %}</dd></div>
         <div><dt>Submitted</dt><dd><time datetime="{{ complaint.created_at|date:'c' }}" title="{{ complaint.created_at|date:'j M Y, H:i' }}">{{ complaint.created_at|date:"j M Y" }}</time></dd></div>
         <div><dt>Last activity</dt><dd><time datetime="{{ last_activity|date:'c' }}" title="{{ last_activity|date:'j M Y, H:i' }}">{{ last_activity|date:"j M Y" }}</time></dd></div>
         {% if workspace.department_wide %}
-        <div><dt>Owner</dt><dd>{% if owner %}{{ owner.get_full_name }}{% if owner_no_longer_eligible %}{% include "includes/ui/pill.html" with label="No longer eligible" tone="rose" tip="Not an active advisor of this cohort" %}{% endif %}{% else %}{% include "includes/ui/pill.html" with label="Unassigned" %}{% endif %}</dd></div>
+        <div><dt>Owner</dt><dd>{% if owner %}{{ owner.get_full_name }}{% if owner_no_longer_eligible %}{% include "includes/ui/pill.html" with label="No longer eligible" tone="rose" tip="Not an active advisor of this class" %}{% endif %}{% else %}{% include "includes/ui/pill.html" with label="Unassigned" %}{% endif %}</dd></div>
         {% endif %}
         <div><dt>Advisors</dt><dd>{% for advisor in cohort_advisors %}<span>{{ advisor.name }}{% if advisor.is_you %} <span class="sa-muted">(you)</span>{% endif %}{% if not forloop.last %},{% endif %}</span>{% empty %}<span class="sa-muted">None assigned</span>{% endfor %}</dd></div>
       </dl>

@@ -496,10 +496,11 @@ class PageBehaviourTests(PagesTestCase):
         submit(student, self.category)
         response = self.client.get(INDEX)
         html = response.content.decode()
-        self.assertContains(response, f"{ComplaintCategory.objects.count()} categories, {ComplaintCategory.objects.active().count()} active.")
+        self.assertContains(response, f"{ComplaintCategory.objects.active().count()} active")
         row = html[html.index(f'id="category-{self.category.pk}"'):]
         row = row[:row.index("</li>")]
-        self.assertIn("1 subcategory · 2 complaints", row)
+        self.assertIn(">1 subcategory<", row)
+        self.assertIn(">2 complaints<", row)
         self.assertIn("Active", row)
         listed = re.findall(r'class="sa-cat-name" href="[^"]+">([^<]+)</a>', html)
         self.assertEqual(listed, names(ComplaintCategory.objects.all()))

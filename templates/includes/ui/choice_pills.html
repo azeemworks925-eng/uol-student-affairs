@@ -1,0 +1,12 @@
+{% comment %}
+  A small choice as pills (Polish v2 "Forms": Voice type; Category when there are 6 or fewer).
+  Real radios underneath, so it works without JavaScript; the chosen pill takes its pastel.
+  field (the bound field, for its label, name and errors); choices: accounts.presentation.pill_choices.
+{% endcomment %}
+<fieldset class="mb-3">
+  <legend class="form-label">{{ field.label }}</legend>
+  <div class="sa-ws-choices sa-pill-choices">
+    {% for choice in choices %}<label class="sa-ws-choice sa-tone--{{ choice.pastel }}" for="{{ choice.id }}"><input type="radio" name="{{ field.html_name }}" value="{{ choice.value }}" id="{{ choice.id }}" data-label="{{ choice.label }}" required{% if choice.checked %} checked{% endif %}{% if field.errors %} aria-describedby="{{ field.auto_id }}-error" aria-invalid="true"{% endif %}>{{ choice.label }}</label>{% endfor %}
+  </div>
+  {% if field.errors %}<div class="invalid-feedback d-block" id="{{ field.auto_id }}-error" role="alert">{{ field.errors|join:" " }}</div>{% endif %}
+</fieldset>

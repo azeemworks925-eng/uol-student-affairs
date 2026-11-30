@@ -228,22 +228,24 @@ class StudentPageTests(VoiceTestCase):
     def setUp(self):
         self.client.force_login(self.student)
         self.url = reverse("student_voice")
+        self.new_url = reverse("student_voice_new")
 
     def test_friendly_empty_state(self):
         # Polish v2 "Student Voice": three invitation tiles, each opening the form with its type.
         response = self.client.get(self.url)
         for kind in ("question", "idea", "feedback"):
-            self.assertContains(response, f"?new=1&amp;type={kind}")
+            self.assertContains(response, f"{self.new_url}?type={kind}")
 
     def test_submit_then_listed(self):
-        response = self.client.post(self.url, {"type": "idea", "text": "A quiet study room would help."}, follow=True)
-        self.assertRedirects(response, self.url)
-        self.assertContains(response, "A quiet study room would help.")
-        self.assertContains(response, "Waiting")
+        response = self.client.post(self.new_url, {"type": "idea", "text": "A quiet study room would help."}, follow=True)
+        self.assertRedirects(response, reverse("student_voice_detail", args=[Submission.objects.get().pk]))
+        listed = self.client.get(self.url)
+        self.assertContains(listed, "A quiet study room would help.")
+        self.assertContains(listed, "Waiting")
         self.assertEqual(Submission.objects.get().student, self.student)
 
     def test_form_cannot_choose_the_student_or_status(self):
-        self.client.post(self.url, {"type": "idea", "text": "A quiet study room would help.",
+        self.client.post(self.new_url, {"type": "idea", "text": "A quiet study room would help.",
                                     "student": self.classmate.pk, "status": "answered"})
         submission = Submission.objects.get()
         self.assertEqual((submission.student, submission.status), (self.student, Status.WAITING))
@@ -252,7 +254,7 @@ class StudentPageTests(VoiceTestCase):
         for data in ({"type": "idea", "text": "short"}, {"type": "appreciation", "text": TEXT},
                      {"text": TEXT}, {"type": "question", "text": "y" * 2001}):
             with self.subTest(data=data):
-                self.assertEqual(self.client.post(self.url, data).status_code, 400)
+                self.assertEqual(self.client.post(self.new_url, data).status_code, 400)
         self.assertFalse(Submission.objects.exists())
 
     def test_answer_is_shown_beside_the_question(self):
@@ -318,7 +320,7 @@ class AdvisorWorkspaceTests(VoiceTestCase):
 
     def test_no_assignments(self):
         self.client.force_login(make_advisor("none@uol.edu.pk"))
-        self.assertContains(self.client.get(self.url), "No cohorts yet")
+        self.assertContains(self.client.get(self.url), "No classes yet")
 
 
 class NotificationTests(VoiceTestCase):

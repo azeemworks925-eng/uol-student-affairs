@@ -1,0 +1,9 @@
+{% comment %}
+  The form side card when there is nothing similar: the tips doodle slot (lightbulb + pencil,
+  Prompt 3), a short heading and up to three short tips. tips: [str].
+{% endcomment %}
+<div class="sa-card sa-form-tips">
+  <span class="sa-doodle sa-doodle--m" aria-hidden="true" data-doodle-slot="form-tips"></span>
+  <h2 class="sa-card-title">Tips</h2>
+  {% if tips %}<ul class="sa-tip-list">{% for tip in tips %}<li>{{ tip }}</li>{% endfor %}</ul>{% endif %}
+</div>

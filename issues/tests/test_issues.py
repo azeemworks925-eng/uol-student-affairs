@@ -133,7 +133,8 @@ class RaisingTests(IssueTestCase):
         url = reverse("student_issue_new")
         data = {"title": "Projector in Room 204 is broke", "description": DESCRIPTION}
         review = self.client.post(url, {**data, "step": "review"})
-        self.assertContains(review, "Your section may already have this issue.")
+        self.assertContains(review, "Similar issues")
+        self.assertContains(review, "Support it instead")
         self.assertContains(review, existing.reference)
         self.client.post(url, {**data, "step": "publish", "confirm": "on"})
         self.assertEqual(CollectiveIssue.objects.count(), 2)

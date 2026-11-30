@@ -4,7 +4,7 @@
   {% if has_cohorts %}<p class="visually-hidden">{{ headline }}</p>{% endif %}
 
   {% if not has_cohorts %}
-    {% include "includes/ui/empty.html" with title="No cohorts yet" text="Assigned cohorts appear here." icon="users" %}
+    {% include "includes/ui/empty.html" with title="No classes yet" text="Assigned classes appear here." icon="users" %}
   {% else %}
   {% include "includes/ui/stat_tabs.html" %}
   <div class="sa-filterbar">
@@ -15,7 +15,7 @@
       {% for key, value in search_hidden %}<input type="hidden" name="{{ key }}" value="{{ value }}">{% endfor %}
     </form>
     {% include "includes/ui/filter_chip.html" with label="Type" param="type" choices=filters.fields.type.choices current=current.type %}
-    {% if show_cohort_filter %}{% include "includes/ui/filter_chip.html" with label="Cohort" param="cohort" choices=filters.fields.cohort.choices current=current.cohort %}{% endif %}
+    {% if show_cohort_filter %}{% include "includes/ui/filter_chip.html" with label="Class" param="cohort" choices=filters.fields.cohort.choices current=current.cohort %}{% endif %}
     {% include "includes/ui/filter_chip.html" with label="Sort" param="sort" choices=filters.fields.sort.choices current=current.sort %}
     {% include "includes/ui/active_filters.html" %}
   </div>

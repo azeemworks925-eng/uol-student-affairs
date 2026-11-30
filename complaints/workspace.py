@@ -159,15 +159,15 @@ def list_state(params, *, without=(), keys=LIST_PARAMS):
 def _headline(visible, workspace):
     counts = dict(visible.values_list("status").annotate(n=Count("id")).order_by())
     received, review = counts.get(Status.RECEIVED, 0), counts.get(Status.UNDER_REVIEW, 0)
-    scope = "the department" if workspace.department_wide else "your cohorts"
+    scope = "the department" if workspace.department_wide else "your classes"
     if not sum(counts.values()):
-        return "No complaints have been submitted yet." if workspace.department_wide else "There are no complaints in your cohorts."
+        return "No complaints have been submitted yet." if workspace.department_wide else "There are no complaints in your classes."
     if not received + review:
         return f"There are no open complaints in {scope}."
     open_total = received + review
     noun = "complaint" if open_total == 1 else "complaints"
     parts = [f"{n} {label}" for n, label in ((received, "received"), (review, "under review")) if n]
-    subject = "The department has" if workspace.department_wide else "Your cohorts have"
+    subject = "The department has" if workspace.department_wide else "Your classes have"
     return f"{subject} {open_total} open {noun}: {' and '.join(parts)}."
 
 
@@ -269,7 +269,7 @@ def _filter_specs(filters, workspace, *, show_cohort, terms=None):
     fields = filters.fields
     specs = [("q", "Search", None)]
     if show_cohort:
-        specs.append(("cohort", "Cohort", fields["cohort"].choices))
+        specs.append(("cohort", "Class", fields["cohort"].choices))
     specs.append(("category", "Category", fields["category"].choices))
     if "term" in fields:
         # The term pill keeps the exact reporting window as its tooltip (Part 4 Stage 4a).
@@ -291,7 +291,7 @@ def render_workspace(request, workspace, reference=None, status=200, **forms):
     terms = list(AcademicTerm.objects.all()) if workspace.department_wide else None
     filters = ComplaintListFilterForm(
         request.GET, cohorts=cohorts, categories=categories, owners=owners, terms=terms,
-        all_cohorts_label="All cohorts" if workspace.department_wide else "All assigned cohorts",
+        all_cohorts_label="All classes" if workspace.department_wide else "All assigned classes",
     )
     # Only an existing term chosen from the form's choices filters; anything else is ignored.
     selected_term = next((t for t in terms if str(t.pk) == filters.value("term")), None) if terms else None
@@ -359,7 +359,7 @@ def next_complaint(request, workspace):
     """"Next complaint": the oldest complaint still Received or Under Review (a min-heap)."""
     complaint = ordering.next_waiting(visible_complaints(request.user))
     if complaint is None:
-        messages.success(request, "All caught up: no complaints in your cohorts are waiting as Received or Under Review.")
+        messages.success(request, "All caught up: no complaints in your classes are waiting as Received or Under Review.")
         return redirect(workspace.url("s"))
     return redirect(workspace.url("_detail", complaint.reference))
 

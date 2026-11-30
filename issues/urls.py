@@ -6,6 +6,7 @@ from . import views
 student_patterns = [
     path("", views.student_section_issues, name="student_section_issues"),
     path("new/", views.student_issue_new, name="student_issue_new"),
+    path("new/similar/", views.student_issue_similar, name="student_issue_similar"),
     path("<str:reference>/", views.student_issue_detail, name="student_issue_detail"),
     path("<str:reference>/support/", views.student_issue_support, name="student_issue_support"),
 ]

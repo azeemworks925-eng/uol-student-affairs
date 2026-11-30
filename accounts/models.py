@@ -305,8 +305,8 @@ class CohortRepresentation(models.Model):
         GR_REPLACED = "gr_replaced", "GR replaced"
         BOTH_REPLACED = "both_replaced", "CR and GR replaced"
         COHORT_CLOSED = "cohort_closed", "Fewer than two active students"
-        STUDENT_DEACTIVATED = "student_deactivated", "Representative deactivated (inactive cohort)"
-        COHORT_CHANGED = "cohort_changed", "Representative changed cohort (inactive cohort)"
+        STUDENT_DEACTIVATED = "student_deactivated", "Representative deactivated (inactive class)"
+        COHORT_CHANGED = "cohort_changed", "Representative changed class (inactive class)"
 
     batch = models.ForeignKey("academics.Batch", on_delete=models.PROTECT, related_name="+")
     semester = models.ForeignKey("academics.Semester", on_delete=models.PROTECT, related_name="+")

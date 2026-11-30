@@ -33,7 +33,7 @@ STUDENT_SORTS = [
     ("status", "Status"),
     ("category", "Category"),
 ]
-STAFF_SORTS = [*STUDENT_SORTS, ("cohort", "Cohort")]
+STAFF_SORTS = [*STUDENT_SORTS, ("cohort", "Class")]
 
 
 def status_rank(status):

@@ -194,7 +194,7 @@ def update_student_profile(profile, changes, *, actor, replacement=None):
     if moving and not cohort_is_active(new):
         raise ValidationError(INACTIVE_TARGET)
     if replacement is not None and not (moving and held is not None):
-        raise ValidationError({"replacement": "A replacement is only needed when a CR or GR moves out of their cohort."})
+        raise ValidationError({"replacement": "A replacement is only needed when a CR or GR moves out of their class."})
     if moving and held is not None and users[uid].is_active:
         resolve_departure(users[uid], held, actor=actor,
                           replacement=users.get(replacement.pk) if replacement is not None else None,
@@ -262,7 +262,7 @@ def update_student_details(profile, *, full_name, batch, semester, section, acto
     if changes:
         profile = update_student_profile(profile, changes, actor=actor, replacement=replacement)
     elif replacement is not None:
-        raise ValidationError({"replacement": "A replacement is only needed when a CR or GR moves out of their cohort."})
+        raise ValidationError({"replacement": "A replacement is only needed when a CR or GR moves out of their class."})
     set_account_name(profile.user, name, actor=actor)
     return profile
 
@@ -274,8 +274,8 @@ def create_student_account(*, email, full_name):
     return _create_account(email, clean_full_name(full_name), User.Role.STUDENT)
 
 
-DUPLICATE_ASSIGNMENT = "This advisor is already assigned to that exact cohort."
-INACTIVE_ADVISOR = "Reactivate this advisor before adding a cohort."
+DUPLICATE_ASSIGNMENT = "This advisor is already assigned to that exact class."
+INACTIVE_ADVISOR = "Reactivate this advisor before adding a class."
 ASSIGNMENT_GONE = "This assignment was already removed."
 
 
@@ -286,7 +286,7 @@ def create_staff_account(*, email, full_name, role, actor, cohorts=()):
     if role not in User.STAFF_ROLES:
         raise ValueError("Only staff accounts are created here.")
     if cohorts and role != User.Role.BATCH_ADVISOR:
-        raise ValueError("Only a Batch Advisor has cohort assignments.")
+        raise ValueError("Only a Batch Advisor has class assignments.")
     name = clean_full_name(full_name)
     wanted = list(dict.fromkeys(cohorts))
     lock_sections([cohort.section_id for cohort in wanted])
@@ -306,7 +306,7 @@ def add_advisor_assignment(advisor, cohort, *, actor):
         raise ValidationError(INACTIVE_TARGET)
     fresh = lock_users([advisor.pk]).get(advisor.pk)
     if fresh is None or not fresh.is_batch_advisor:
-        raise ValidationError("Only Batch Advisor accounts can be assigned to cohorts.")
+        raise ValidationError("Only Batch Advisor accounts can be assigned to classes.")
     if not fresh.is_active:
         raise ValidationError(INACTIVE_ADVISOR)
     if AdvisorAssignment.objects.filter(advisor=fresh, **cohort.filter()).exists():

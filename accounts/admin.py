@@ -36,7 +36,7 @@ class ReplacementFieldMixin:
         period, post, _ = self.needs_replacement
         field.queryset = eligible_candidates(_Cohort.of(period))
         field.label = f"New {POST_LABELS[post]} ({POST_NAMES[post]}) for {period.batch} · {period.semester} · {period.section}"
-        field.help_text = (f"This student is the cohort's {POST_LABELS[post]}. A representative post can't be left "
+        field.help_text = (f"This student is the class's {POST_LABELS[post]}. A representative post can't be left "
                            "vacant: choose who takes it over in the same change.")
         field.label_from_instance = lambda student: f"{student.get_full_name()} ({student.student_profile.sap_id})"
 

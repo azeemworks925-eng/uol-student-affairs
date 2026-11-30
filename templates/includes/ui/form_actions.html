@@ -1,0 +1,8 @@
+{% comment %}
+  A form's buttons: the primary (grey until the form is valid) and Cancel as a ghost button.
+  label; busy_label (shown while sending); cancel_url.
+{% endcomment %}
+<div class="sa-form-actions">
+  <button type="submit" class="btn btn-sa-primary" data-requires-valid data-submit-label="{{ busy_label|default:'Sending…' }}">{{ label }}</button>
+  {% if cancel_url %}<a class="btn btn-sa-ghost" href="{{ cancel_url }}">Cancel</a>{% endif %}
+</div>

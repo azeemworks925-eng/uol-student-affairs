@@ -113,7 +113,7 @@ class StudentHomeTests(TestCase):
         # Polish v2 "Student/CR home": the hero's actions replace the Quick actions card.
         hero = hero_card(self.html)
         self.assertEqual(re.findall(r'<a [^>]*href="([^"]+)"', hero),
-                         [reverse("student_complaint_new"), reverse("student_voice"), reverse("student_meetings") + "?new=1"])
+                         [reverse("student_complaint_new"), reverse("student_voice"), reverse("student_meeting_request")])
         for label in ("New complaint", "Student Voice", "Request meeting"):
             self.assertIn(label, hero)
         self.assertNotIn('class="sa-quick"', self.html)
@@ -179,7 +179,7 @@ class AdvisorHomeTests(TestCase):
 
     def test_no_assignments(self):
         self.client.force_login(self.unassigned)
-        self.assertContains(self.client.get(reverse("advisor_home")), "No cohorts assigned yet.")
+        self.assertContains(self.client.get(reverse("advisor_home")), "No classes assigned yet.")
 
 
 class SuperAdminHomeTests(TestCase):

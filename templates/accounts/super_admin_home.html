@@ -37,7 +37,7 @@
 
   <section class="sa-card sa-col-8" aria-labelledby="chart-sections">
     {% include "includes/ui/card_head.html" with title="By section" id="chart-sections" takeaway=a.cohort_takeaway %}
-    {% if d.section_bars %}{% include "includes/ui/chart_bars.html" with rows=d.section_bars %}{% else %}{% include "includes/ui/empty.html" with title="No cohorts yet" icon="users" size="sm" %}{% endif %}
+    {% if d.section_bars %}{% include "includes/ui/chart_bars.html" with rows=d.section_bars %}{% else %}{% include "includes/ui/empty.html" with title="No classes yet" icon="users" size="sm" %}{% endif %}
   </section>
   {% endif %}
 </div>

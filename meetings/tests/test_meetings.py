@@ -220,7 +220,7 @@ class ValidationTests(MeetingTestCase):
     def test_student_form_refuses_a_past_date(self):
         self.client.force_login(self.student)
         yesterday = timezone.localdate() - timedelta(days=1)
-        response = self.client.post(reverse("student_meetings"), {"reason": REASON, "date": yesterday.isoformat(), "time": "10:00"})
+        response = self.client.post(reverse("student_meeting_request"), {"reason": REASON, "date": yesterday.isoformat(), "time": "10:00"})
         self.assertEqual(response.status_code, 400)
         self.assertContains(response, "Choose a date and time in the future.", status_code=400)
         self.assertEqual(Meeting.objects.count(), 0)
@@ -417,7 +417,7 @@ class GoogleCalendarTests(MeetingTestCase):
         confirmed = self.confirmed()
         self.assertContains(self.client.get(reverse("student_meeting_detail", args=[confirmed.pk])), "Add to Google Calendar")
         # The list rows are links to the detail; the home's upcoming card carries the link too.
-        self.assertContains(self.client.get(reverse("student_home")), "calendar.google.com/calendar/render?action=TEMPLATE")
+        self.assertContains(self.client.get(reverse("student_home")), reverse("meeting_google_calendar", args=[confirmed.pk]))
 
 
 class MonthViewTests(MeetingTestCase):
@@ -449,30 +449,45 @@ class MonthViewTests(MeetingTestCase):
         self.assertFalse(month["weeks"][0][0]["in_month"])
         self.assertTrue(month["weeks"][0][6]["in_month"])
 
-    def test_day_shows_count_and_lists_its_meetings(self):
+    def test_day_cell_has_status_chips_and_a_popover(self):
         first = self.confirmed()
         self.confirmed(starts_at=future(hour=14))
         local = timezone.localtime(first.starts_at).date()
         self.client.force_login(self.student)
-        query = {"month": f"{local:%Y-%m}", "day": local.isoformat()}
-        response = self.client.get(reverse("student_meetings_month"), query)
-        self.assertContains(response, ", 2 meetings")
-        self.assertContains(response, 'class="sa-cal-count"')
-        self.assertEqual([m.pk for m in response.context["month"]["day_meetings"]],
-                         [first.pk, Meeting.objects.exclude(pk=first.pk).get().pk])
+        response = self.client.get(reverse("student_meetings_month"), {"month": f"{local:%Y-%m}"})
+        self.assertContains(response, ", 2 meetings")  # the day popover's summary
+        self.assertContains(response, 'class="sa-chipm sa-tone--resolved"')
+        cell = next(c for week in response.context["month"]["weeks"] for c in week if c["date"] == local)
+        self.assertEqual([m.pk for m in cell["meetings"]], [first.pk, Meeting.objects.exclude(pk=first.pk).get().pk])
 
-    def test_only_confirmed_meetings_are_counted(self):
+    def test_pending_meetings_are_dashed_and_closed_ones_hidden_by_default(self):
         meeting = self.suggested()
         local = timezone.localtime(meeting.starts_at).date()
-        month = build_month(Meeting.objects.all(), f"{local:%Y-%m}", local.isoformat())
-        self.assertEqual(sum(cell["count"] for week in month["weeks"] for cell in week), 0)
+        month = build_month(Meeting.objects.all(), f"{local:%Y-%m}", None)
+        chips = [m for week in month["weeks"] for cell in week for m in cell["chips"]]
+        self.assertEqual([(m.pk, m.is_pending) for m in chips], [(meeting.pk, True)])
+        cancelled = self.confirmed()
+        services.cancel(self.advisor, cancelled, "No longer needed.")
+        only_cancelled = Meeting.objects.filter(pk=cancelled.pk)
+        hidden = build_month(only_cancelled, f"{local:%Y-%m}", None)
+        self.assertEqual([m for week in hidden["weeks"] for cell in week for m in cell["meetings"]], [])
+        shown = build_month(only_cancelled, f"{local:%Y-%m}", "cancelled")
+        self.assertEqual(len([m for week in shown["weeks"] for cell in week for m in cell["meetings"]]), 1)
+        self.assertEqual(shown["status"]["reset_count"], 4)
 
-    def test_invalid_or_foreign_day_is_ignored(self):
+    def test_more_than_three_a_day_become_plus_more(self):
+        for hour in (9, 10, 11, 12):
+            self.confirmed(starts_at=future(hour=hour))
+        local = timezone.localtime(future()).date()
+        month = build_month(Meeting.objects.all(), f"{local:%Y-%m}", None)
+        cell = next(c for week in month["weeks"] for c in week if c["date"] == local)
+        self.assertEqual((len(cell["chips"]), cell["more"]), (3, 1))
+
+    def test_invalid_show_falls_back_to_the_default(self):
         self.client.force_login(self.student)
-        for day in ("nonsense", "2020-01-01"):
-            response = self.client.get(reverse("student_meetings_month"), {"month": "2030-05", "day": day})
-            self.assertEqual(response.status_code, 200)
-            self.assertIsNone(response.context["month"]["selected"])
+        response = self.client.get(reverse("student_meetings_month"), {"month": "2030-05", "show": "nonsense"})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual([p["on"] for p in response.context["month"]["status"]["pills"]], [True, True, True, False, False])
 
 
 class OverlapTests(MeetingTestCase):
@@ -543,9 +558,9 @@ class PageFlowTests(MeetingTestCase):
     def test_student_requests_through_the_page(self):
         self.client.force_login(self.student)
         day = (timezone.localdate() + timedelta(days=2)).isoformat()
-        response = self.client.post(reverse("student_meetings"), {"reason": REASON, "date": day, "time": "11:30"})
-        self.assertRedirects(response, reverse("student_meetings"))
+        response = self.client.post(reverse("student_meeting_request"), {"reason": REASON, "date": day, "time": "11:30"})
         meeting = Meeting.objects.get()
+        self.assertRedirects(response, reverse("student_meeting_detail", args=[meeting.pk]))
         self.assertEqual(timezone.localtime(meeting.preferred_at).strftime("%H:%M"), "11:30")  # Asia/Karachi
 
     def test_advisor_flow_through_the_pages(self):

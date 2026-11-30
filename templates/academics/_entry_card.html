@@ -1,5 +1,5 @@
 {# One of the Batches / Semesters / Sections cards, with its add, edit and active-state dialogs. #}
-<section class="sa-card" aria-labelledby="card-{{ card.kind.key }}">
+<section class="sa-card sa-entry-card" aria-labelledby="card-{{ card.kind.key }}">
   <header class="sa-card-head">
     <div class="sa-card-titles"><h2 class="sa-card-title" id="card-{{ card.kind.key }}">{{ card.kind.title }}</h2></div>
     <button type="button" class="btn btn-sa-secondary btn-sm" data-dialog-open="{{ card.add_id }}"><svg class="sa-i" aria-hidden="true" focusable="false"><use href="#i-plus"/></svg>Add<span class="visually-hidden"> {{ card.kind.singular }}</span></button>
@@ -10,12 +10,12 @@
     <li class="sa-cat-row{% if not row.entry.is_active %} is-inactive{% endif %}">
       <div class="sa-cat-main">
         <span class="sa-cat-name">{{ row.entry }}</span>
-        {% if not row.entry.is_active %}<span class="sa-flag sa-flag--muted">Inactive</span>{% endif %}
-        <span class="sa-cat-meta">{{ row.students }} student{{ row.students|pluralize }}</span>
+        <span class="sa-pill sa-tone--neutral">{{ row.students }} student{{ row.students|pluralize }}</span>
+        {% if not row.entry.is_active %}{% include "includes/ui/pill.html" with label="Inactive" tone="neutral" icon="lock" %}{% endif %}
       </div>
       <div class="sa-cat-actions">
-        <button type="button" class="btn btn-sa-secondary btn-sm" data-dialog-open="{{ row.edit_id }}">Edit<span class="visually-hidden"> {{ row.entry }}</span></button>
-        <button type="button" class="btn btn-sa-secondary btn-sm" data-dialog-open="{{ row.active_id }}">{% if row.entry.is_active %}Deactivate{% else %}Reactivate{% endif %}<span class="visually-hidden"> {{ row.entry }}</span></button>
+        <button type="button" class="sa-iconbtn" data-dialog-open="{{ row.edit_id }}" data-tip="Edit" aria-label="Edit {{ row.entry }}"><svg class="sa-i" aria-hidden="true" focusable="false"><use href="#i-edit"/></svg></button>
+        {% if row.entry.is_active %}<button type="button" class="sa-iconbtn sa-iconbtn--danger" data-dialog-open="{{ row.active_id }}" data-tip="Deactivate" aria-label="Deactivate {{ row.entry }}"><svg class="sa-i" aria-hidden="true" focusable="false"><use href="#i-x"/></svg></button>{% else %}<button type="button" class="sa-iconbtn" data-dialog-open="{{ row.active_id }}" data-tip="Reactivate" aria-label="Reactivate {{ row.entry }}"><svg class="sa-i" aria-hidden="true" focusable="false"><use href="#i-check"/></svg></button>{% endif %}
       </div>
 
       <dialog class="sa-dialog" id="{{ row.edit_id }}" aria-labelledby="{{ row.edit_title }}"{% if row.open %} data-open-on-load{% endif %}>
@@ -25,8 +25,7 @@
             {% csrf_token %}
             {% if row.form.non_field_errors %}<div class="sa-message sa-message--error mb-3" role="alert">{{ row.form.non_field_errors|join:" " }}</div>{% endif %}
             {% include "includes/form_field.html" with field=row.form.value %}
-            <p class="sa-muted sa-small">The new name shows everywhere this {{ card.kind.singular }} is used. Past audit entries keep the old name.</p>
-            <div class="sa-form-actions"><button type="submit" class="btn btn-sa-primary">Save</button><button type="button" class="btn btn-sa-secondary" data-dialog-close>Cancel</button></div>
+            <div class="sa-form-actions"><button type="submit" class="btn btn-sa-primary">Save</button><button type="button" class="btn btn-sa-ghost" data-dialog-close>Cancel</button></div>
           </form>
         </div>
       </dialog>
@@ -39,11 +38,11 @@
             <input type="hidden" name="active" value="{% if row.entry.is_active %}0{% else %}1{% endif %}">
             {% if row.entry.is_active %}
             <p><strong>{{ row.entry }}</strong> keeps its {{ row.students }} student{{ row.students|pluralize }} and all history, but is hidden from new registrations and assignments.</p>
-            <p class="sa-small sa-muted">Cohorts using it become inactive: no new CR/GR appointments, collective issues or support. Current CR/GR records are kept and nothing is closed.</p>
+            <p class="sa-small sa-muted">Its classes become inactive. Nothing is closed.</p>
             {% else %}
-            <p><strong>{{ row.entry }}</strong> can be chosen again for registrations and assignments. Cohorts become active again if their other entries are active.</p>
+            <p><strong>{{ row.entry }}</strong> can be chosen again for registrations and assignments. Classes become active again if their other entries are active.</p>
             {% endif %}
-            <div class="sa-form-actions"><button type="submit" class="btn btn-sa-primary">{% if row.entry.is_active %}Deactivate{% else %}Reactivate{% endif %}</button><button type="button" class="btn btn-sa-secondary" data-dialog-close>Cancel</button></div>
+            <div class="sa-form-actions"><button type="submit" class="btn btn-sa-primary">{% if row.entry.is_active %}Deactivate{% else %}Reactivate{% endif %}</button><button type="button" class="btn btn-sa-ghost" data-dialog-close>Cancel</button></div>
           </form>
         </div>
       </dialog>
@@ -51,7 +50,7 @@
     {% endfor %}
   </ul>
   {% else %}
-    {% include "includes/ui/empty.html" with title="Nothing here yet." icon="layers" %}
+    {% include "includes/ui/empty.html" with title="Nothing yet" icon="layers" size="sm" %}
   {% endif %}
 
   <dialog class="sa-dialog" id="{{ card.add_id }}" aria-labelledby="{{ card.add_title }}"{% if card.add_open %} data-open-on-load{% endif %}>
@@ -61,7 +60,7 @@
         {% csrf_token %}
         {% if card.add_form.non_field_errors %}<div class="sa-message sa-message--error mb-3" role="alert">{{ card.add_form.non_field_errors|join:" " }}</div>{% endif %}
         {% include "includes/form_field.html" with field=card.add_form.value %}
-        <div class="sa-form-actions"><button type="submit" class="btn btn-sa-primary">Add</button><button type="button" class="btn btn-sa-secondary" data-dialog-close>Cancel</button></div>
+        <div class="sa-form-actions"><button type="submit" class="btn btn-sa-primary">Add</button><button type="button" class="btn btn-sa-ghost" data-dialog-close>Cancel</button></div>
       </form>
     </div>
   </dialog>

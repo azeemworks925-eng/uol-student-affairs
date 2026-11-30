@@ -25,7 +25,7 @@
           <li>
             <div class="sa-assign-main">
               {% include "includes/ui/cohort.html" with record=row %}
-              <span class="sa-small">{{ row|cohort_full }}{% if not row.is_active_cohort %} <span class="sa-flag sa-flag--muted">Inactive cohort</span>{% endif %}</span>
+              <span class="sa-small">{{ row|cohort_full }}{% if not row.is_active_cohort %} <span class="sa-flag sa-flag--muted">Inactive class</span>{% endif %}</span>
               <span class="sa-small sa-muted">{{ row.students }} student{{ row.students|pluralize }} · {{ row.open_complaints }} open complaint{{ row.open_complaints|pluralize }}{% if row.only_advisor %} · only advisor{% endif %}</span>
             </div>
             <button type="button" class="btn btn-sa-secondary btn-sm" data-dialog-open="dialog-remove-{{ row.pk }}">Remove<span class="visually-hidden"> {{ row|cohort_full }}</span></button>
@@ -33,7 +33,7 @@
           {% endfor %}
         </ul>
         {% else %}
-          {% include "includes/ui/empty.html" with title="No cohorts assigned." text="This advisor sees no students until a cohort is added." icon="layers" %}
+          {% include "includes/ui/empty.html" with title="No classes assigned." text="This advisor sees no students until a class is added." icon="layers" %}
         {% endif %}
         {% if person.is_active %}
         <form class="sa-assign-add" method="post" action="{% url 'super_admin_staff_assignment_add' person.pk %}" novalidate>
@@ -48,7 +48,7 @@
           <div><button type="submit" class="btn btn-sa-secondary">Add assignment</button></div>
         </form>
         {% else %}
-        <p class="sa-muted sa-small mt-3 mb-0">Reactivate this advisor to add a cohort.</p>
+        <p class="sa-muted sa-small mt-3 mb-0">Reactivate this advisor to add a class.</p>
         {% endif %}
       </section>
 
@@ -82,7 +82,7 @@
       <section class="sa-card" aria-labelledby="coverage-title">
         <h2 class="sa-card-title mb-2" id="coverage-title">Coverage</h2>
         <dl class="sa-facts-list">
-          <div><dt>Cohorts</dt><dd>{{ coverage.cohorts }}</dd></div>
+          <div><dt>Classes</dt><dd>{{ coverage.cohorts }}</dd></div>
           <div><dt>Open complaints</dt><dd>{{ coverage.open }}</dd></div>
           <div><dt>Upcoming meetings</dt><dd>{{ coverage.upcoming }}</dd></div>
         </dl>
@@ -125,7 +125,7 @@
     <form method="post" action="{% url 'super_admin_staff_assignment_remove' person.pk row.pk %}">
       {% csrf_token %}
       <p>{{ person.get_full_name }} will stop seeing <strong>{{ row|cohort_full }}</strong>. Past records are kept.</p>
-      {% if row.only_advisor and row.is_active_cohort %}<div class="sa-notice mb-3">This is the cohort's only active advisor. You can still remove it, but the cohort will have no advisor until you assign one.</div>{% endif %}
+      {% if row.only_advisor and row.is_active_cohort %}<div class="sa-notice mb-3">This is the class's only active advisor. You can still remove it, but the class will have no advisor until you assign one.</div>{% endif %}
       {% if row.owned_open %}<div class="sa-notice mb-3">They are the responsible owner of {{ row.owned_open }} open complaint{{ row.owned_open|pluralize }} here. Reassign {{ row.owned_open|pluralize:"it,them" }} from the complaint page.</div>{% endif %}
       <div class="sa-form-actions"><button type="submit" class="btn btn-sa-primary">Remove assignment</button><button type="button" class="btn btn-sa-secondary" data-dialog-close>Cancel</button></div>
     </form>

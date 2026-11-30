@@ -42,10 +42,10 @@ Reason = CohortRepresentation.EndReason
 POST_LABELS = {"cr": "CR", "gr": "GR"}
 POST_NAMES = {"cr": "Class Representative", "gr": "Girls Representative"}  # DEC-016
 
-INACTIVE_COHORT = "This cohort is inactive, so representatives can't be appointed or replaced in it."
-CONCURRENT_CHANGE = "The representatives changed at the same time. Please check the cohort and try again."
-STALE_PERIOD = "These representatives were changed by someone else. The cohort now shows the current CR and GR."
-ALREADY_REPRESENTED = "This cohort's CR and GR were just appointed by someone else."
+INACTIVE_COHORT = "This class is inactive, so representatives can't be appointed or replaced in it."
+CONCURRENT_CHANGE = "The representatives changed at the same time. Please check the class and try again."
+STALE_PERIOD = "These representatives were changed by someone else. The class now shows the current CR and GR."
+ALREADY_REPRESENTED = "This class's CR and GR were just appointed by someone else."
 DETAILS_CHANGED = "This student's details changed at the same time. Please try again."
 
 
@@ -150,16 +150,16 @@ def can_manage_cohort(actor, cohort):
 
 def _require_manager(actor, cohort):
     if not can_manage_cohort(actor, cohort):
-        raise PermissionDenied("Only the Super Admin or a Batch Advisor of this cohort can manage its representatives.")
+        raise PermissionDenied("Only the Super Admin or a Batch Advisor of this class can manage its representatives.")
 
 
 def _check_candidate(user, cohort, field, *, own_period=None):
     """An eligible representative: active, a student, in this exact cohort, holding no other post."""
     if user is None or not user.is_active or not user.is_student:
-        raise ValidationError({field: "Choose an active student of this cohort."})
+        raise ValidationError({field: "Choose an active student of this class."})
     profile = StudentProfile.objects.filter(user_id=user.pk).values_list("batch_id", "semester_id", "section_id").first()
     if profile is None or Cohort(*profile) != cohort:
-        raise ValidationError({field: "This student is not in this exact cohort."})
+        raise ValidationError({field: "This student is not in this exact class."})
     held = current_post_of(user.pk)
     if held is not None and (own_period is None or held.pk != own_period.pk):
         raise ValidationError({field: "This student already holds a representative post."})
@@ -253,14 +253,14 @@ def resolve_departure(user, period, *, actor, replacement, inactive_reason):
     post = post_in(period, user.pk)
     if not cohort_is_active(cohort):
         if replacement is not None:
-            raise ValidationError({"replacement": "This cohort is inactive: no replacement can be appointed in it."})
+            raise ValidationError({"replacement": "This class is inactive: no replacement can be appointed in it."})
         _end(period, inactive_reason, actor)
         return
     remaining = active_members(cohort).exclude(pk=user.pk).count()
     if replacement is not None:
         other = period.gr_id if post == "cr" else period.cr_id
         if replacement.pk in (user.pk, other):
-            raise ValidationError({"replacement": "Choose a student who isn't already this cohort's CR or GR."})
+            raise ValidationError({"replacement": "Choose a student who isn't already this class's CR or GR."})
         _check_candidate(replacement, cohort, "replacement")
         _end(period, Reason.CR_REPLACED if post == "cr" else Reason.GR_REPLACED, actor)
         new_cr, new_gr = (replacement.pk, period.gr_id) if post == "cr" else (period.cr_id, replacement.pk)

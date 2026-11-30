@@ -85,7 +85,7 @@ def _page(request, *, bound=None, status=200):
             {"value": totals["batch"], "label": "Batches", "icon": "users"},
             {"value": totals["semester"], "label": "Semesters", "icon": "calendar"},
             {"value": totals["section"], "label": "Sections", "icon": "layers"},
-            {"value": active_cohorts, "label": "Active cohorts", "icon": "check", "tone": "resolved"},
+            {"value": active_cohorts, "label": "Active classes", "icon": "check", "tone": "resolved"},
         ],
         "cards": cards,
         "tree": root,

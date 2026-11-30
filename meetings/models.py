@@ -162,7 +162,7 @@ class Meeting(models.Model):
             stored = Meeting._base_manager.filter(pk=self.pk).values(*FROZEN_FIELDS, "status").first()
             if stored:
                 if any(stored[field] != getattr(self, field) for field in FROZEN_FIELDS):
-                    raise ProtectedMeetingError("A meeting's student, cohort and reason cannot be changed.")
+                    raise ProtectedMeetingError("A meeting's student, class and reason cannot be changed.")
                 if stored["status"] in (self.Status.DECLINED, self.Status.CANCELLED) and stored["status"] != self.status:
                     raise ProtectedMeetingError("A declined or cancelled meeting is final.")
         super().save(*args, **kwargs)

@@ -1,0 +1,16 @@
+{% extends "layouts/form.html" %}
+{# New Student Voice submission (DEC-050, DEC-051, DEC-253): the forms pattern; ?type= preselects the type. #}
+{% block title %}New submission · Student Voice · UOL Student Affairs{% endblock %}
+{% block crumb %}<li>New submission</li>{% endblock %}
+{% block banner %}{% include "includes/ui/banner.html" with title="New submission" icon="voice" pastel="lavender" action_template="voice/_private_pill.html" %}{% endblock %}
+{% block form %}
+<form method="post" action="{% url 'student_voice_new' %}" novalidate data-once-submit data-form>
+  {% csrf_token %}
+  <h2 class="visually-hidden" id="form-card-title">Your message</h2>
+  {% if form.non_field_errors %}<div class="sa-message sa-message--error mb-3" role="alert">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+  {% include "includes/ui/choice_pills.html" with field=form.type choices=type_pills %}
+  {% include "includes/form_field.html" with field=form.text %}
+  {% url 'student_voice' as cancel_url %}
+  {% include "includes/ui/form_actions.html" with label="Send" cancel_url=cancel_url %}
+</form>
+{% endblock %}

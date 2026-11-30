@@ -1,5 +1,5 @@
 {% extends "layouts/app.html" %}
-{% load static ui %}
+{% load static ui assets %}
 {% comment %}
   Student Home (and CR/GR): Tier 1 hero and the bento (docs/POLISH_V2.md "CR/GR + Student").
   The student's own records only. No charts.
@@ -29,11 +29,11 @@
   </section>
 
   <section class="sa-card sa-col-4" aria-labelledby="home-meetings">
-    {% url 'student_meetings' as meetings_url %}
+    {% url 'student_meetings' as meetings_url %}{% url 'student_meeting_request' as request_url %}
     {% include "includes/ui/card_head.html" with title="Upcoming meetings" id="home-meetings" action_url=meetings_url action_label="View all" %}
     {% if d.meetings %}
     <ul class="sa-meeting-list">{% for meeting in d.meetings %}{% include "includes/ui/meeting_row.html" with url_name="student_meeting_detail" show_calendar=True %}{% endfor %}</ul>
-    {% else %}{% include "includes/ui/empty.html" with title="No meetings coming up" icon="calendar" size="sm" link_url=meetings_url|add:"?new=1" link_label="Request meeting" %}{% endif %}
+    {% else %}{% include "includes/ui/empty.html" with title="No meetings coming up" icon="calendar" size="sm" link_url=request_url link_label="Request meeting" %}{% endif %}
   </section>
 
   <section class="sa-card sa-col-8" aria-labelledby="updates-title">
@@ -51,7 +51,7 @@
   </section>
 
   <section class="sa-card sa-col-4" aria-labelledby="answers-title">
-    {% url 'student_voice' as voice_url %}
+    {% url 'student_voice' as voice_url %}{% url 'student_voice_new' as voice_new_url %}{% with ask_url=voice_new_url|add:'?type=question' %}
     {% include "includes/ui/card_head.html" with title="Voice answers" id="answers-title" action_url=voice_url action_label="View all" %}
     {% if d.answers %}
     <ul class="sa-mini-list">
@@ -59,11 +59,12 @@
       <li><a class="sa-stretch" href="{% url 'student_voice_detail' item.pk %}">{{ item.answer|truncatechars:70 }}</a><span class="sa-mini-meta">{% include "includes/ui/pill.html" with label=item.get_type_display tone=item.type|voice_type_pastel %}<time datetime="{{ item.answered_at|date:'c' }}">{{ item.answered_at|ago }}</time></span></li>
       {% endfor %}
     </ul>
-    {% else %}{% include "includes/ui/empty.html" with title="No answers yet" icon="voice" size="sm" link_url=voice_url|add:"?new=1" link_label="Ask a question" %}{% endif %}
+    {% else %}{% include "includes/ui/empty.html" with title="No answers yet" icon="voice" size="sm" link_url=ask_url link_label="Ask a question" %}{% endif %}
+    {% endwith %}
   </section>
 
   {% include "issues/_board.html" %}
 </div>
 {% endwith %}
 {% endblock %}
-{% block scripts %}<script src="{% static 'js/complaints.js' %}" defer></script>{% endblock %}
+{% block scripts %}<script src="{% versioned 'js/complaints.js' %}" defer></script>{% endblock %}

@@ -4,6 +4,7 @@ from . import views
 
 student_patterns = [
     path("", views.student_voice, name="student_voice"),
+    path("new/", views.student_voice_new, name="student_voice_new"),
     path("<int:pk>/", views.student_voice_detail, name="student_voice_detail"),
 ]
 

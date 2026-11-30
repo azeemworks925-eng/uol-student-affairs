@@ -1,5 +1,5 @@
 {% extends "layouts/app.html" %}
-{% load static ui %}
+{% load static ui assets %}
 {% comment %}
   One section issue: the detail model (status-tinted hero with the stepper, responses timeline,
   sticky action and details cards). Non-representative students never receive the status or the
@@ -63,7 +63,7 @@
         <dl class="sa-facts">
           <div><dt>Raised by</dt><dd>{{ issue.raised_by.get_full_name }} {% include "includes/ui/role_badge.html" with role=issue.badge %}</dd></div>
           <div><dt>Reference</dt><dd><span class="sa-ref">{{ issue.reference }}</span><button type="button" class="sa-copy" data-copy="{{ issue.reference }}" data-tip="Copy" aria-label="Copy {{ issue.reference }}"><svg class="sa-i" aria-hidden="true" focusable="false"><use href="#i-copy"/></svg></button></dd></div>
-          <div><dt>Cohort</dt><dd>{% include "includes/ui/cohort.html" with record=issue %}</dd></div>
+          <div><dt>Class</dt><dd>{% include "includes/ui/cohort.html" with record=issue %}</dd></div>
           <div><dt>Published</dt><dd><time datetime="{{ issue.created_at|date:'c' }}" title="{{ issue.created_at|date:'j M Y, H:i' }}">{{ issue.created_at|date:"j M Y" }}</time></dd></div>
           {% if show_closed_at and issue.first_response_at %}<div><dt>Support closed</dt><dd><time datetime="{{ issue.first_response_at|date:'c' }}" title="{{ issue.first_response_at|date:'j M Y, H:i' }}">{{ issue.first_response_at|date:"j M Y" }}</time></dd></div>{% endif %}
         </dl>
@@ -73,4 +73,4 @@
 </div>
 {% block after_detail %}{% endblock %}
 {% endblock %}
-{% block scripts %}<script src="{% static 'js/complaints.js' %}" defer></script>{% endblock %}
+{% block scripts %}<script src="{% versioned 'js/complaints.js' %}" defer></script>{% endblock %}

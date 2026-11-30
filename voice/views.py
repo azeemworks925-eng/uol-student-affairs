@@ -15,10 +15,12 @@ from django.core.exceptions import ValidationError
 from django.core.paginator import Paginator
 from django.db.models import Count, Q
 from django.shortcuts import redirect, render
+from django.urls import reverse
 from django.views.decorators.http import require_http_methods, require_POST
 
 from accounts.permissions import batch_advisor_required, student_required, super_admin_required
-from accounts.presentation import cohort_key, varies
+from accounts.presentation import cohort_key, pill_choices, varies
+from accounts.tones import voice_type_pastel
 from complaints import ordering
 from complaints.presentation import current_post
 from complaints.workspace import advisor_cohorts, cohort_value
@@ -49,16 +51,25 @@ SUPER_ADMIN_URLS = {"list": "super_admin_voice", "detail": "super_admin_voice_de
 
 # --- Student ---------------------------------------------------------------------------------
 
+VOICE_TIPS = {
+    "": ["One point per message", "Only you and your Batch Advisors see it"],
+    Submission.Type.QUESTION: ["Ask one question", "Your Batch Advisors answer here"],
+    Submission.Type.IDEA: ["One idea at a time", "Say who it would help"],
+    Submission.Type.FEEDBACK: ["Say what worked or what didn't", "Keep it to one point"],
+}
+
+
 @student_required
 @require_http_methods(["GET", "POST"])
-def student_voice(request):
-    # The empty state's invitation tiles open the form with their type chosen (?new=1&type=…).
-    chosen_type = request.GET.get("type", "") if request.GET.get("new") else ""
+def student_voice_new(request):
+    """New submission (the forms pattern). The type can be chosen in the URL (?type=idea), as the
+    empty state's tiles and the home page do. Sent: the submission's detail page and a toast."""
+    chosen_type = request.GET.get("type", "")
     initial = {"type": chosen_type} if chosen_type in Submission.Type.values else None
     form = SubmissionForm(request.POST if request.method == "POST" else None, initial=initial)
     if request.method == "POST" and form.is_valid():
         try:
-            services.submit(request.user, type=form.cleaned_data["type"], text=form.cleaned_data["text"])
+            submission = services.submit(request.user, type=form.cleaned_data["type"], text=form.cleaned_data["text"])
         except ValidationError as error:
             if hasattr(error, "error_dict"):
                 for field, field_errors in error.error_dict.items():
@@ -66,8 +77,20 @@ def student_voice(request):
             else:
                 form.add_error(None, error)
         else:
-            messages.success(request, "Thank you. Your Batch Advisors can now see your message.")
-            return redirect("student_voice")
+            messages.success(request, "Sent. Your Batch Advisors can now see your message.", extra_tags="moment")
+            return redirect("student_voice_detail", pk=submission.pk)
+    current_type = str(form["type"].value() or "")
+    return render(request, "voice/new.html", {
+        "form": form, "type_pills": pill_choices(form["type"], voice_type_pastel),
+        "tips": VOICE_TIPS.get(current_type, VOICE_TIPS[""]),
+    }, status=400 if form.is_bound else 200)
+
+
+@student_required
+def student_voice(request):
+    if request.GET.get("new"):  # older links (?new=1&type=…) open the form page
+        query = f"?type={request.GET['type']}" if request.GET.get("type") in Submission.Type.values else ""
+        return redirect(reverse("student_voice_new") + query)
     visible = visible_submissions(request.user)
     filters = FilterForm(request.GET, cohorts=[], all_cohorts_label="")
     query = _query(request)
@@ -80,7 +103,7 @@ def student_voice(request):
     list_display(page.object_list, show_cohort=varies(page.object_list, cohort_key))
     state = urlencode([(key, request.GET[key]) for key in STUDENT_LIST_PARAMS if request.GET.get(key)])
     return render(request, "voice/student.html", {
-        "form": form, "page": page, "total": visible.count(), "filters": filters, "query": query,
+        "page": page, "total": visible.count(), "filters": filters, "query": query,
         "current": {name: filters.value(name) for name in ("type", "status", "sort")},
         "has_filters": any(request.GET.get(name) for name in ("q", "type", "status", "sort")),
         "stats": voice_stats(base), "list_keys": STUDENT_LIST_PARAMS, "list_state": state,
@@ -90,8 +113,7 @@ def student_voice(request):
                          ("sort", "Sort", filters.fields["sort"].choices)],
         "list_defaults": {"sort": "newest"},
         "search_hidden": [(k, request.GET[k]) for k in ("type", "status", "sort") if request.GET.get(k)],
-        "open_new": form.is_bound or bool(request.GET.get("new")),
-    }, status=400 if form.is_bound else 200)
+    })
 
 
 @student_required
@@ -158,7 +180,7 @@ def _render_workspace(request, pk=None, *, answer_form=None, status=200):
     visible = visible_submissions(user)
     cohorts = _submission_cohorts(visible) if read_only else advisor_cohorts(user)
     filters = FilterForm(request.GET, cohorts=cohorts,
-                         all_cohorts_label="All cohorts" if read_only else "All assigned cohorts")
+                         all_cohorts_label="All classes" if read_only else "All assigned classes")
     base = _filtered(visible, filters, with_status=False)
     query = _query(request)
     if query:  # students by name or SAP ID, from a trie of the visible submissions only
@@ -182,7 +204,7 @@ def _render_workspace(request, pk=None, *, answer_form=None, status=200):
         "status_tabs": STATUS_TABS,
         "show_cohort_filter": show_cohort_filter,
         "filter_specs": [("q", "Search", None), ("type", "Type", filters.fields["type"].choices)]
-        + ([("cohort", "Cohort", filters.fields["cohort"].choices)] if show_cohort_filter else [])
+        + ([("cohort", "Class", filters.fields["cohort"].choices)] if show_cohort_filter else [])
         + [("sort", "Sort", filters.fields["sort"].choices)],
         "list_defaults": {"sort": "newest"},
         "current": {name: filters.value(name) for name in ("type", "cohort", "status", "sort")},

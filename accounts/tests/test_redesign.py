@@ -440,13 +440,13 @@ class WeekViewTests(RedesignTestCase):
     def test_invalid_week_shows_the_current_week(self):
         response = self.get(self.advisor, "advisor_meetings_week", week="2026-W99")
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.context["week"]["week"], iso_week(self.today))
+        self.assertEqual(iso_week(response.context["week"]["monday"]), iso_week(self.today))
 
     def test_navigation_links(self):
         response = self.get(self.student, "student_meetings_week", week="2026-W01")
         self.assertContains(response, 'href="?week=2025-W52"')
         self.assertContains(response, 'href="?week=2026-W02"')
-        self.assertContains(response, f'href="?week={iso_week(self.today)}"')
+        self.assertContains(response, 'href="?"')  # Today
 
     def test_meeting_is_placed_by_time_and_sized_by_duration(self):
         meeting = self.book(self.student, 2, time(10, 0), 45)
@@ -478,10 +478,13 @@ class WeekViewTests(RedesignTestCase):
         self.assertFalse(classmate.context["week"]["has_meetings"])
         self.assertTrue(self.get(self.student, "student_meetings_week", week=self.week).context["week"]["has_meetings"])
 
-    def test_requests_without_an_agreed_time_are_not_placed(self):
+    def test_requests_are_placed_dashed_at_their_preferred_time(self):
         when = local_datetime(self.monday, time(11, 0))
-        meeting_services.request_meeting(self.student, reason="I would like some advice please.", preferred_at=when)
-        self.assertFalse(self.get(self.advisor, "advisor_meetings_week", week=self.week).context["week"]["has_meetings"])
+        meeting = meeting_services.request_meeting(self.student, reason="I would like some advice please.", preferred_at=when)
+        response = self.get(self.advisor, "advisor_meetings_week", week=self.week)
+        item = response.context["week"]["days"][0]["items"][0]
+        self.assertEqual((item["meeting"].pk, item["meeting"].is_pending, item["span"]), (meeting.pk, True, 6))
+        self.assertContains(response, "is-pending")
 
     def test_phone_day_tabs(self):
         day = self.monday + timedelta(days=4)

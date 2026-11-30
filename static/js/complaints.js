@@ -2,14 +2,13 @@
   Student complaint pages: progressive enhancement only. Every rule is enforced on the
   server; without JavaScript the pages work with plain forms.
   - Subcategories: show only those of the chosen category (hide the field if it has none).
-  - Duplicate notice (DEC-225): while the title is typed, ask the server for the student's own
-    open complaints with a similar title (edit distance). It never blocks submission.
   - Forms marked data-once-submit disable their button after the first submit.
 */
 (function () {
   "use strict";
 
-  var category = document.querySelector("[data-complaint-category]");
+  // The category is a dropdown, or pills (radios) when there are only a few (Polish v2 "Forms").
+  var category = document.querySelector("[data-complaint-category], .sa-pill-choices input[name='category']");
   var subcategory = document.querySelector("[data-complaint-subcategory]");
   var subField = document.querySelector("[data-subcategory-field]");
 
@@ -19,9 +18,14 @@
       return { label: g.label, node: g.cloneNode(true) };
     });
     var emptyOption = subcategory.querySelector('option[value=""]');
+    var chosenCategory = function () {
+      if (category.tagName === "SELECT") return category.selectedIndex > 0 ? category.options[category.selectedIndex].text : "";
+      var checked = document.querySelector("input[name='category']:checked");
+      return checked ? checked.getAttribute("data-label") : "";
+    };
 
     var filterSubcategories = function () {
-      var chosen = category.selectedIndex > 0 ? category.options[category.selectedIndex].text : "";
+      var chosen = chosenCategory();
       var previous = subcategory.value;
       var match = groups.filter(function (g) { return g.label === chosen; })[0];
       subcategory.innerHTML = "";
@@ -34,50 +38,15 @@
       subcategory.value = Array.prototype.some.call(subcategory.options, function (o) { return o.value === previous; }) ? previous : "";
       subField.hidden = !match;
     };
-    category.addEventListener("change", filterSubcategories);
+    (category.form || document).addEventListener("change", function (event) {
+      if (event.target.name === "category") filterSubcategories();
+    });
     filterSubcategories();
   }
 
-  var notice = document.querySelector("[data-duplicate-notice]");
-  var titleInput = document.querySelector("input[name='title']");
-  if (titleInput && notice && notice.dataset.similarUrl) {
-    var list = notice.querySelector("[data-duplicate-list]");
-    var timer = null;
-    var latest = 0;
-    var showNotice = function (items) {
-      list.innerHTML = "";
-      items.forEach(function (item) {
-        var li = document.createElement("li");
-        var a = document.createElement("a");
-        a.href = item.url;
-        var ref = document.createElement("span");
-        ref.className = "sa-ref";
-        ref.textContent = item.reference;
-        a.appendChild(ref);
-        a.appendChild(document.createTextNode(" " + item.title));
-        li.appendChild(a);
-        list.appendChild(li);
-      });
-      notice.hidden = items.length === 0;
-    };
-    var check = function () {
-      var title = titleInput.value.trim();
-      var request = ++latest; // only the newest answer may update the notice
-      if (title.length < 5) { showNotice([]); return; }
-      fetch(notice.dataset.similarUrl + "?title=" + encodeURIComponent(title), { credentials: "same-origin" })
-        .then(function (response) { return response.ok ? response.json() : { matches: [] }; })
-        .then(function (data) { if (request === latest) showNotice(data.matches); })
-        .catch(function () { /* the warning is optional: submitting still works */ });
-    };
-    titleInput.addEventListener("input", function () {
-      window.clearTimeout(timer);
-      timer = window.setTimeout(check, 300);
-    });
-    if (titleInput.value) check();
-  }
-
   Array.prototype.forEach.call(document.querySelectorAll("form[data-once-submit]"), function (form) {
-    form.addEventListener("submit", function () {
+    form.addEventListener("submit", function (event) {
+      if (event.defaultPrevented) return; // not sent (static/js/app.js found a problem)
       var button = form.querySelector('button[type="submit"]');
       if (!button) return;
       // Disable after the browser has taken the submission, so the form still posts.

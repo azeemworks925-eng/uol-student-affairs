@@ -106,7 +106,7 @@ class StaffSortTests(CompleteTestCase):
         self.assertEqual(refs(response)[-1], self.o1.reference)
         self.assertEqual(refs(response)[0], self.a1.reference)
         labels = [label for _, label in response.context["filters"].fields["sort"].choices]
-        self.assertEqual(labels, ["Latest activity", "Newest", "Oldest", "Status", "Category", "Cohort"])
+        self.assertEqual(labels, ["Latest activity", "Newest", "Oldest", "Status", "Category", "Class"])
 
     def test_sort_survives_pagination_and_filters(self):
         for i in range(PAGE_SIZE + 1):
@@ -341,4 +341,4 @@ class AdvisorOverviewTests(CompleteTestCase):
         self.client.force_login(self.advisor)
         response = self.client.get(reverse("advisor_home"))
         self.assertNotContains(response, "as each part of the portal opens")
-        self.assertContains(response, "Open complaints per cohort")
+        self.assertContains(response, "Open complaints per class")

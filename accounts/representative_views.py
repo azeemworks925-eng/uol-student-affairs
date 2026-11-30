@@ -41,7 +41,8 @@ from .representation import (
 )
 
 COHORT_FIELDS = ("batch_id", "semester_id", "section_id")
-STATUS_CHOICES = [("", "All cohorts"), ("awaiting", "Awaiting representatives"),
+FILTER_KEYS = ("status", "batch", "semester", "section")
+STATUS_CHOICES = [("", "All classes"), ("awaiting", "Awaiting representatives"),
                   ("represented", "Represented"), ("inactive", "Inactive")]
 
 
@@ -130,6 +131,30 @@ class CohortCard:
     candidates: list
     forms: dict = field(default_factory=dict)
     open_form: str = ""
+
+    @property
+    def title(self):
+        """The card's short title: "DEMO-A · Semester 4" (the full label is its tooltip)."""
+        return f"{self.section.name} · {self.semester}"
+
+    @property
+    def tone(self):
+        return {"represented": "resolved", "awaiting": "review"}.get(self.state, "neutral")
+
+    @property
+    def state_label(self):
+        return {"represented": "Represented", "awaiting": "Awaiting", "inactive": "Inactive"}[self.state]
+
+    @property
+    def tiles(self):
+        """The CR and GR person tiles: (post, student, post name)."""
+        if not self.period:
+            return []
+        return [("cr", self.period.cr, "Class Representative"), ("gr", self.period.gr, "Girls Representative")]
+
+    @property
+    def replace_forms(self):
+        return [(post, self.forms[post]) for post in ("cr", "gr") if post in self.forms]
 
     @property
     def anchor(self):
@@ -222,20 +247,37 @@ def _render(request, scope, *, bound=None, status=200):
     shown = cards
     if filters is not None and filters.is_valid():
         wanted = filters.cleaned_data
-        shown = [c for c in cards
-                 if (not wanted["status"] or c.state == wanted["status"])
-                 and (not wanted["batch"] or c.batch.pk == wanted["batch"].pk)
+        # Every filter but the status: the stat cards count within it.
+        cards = [c for c in cards
+                 if (not wanted["batch"] or c.batch.pk == wanted["batch"].pk)
                  and (not wanted["semester"] or c.semester.pk == wanted["semester"].pk)
                  and (not wanted["section"] or c.section.pk == wanted["section"].pk)]
+        shown = [c for c in cards if not wanted["status"] or c.state == wanted["status"]]
+    counts = {state: sum(1 for c in cards if c.state == state) for state in ("represented", "awaiting", "inactive")}
+    filter_choices = []
+    if filters is not None:
+        filter_choices = [(name, filters.fields[name].label, [(str(value), text) for value, text in filters.fields[name].choices],
+                           request.GET.get(name, "")) for name in ("batch", "semester", "section")]
     return render(request, "accounts/representatives/index.html", {
         "scope": scope,
         "cards": shown,
         "total": len(cards),
-        "represented": sum(1 for c in cards if c.state == "represented"),
-        "awaiting": sum(1 for c in cards if c.state == "awaiting"),
-        "inactive": sum(1 for c in cards if c.state == "inactive"),
+        **counts,
+        "stats": [
+            {"value": len(cards), "label": "Classes", "icon": "users"},
+            {"value": counts["represented"], "label": "Represented", "icon": "check", "tone": "resolved",
+             "param": "status" if filters else "", "filter": "represented"},
+            {"value": counts["awaiting"], "label": "Awaiting", "icon": "clock", "tone": "review",
+             "param": "status" if filters else "", "filter": "awaiting"},
+            {"value": counts["inactive"], "label": "Inactive", "icon": "x", "tone": "neutral",
+             "param": "status" if filters else "", "filter": "inactive"},
+        ],
+        "current": {name: request.GET.get(name, "") for name in FILTER_KEYS},
         "filters": filters,
-        "filtered": filters is not None and any(request.GET.get(name) for name in ("status", "batch", "semester", "section")),
+        "filter_choices": filter_choices,
+        "filter_specs": [(name, label, choices) for name, label, choices, _value in filter_choices],
+        "list_keys": FILTER_KEYS,
+        "filtered": filters is not None and any(request.GET.get(name) for name in FILTER_KEYS),
         "breaches": representation_breaches() if scope.name == "admin" else [],
     }, status=status)
 

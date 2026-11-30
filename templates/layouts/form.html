@@ -1,0 +1,25 @@
+{% extends "layouts/app.html" %}
+{% load assets %}
+{% comment %}
+  One form pattern (docs/POLISH_V2.md "Forms"): a Tier 2 banner, a centred form card (about 720px)
+  and a right helper card (tips, or similar items while the title is typed). Phones: the card,
+  then the helper. Blocks: banner, steps (optional Write → Review stepper), form, side (default:
+  the tips card, with `tips` from the view). static/js/app.js adds the live counters, validation
+  after the first blur, auto-growing text boxes, the grey-until-valid primary and the live
+  similar-items card; without JavaScript the form posts and the server checks everything.
+{% endcomment %}
+{% block content %}
+<div class="sa-page-flow">
+  {% block banner %}{% endblock %}
+  <div class="sa-form-grid">
+    <section class="sa-card sa-form-card" aria-labelledby="form-card-title">
+      {% block steps %}{% endblock %}
+      {% block form %}{% endblock %}
+    </section>
+    <aside class="sa-form-side" aria-label="Help" data-similar-slot>
+      {% block side %}{% include "includes/ui/form_tips.html" %}{% endblock %}
+    </aside>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{% versioned 'js/complaints.js' %}" defer></script>{% endblock %}

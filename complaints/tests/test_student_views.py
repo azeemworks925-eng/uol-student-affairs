@@ -190,9 +190,8 @@ class SubmissionPageTests(StudentPagesTestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Give your complaint a short title.")
         self.assertContains(response, 'aria-invalid="true"')
-        # The error and the field's help text are both announced.
-        self.assertContains(response, 'aria-describedby="id_title-error id_title_helptext"')
-        self.assertContains(response, 'id="id_title_helptext"')
+        # The error is announced (a live counter replaced the help text, Polish v2 "Forms").
+        self.assertContains(response, 'aria-describedby="id_title-error"')
         self.assertContains(response, "Still here")
         self.assertFalse(Complaint.objects.exists())
 
@@ -205,13 +204,13 @@ class SubmissionPageTests(StudentPagesTestCase):
         mine = submit(self.student, self.categories["academic"], title="Earlier clash")
         theirs = submit(self.classmate, self.categories["academic"], title="Earlier clash")
         response = self.client.get(reverse("student_complaint_similar"), {"title": "earlier  clashes"})
-        self.assertEqual([c["reference"] for c in response.json()["matches"]], [mine.reference])
+        self.assertEqual([c["reference"] for c in response.context["matches"]], [mine.reference])
         self.assertNotContains(response, theirs.reference)
         unrelated = self.client.get(reverse("student_complaint_similar"), {"title": "Water cooler empty"})
-        self.assertEqual(unrelated.json()["matches"], [])
-        # A failed submit renders the warning in the page itself, without JavaScript.
+        self.assertEqual(unrelated.context["matches"], [])
+        # A failed submit renders the similar complaints in the page itself, without JavaScript.
         failed = self.client.post(reverse("student_complaint_new"), self.submission(title="Earlier clash", description=""))
-        self.assertContains(failed, "You may have already raised this.")
+        self.assertContains(failed, "Similar complaints")
         self.assertContains(failed, mine.reference)
         self.assertNotContains(failed, theirs.reference)
         # Submitting the same thing again still succeeds (DEC-225).

@@ -1,6 +1,6 @@
 {% extends "layouts/app.html" %}
-{% load static ui %}
-{# Student Voice: the student's own submissions, and a short form in a dialog (DEC-050, DEC-051, DEC-253). #}
+{% load static ui assets %}
+{# Student Voice: the student's own submissions, and invitation tiles that open the form with a type (DEC-050, DEC-051, DEC-253). #}
 {% block title %}Student Voice · UOL Student Affairs{% endblock %}
 {% block content %}
 <div class="sa-page-flow">
@@ -31,30 +31,11 @@
     {% for tile in type_tiles %}
     <li class="sa-voice-tile sa-tone--{{ tile.type|voice_type_pastel }}">
       <span class="sa-icon-chip sa-tone--{{ tile.type|voice_type_pastel }}" aria-hidden="true"><svg class="sa-i" aria-hidden="true" focusable="false"><use href="#i-{{ tile.icon }}"/></svg></span>
-      <a class="sa-stretch" href="{% url 'student_voice' %}?new=1&amp;type={{ tile.type }}"><b>{{ tile.label }}</b></a>
+      <a class="sa-stretch" href="{% url 'student_voice_new' %}?type={{ tile.type }}"><b>{{ tile.label }}</b></a>
     </li>
     {% endfor %}
   </ul>
   {% endif %}
 </div>
 
-<dialog class="sa-dialog" id="dialog-voice" aria-labelledby="voice-form-title"{% if open_new %} data-open-on-load{% endif %}>
-  <div class="sa-dialog-body">
-    {% include "includes/ui/dialog_head.html" with title="New submission" id="voice-form-title" icon="voice" tone="lavender" %}
-    <form method="post" action="{% url 'student_voice' %}" novalidate data-once-submit>
-      {% csrf_token %}
-      {% if form.non_field_errors %}<div class="sa-message sa-message--error mb-3" role="alert">{{ form.non_field_errors|join:" " }}</div>{% endif %}
-      <fieldset class="mb-3">
-        <legend class="form-label">{{ form.type.label }}</legend>
-        <div class="sa-ws-choices">
-          {% for radio in form.type %}<label class="sa-ws-choice" for="{{ radio.id_for_label }}">{{ radio.tag }}{{ radio.choice_label }}</label>{% endfor %}
-        </div>
-        {% if form.type.errors %}<div class="invalid-feedback d-block" role="alert">{{ form.type.errors|join:" " }}</div>{% endif %}
-      </fieldset>
-      {% include "includes/form_field.html" with field=form.text %}
-      <div class="sa-form-actions"><button type="submit" class="btn btn-sa-primary" data-submit-label="Sending…">Send</button></div>
-    </form>
-  </div>
-</dialog>
 {% endblock %}
-{% block scripts %}<script src="{% static 'js/complaints.js' %}" defer></script>{% endblock %}

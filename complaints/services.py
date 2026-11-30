@@ -239,7 +239,7 @@ def assign_responsible(actor, complaint, owner):
     complaint = _locked(complaint)
     if not is_eligible_owner(owner, complaint):
         raise ValidationError(
-            {"responsible": "Choose an active Batch Advisor assigned to this exact cohort, or a Super Admin."}
+            {"responsible": "Choose an active Batch Advisor assigned to this exact class, or a Super Admin."}
         )
     if complaint.responsible_id == owner.pk:
         return complaint

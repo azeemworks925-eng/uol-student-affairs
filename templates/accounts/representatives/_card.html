@@ -1,72 +1,50 @@
-{# One cohort: its CR and GR, the allowed actions and the history of representation periods. #}
-<article class="sa-rep-card{% if card.state == 'awaiting' %} sa-rep-card--awaiting{% endif %}" id="{{ card.anchor }}" aria-labelledby="{{ card.anchor }}-title">
+{% load ui %}{# One class: its CR and GR tiles, the allowed actions and the history of representation periods. #}
+<article class="sa-rep-card" id="{{ card.anchor }}" aria-labelledby="{{ card.anchor }}-title">
   <header class="sa-rep-head">
     <div class="sa-rep-titles">
-      <h2 class="sa-rep-title" id="{{ card.anchor }}-title">{{ card.label }}</h2>
-      <p class="sa-small sa-muted mb-0">{{ card.active_students }} active student{{ card.active_students|pluralize }}</p>
+      <h2 class="sa-rep-title" id="{{ card.anchor }}-title" title="{{ card.label }}">{{ card.title }}</h2>
+      <p class="sa-small sa-muted mb-0">{{ card.batch }} · {{ card.active_students }} active student{{ card.active_students|pluralize }}</p>
     </div>
-    {% if card.state == "represented" %}<span class="sa-flag">Represented</span>
-    {% elif card.state == "awaiting" %}<span class="sa-flag sa-flag--awaiting">Awaiting representatives</span>
-    {% else %}<span class="sa-flag sa-flag--muted">Inactive</span>{% endif %}
+    <span class="sa-status sa-tone--{{ card.tone }}">{{ card.state_label }}</span>
   </header>
 
   {% if card.period %}
   <dl class="sa-rep-posts">
+    {% for post, person, name in card.tiles %}
     <div class="sa-rep-post">
-      <dt><abbr title="Class Representative">CR</abbr><span class="sa-muted"> · Class Representative</span></dt>
-      <dd><span class="sa-rep-name">{{ card.period.cr.get_full_name }}</span> <span class="sa-ref">{{ card.period.cr.student_profile.sap_id }}</span></dd>
+      <dt title="{{ name }}">{% include "includes/ui/role_badge.html" with role=post %}<span class="visually-hidden"> {{ name }}</span></dt>
+      <dd>{% include "includes/ui/avatar.html" with name=person.get_full_name size="sm" %}<span class="sa-rep-name">{{ person.get_full_name }}</span> <span class="sa-ref">{{ person.student_profile.sap_id }}</span></dd>
     </div>
-    <div class="sa-rep-post">
-      <dt><abbr title="Girls Representative">GR</abbr><span class="sa-muted"> · Girls Representative</span></dt>
-      <dd><span class="sa-rep-name">{{ card.period.gr.get_full_name }}</span> <span class="sa-ref">{{ card.period.gr.student_profile.sap_id }}</span></dd>
-    </div>
+    {% endfor %}
   </dl>
-  <p class="sa-small sa-muted mb-0">Since {{ card.period.started_at|date:"j M Y" }}{% if card.period.started_by %} · appointed by {{ card.period.started_by.get_full_name }}{% endif %}</p>
+  <p class="sa-small sa-muted mb-0">Since {{ card.period.started_at|date:"j M Y" }}{% if card.period.started_by %} · {{ card.period.started_by.get_full_name }}{% endif %}</p>
   {% endif %}
 
   {% if card.state == "inactive" %}
-  <p class="sa-rep-note">This cohort is inactive. Its records are kept, but no one can be appointed or replaced here.</p>
+  <div>{% include "includes/ui/lock_pill.html" with kind="locked" tip="An inactive class: records are kept, nothing can change" %}</div>
 
   {% elif card.state == "represented" %}
   <div class="sa-rep-actions">
-    {% with form=card.forms.cr %}
-    <details class="sa-rep-action"{% if card.open_form == "cr" %} open{% endif %}>
-      <summary class="btn btn-sa-secondary btn-sm">Replace CR</summary>
+    {% for post, form in card.replace_forms %}
+    <details class="sa-rep-action"{% if card.open_form == post %} open{% endif %}>
+      <summary class="btn btn-sa-secondary btn-sm">Replace {% if post == "cr" %}CR{% else %}GR{% endif %}</summary>
       <div class="sa-rep-action-body">
         {% if card.candidates %}
-        <form method="post" action="{% url scope.replace_url_name card.cohort.key 'cr' %}" novalidate data-once-submit>
+        <form method="post" action="{% url scope.replace_url_name card.cohort.key post %}" novalidate data-once-submit>
           {% csrf_token %}
           {% if form.non_field_errors %}<div class="sa-message sa-message--error mb-3" role="alert">{{ form.non_field_errors|join:" " }}</div>{% endif %}
           {{ form.expected_period }}
           {% include "includes/form_field.html" with field=form.person hide_optional=True %}
-          <button type="submit" class="btn btn-sa-primary btn-sm" data-submit-label="Replacing…">Replace CR</button>
+          <button type="submit" class="btn btn-sa-primary btn-sm" data-submit-label="Replacing…">Replace {% if post == "cr" %}CR{% else %}GR{% endif %}</button>
         </form>
         {% else %}
-        <p class="sa-small mb-0">No other active student of this cohort is free to take the post.</p>
+        <p class="sa-small mb-0">No other active student of this class is free.</p>
         {% endif %}
       </div>
     </details>
-    {% endwith %}
-    {% with form=card.forms.gr %}
-    <details class="sa-rep-action"{% if card.open_form == "gr" %} open{% endif %}>
-      <summary class="btn btn-sa-secondary btn-sm">Replace GR</summary>
-      <div class="sa-rep-action-body">
-        {% if card.candidates %}
-        <form method="post" action="{% url scope.replace_url_name card.cohort.key 'gr' %}" novalidate data-once-submit>
-          {% csrf_token %}
-          {% if form.non_field_errors %}<div class="sa-message sa-message--error mb-3" role="alert">{{ form.non_field_errors|join:" " }}</div>{% endif %}
-          {{ form.expected_period }}
-          {% include "includes/form_field.html" with field=form.person hide_optional=True %}
-          <button type="submit" class="btn btn-sa-primary btn-sm" data-submit-label="Replacing…">Replace GR</button>
-        </form>
-        {% else %}
-        <p class="sa-small mb-0">No other active student of this cohort is free to take the post.</p>
-        {% endif %}
-      </div>
-    </details>
-    {% endwith %}
+    {% endfor %}
     <details class="sa-rep-action"{% if card.open_form == "swap" %} open{% endif %}>
-      <summary class="btn btn-sa-secondary btn-sm">Swap CR and GR</summary>
+      <summary class="btn btn-sa-ghost btn-sm">Swap CR and GR</summary>
       <div class="sa-rep-action-body">
         <form method="post" action="{% url scope.replace_url_name card.cohort.key 'swap' %}" data-once-submit>
           {% csrf_token %}
@@ -79,8 +57,8 @@
   </div>
 
   {% else %}
-  <div class="sa-rep-awaiting">
-    <p class="sa-rep-note">This cohort needs a CR and a GR. They are appointed together, and from then on neither post can be left empty. Until then, no collective issue can be raised here.</p>
+  <details class="sa-rep-post sa-rep-slot"{% if card.open_form == "appoint" %} open{% endif %}>
+    <summary class="sa-rep-slot-head"><svg class="sa-i" aria-hidden="true" focusable="false"><use href="#i-plus"/></svg>Appoint CR and GR</summary>
     {% if card.candidates|length >= 2 %}
     {% with form=card.forms.appoint %}
     <form method="post" action="{% url scope.appoint_url_name card.cohort.key %}" class="sa-rep-appoint" novalidate data-once-submit>
@@ -94,19 +72,19 @@
     </form>
     {% endwith %}
     {% else %}
-    <p class="sa-small mb-0"><strong>Not possible yet:</strong> appointing needs at least two active students of this cohort who hold no other post{% if card.candidates %}; there is {{ card.candidates|length }}{% else %}; there are none{% endif %}.</p>
+    <p class="sa-small mb-0">Needs two active students of this class who hold no other post{% if card.candidates %}; there is {{ card.candidates|length }}{% else %}; there are none{% endif %}.</p>
     {% endif %}
-  </div>
+  </details>
   {% endif %}
 
   {% if card.history %}
   <details class="sa-rep-history">
-    <summary>History <span class="sa-muted">({{ card.history|length }} period{{ card.history|length|pluralize }})</span></summary>
-    <ol class="sa-rep-history-list">
+    <summary>History <span class="sa-muted">({{ card.history|length }})</span></summary>
+    <ol class="sa-timeline">
       {% for period in card.history %}
-      <li>
-        <span class="who">CR {{ period.cr.get_full_name }} · GR {{ period.gr.get_full_name }}</span>
-        <span class="sa-small sa-muted">{{ period.started_at|date:"j M Y" }} – {% if period.is_active %}now{% else %}{{ period.ended_at|date:"j M Y" }} · {{ period.get_end_reason_display }}{% endif %}</span>
+      <li class="sa-timeline-item sa-tl--status sa-tone--{% if period.is_active %}resolved{% else %}neutral{% endif %}">
+        <div class="sa-timeline-head"><span class="sa-timeline-title">CR {{ period.cr.get_full_name }} · GR {{ period.gr.get_full_name }}</span></div>
+        <p class="sa-timeline-meta">{{ period.started_at|date:"j M Y" }} – {% if period.is_active %}now{% else %}{{ period.ended_at|date:"j M Y" }} · {{ period.get_end_reason_display }}{% endif %}</p>
       </li>
       {% endfor %}
     </ol>

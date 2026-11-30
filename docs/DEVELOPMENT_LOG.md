@@ -12,6 +12,31 @@ Rules:
 
 ---
 
+## 2026-11-30 — Polish v2, Prompt 2b: pages (forms, meetings calendar, people, configuration)
+
+Branch `feat/polish-v2-pages-b`, created from `main` at `62c1cbf`. No new dependencies. One labels-only migration (`accounts` 0005, no SQL). Decisions DEC-341 (analytics privacy after DEC-339; amends DEC-320 and DEC-322), DEC-342 (forms), DEC-343 (meetings calendar and Google Calendar option A), DEC-344 (People, CR/GR management and Configuration pages), DEC-345 (static cache-busting) and DEC-346 ("class" instead of "cohort").
+
+**What was done**
+
+- P2a's unchecked pages first: the Voice detail and meeting detail pages (student and advisor) at 1280×900 and 360×740 in light. Nothing was broken, so there was no fix commit.
+- Cache-busting: hashed static file names with `DEBUG` off (`config.storage.HashedStaticFilesStorage`, a `ManifestStaticFilesStorage` that leaves the vendored Bootstrap source-map comments alone) and a `{% versioned %}` tag that adds the file's modification time in `DEBUG`.
+- Forms: one pattern (`templates/layouts/form.html`) for New complaint, Raise a section issue (Write → Review), Student Voice submission, Request meeting and Schedule meeting: Tier 2 banner, centred card, sticky helper card, live counters, validation after the first blur, auto-growing text boxes, pill choices, grey-until-valid primary, ghost Cancel. Voice and meeting requests have their own pages (the Voice type comes from `?type=`); older `?new=1` links redirect. Sent: detail page, toast, success-moment slot.
+- Live duplicate check: HTML-fragment GET endpoints for complaints and section issues on the existing `dsa/edit_distance.py` service, scoped like the existing warnings, with View / Support it instead and the tips card when nothing matches.
+- Meetings: Month (default, remembered with Week and List) with status chips, dashed pending meetings, hidden Declined / Cancelled behind toggle pills, "+N more", today circled, day popovers, and a compact grid plus agenda on phones; Week with blocks sized by length, a live now line and overlaps side by side through the new `dsa.intervals.assign_lanes`. Google Calendar option A: an "Add to Google Calendar" link and an `.ics` download through permission-checked views.
+- People: Students (stat tabs, filter bar, cards with pastel avatars, Add student dialog without gender), profile history as an old → new timeline, Staff (Batch Advisors | Super Admins, Google linked / Not linked and class pills).
+- CR/GR management: filter pills instead of selects and Apply, class cards with CR and GR tiles, Replace CR / Replace GR, history timeline, dashed "+ Appoint" slot; Swap kept for P4.
+- Configuration: Academic Structure (three equal-height cards, icon actions, tree with count pills), Academic Terms (term cards with progress bars, Add term dialog), Complaint Categories (Add dialog, colour dots, ↑ / ↓).
+- Wording: "class" instead of "cohort" in all user-facing text for every role (added to scope during the session); a crawl test guards it.
+- Docs debt: DEC-341 rewrites the analytics privacy position without suppression (DEC-320 and DEC-322 carry amendment notes). No permission changed.
+- `static/css/app.css`: 155,383 bytes on `main` → 159,824 bytes (+4,441 bytes, about 4.3 KB of the 10 KB allowance). Unused month-calendar, CR/GR filter and history rules were removed as their markup was replaced; no consolidation pass.
+
+**Verified**
+
+- Full test suite at `76f76a0`: MySQL 8.0, 1228 passed, 0 skipped; CI SQLite settings, 1193 passed and 35 skipped (1228 tests).
+- Visual check on a throwaway SQLite copy of the demo data: every changed page at 1280×900 and 360×740 in light; the five forms and the month and week calendars also in dark. One fix: long names in narrow week blocks now end with an ellipsis.
+
+---
+
 ## 2026-11-30 — Polish v2, Prompt 2a: pages (homes, lists, detail pages)
 
 Branch `feat/polish-v2-pages-a`, created from `main` at `11660e6`. No new dependencies and no migrations. Decisions DEC-339 (small-cohort suppression removed; amends DEC-315, DEC-318 and DEC-319) and DEC-340 (the P2a page model).

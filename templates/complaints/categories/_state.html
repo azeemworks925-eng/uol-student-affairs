@@ -1,2 +1,1 @@
-{# Neutral active/inactive label: never a complaint status colour (DEC-301). #}
-<span class="sa-flag{% if not active %} sa-flag--muted{% endif %}">{% if active %}Active{% else %}Inactive{% endif %}</span>
+{# Active / Inactive as a pill: accent or neutral, never a complaint status colour. #}{% if active %}{% include "includes/ui/pill.html" with label="Active" tone="accent" %}{% else %}{% include "includes/ui/pill.html" with label="Inactive" tone="neutral" icon="lock" %}{% endif %}

@@ -428,12 +428,12 @@
     });
   });
 
-  // --- Meetings: List | Month | Week, remembered -----------------------------------------------
+  // --- Meetings: Month | Week | List, remembered; Month by default -----------------------------
   var switcher = document.querySelector("[data-meeting-views]");
   if (switcher) {
     var activeView = switcher.getAttribute("data-meeting-views");
-    var explicit = /[?&]view=list\b/.test(window.location.search);
-    var savedView = read("sa-meetings-view");
+    var explicit = /[?&]view=list/.test(window.location.search);
+    var savedView = read("sa-meetings-view") || "month";
     if (activeView === "list" && !explicit && !window.location.search && (savedView === "month" || savedView === "week")) {
       var target = switcher.querySelector('[data-view-name="' + savedView + '"]');
       if (target) window.location.replace(target.href);
@@ -441,6 +441,27 @@
       write("sa-meetings-view", activeView);
     }
   }
+  // Month: "+N more" opens the day's popover.
+  document.addEventListener("click", function (event) {
+    var more = event.target.closest("[data-open-day]");
+    if (!more) return;
+    event.stopPropagation();
+    var day = more.closest("td").querySelector("details");
+    if (day) { day.open = true; day.querySelector("summary").focus(); }
+  });
+  // Week: the "now" line in today's column, moved every minute.
+  each("[data-now]", function (line) {
+    var first = Number(line.getAttribute("data-first")), last = Number(line.getAttribute("data-last"));
+    function place() {
+      var now = new Date();
+      // The portal's times are Pakistan time (UTC+5, no daylight saving).
+      var minutes = ((now.getUTCHours() + 5) % 24) * 60 + now.getUTCMinutes();
+      line.hidden = minutes < first || minutes > last;
+      line.style.top = ((minutes - first) / (last - first)) * 100 + "%";
+    }
+    place();
+    window.setInterval(place, 60000);
+  });
 
   // --- Dialogs: native <dialog>; Esc and the backdrop close; focus moves in and back -----------
   var dialogOpener = null;
@@ -553,6 +574,106 @@
   each("[data-fill]", function (el) {
     var value = parseFloat(el.getAttribute("data-fill"));
     if (!isNaN(value) && !el.style.getPropertyValue("--fill")) el.style.setProperty("--fill", String(Math.max(0, Math.min(1, value))));
+  });
+
+  // --- Forms (one pattern): counters, validation after the first blur, auto-grow, similar items --
+  // Fields with data-counter get "12/120" under them (amber near the limit, rose over it). The
+  // browser limit (maxlength) moves to data-max so an overlong paste stays visible and is marked
+  // instead of being cut. Messages appear only after a field was left once, then live.
+  function lengthLimits(field) {
+    if (field.hasAttribute("maxlength")) {
+      field.setAttribute("data-max", field.getAttribute("maxlength"));
+      field.removeAttribute("maxlength");
+    }
+    return { min: parseInt(field.getAttribute("data-min") || field.getAttribute("minlength") || "0", 10),
+             max: parseInt(field.getAttribute("data-max") || "0", 10) };
+  }
+  function fieldMessage(field, limits) {
+    var length = field.value.trim().length;
+    if (field.required && !length) return field.getAttribute("data-required") || "Required.";
+    if (limits.max && field.value.length > limits.max) return "At most " + limits.max + " characters.";
+    if (limits.min && length && length < limits.min) return "At least " + limits.min + " characters.";
+    if (field.validity.patternMismatch || field.validity.typeMismatch) return field.getAttribute("data-pattern-message") || "Check the format.";
+    return "";
+  }
+  each("form[data-form]", function (form) {
+    each("input[type='text'], input[type='email'], input:not([type]), textarea", function (field) {
+      var limits = lengthLimits(field);
+      field.removeAttribute("minlength"); // checked here, so the browser's own message never shows
+      var counter = null;
+      if (field.hasAttribute("data-counter") && limits.max) {
+        counter = document.createElement("div");
+        counter.className = "sa-counter";
+        counter.setAttribute("aria-hidden", "true");
+        field.insertAdjacentElement("afterend", counter);
+      }
+      var error = document.getElementById(field.id + "-error");
+      function show() {
+        var message = field.validationMessage;
+        if (!error && message) {
+          error = document.createElement("div");
+          error.className = "invalid-feedback";
+          error.id = field.id + "-error";
+          (counter || field).insertAdjacentElement("afterend", error);
+          var described = (field.getAttribute("aria-describedby") || "").split(" ").filter(Boolean);
+          if (described.indexOf(error.id) < 0) field.setAttribute("aria-describedby", described.concat(error.id).join(" "));
+        }
+        if (error) { error.textContent = message; error.hidden = !message; }
+        field.classList.toggle("is-invalid", !!message);
+        field.setAttribute("aria-invalid", String(!!message));
+      }
+      function update() {
+        field.setCustomValidity(fieldMessage(field, limits));
+        if (counter) {
+          var length = field.value.length;
+          counter.textContent = length + "/" + limits.max;
+          counter.classList.toggle("is-near", length <= limits.max && length >= limits.max * 0.9);
+          counter.classList.toggle("is-over", length > limits.max);
+        }
+        if (field.tagName === "TEXTAREA") { // auto-grow
+          field.style.height = "auto";
+          field.style.height = field.scrollHeight + 2 + "px";
+        }
+        if (field.dataset.touched) show();
+      }
+      field.addEventListener("input", update);
+      field.addEventListener("blur", function () { field.dataset.touched = "1"; show(); });
+      if (error) field.dataset.touched = "1"; // the server already reported a problem here
+      field._show = show;
+      update();
+    }, form);
+    // Sending an incomplete form shows every message and moves to the first problem instead.
+    form.addEventListener("submit", function (event) {
+      if (form.checkValidity()) return;
+      event.preventDefault();
+      each("[data-max], [data-min], [required]", function (field) {
+        field.dataset.touched = "1";
+        if (field._show) field._show();
+      }, form);
+      var first = form.querySelector(":invalid");
+      if (first) first.focus();
+    });
+  });
+
+  // Similar items while the title is typed: the side card is replaced by the server's fragment
+  // (only items this user may see), about 400ms after typing stops. Purely a help: never blocks.
+  each("[data-similar-url]", function (input) {
+    var slot = document.querySelector("[data-similar-slot]");
+    if (!slot || !window.fetch) return;
+    var timer = null, latest = 0, sent = input.value.trim();
+    input.addEventListener("input", function () {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(function () {
+        var title = input.value.trim();
+        if (title === sent) return;
+        sent = title;
+        var request = ++latest; // only the newest answer may replace the card
+        window.fetch(input.getAttribute("data-similar-url") + "?title=" + encodeURIComponent(title), { credentials: "same-origin" })
+          .then(function (response) { return response.ok ? response.text() : null; })
+          .then(function (html) { if (html !== null && request === latest) slot.innerHTML = html; })
+          .catch(function () { /* the card is optional */ });
+      }, 400);
+    });
   });
 
   // --- "Not ready" primary buttons: grey until the form is valid -------------------------------
