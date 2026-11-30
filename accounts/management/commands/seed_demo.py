@@ -20,6 +20,7 @@ from datetime import date, time, timedelta
 from unittest import mock
 
 from django.conf import settings
+from django.core.exceptions import ValidationError
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 from django.utils import timezone
@@ -56,22 +57,23 @@ OLD_STAFF_EMAILS = {"demo.admin@uol.edu.pk": "demo.admin@se.uol.edu.pk",
 DEMO_STUDENT = "12345678@student.uol.edu.pk"
 CATEGORIES = ["Academic", "Non-academic", "Personal/Wellbeing", "Other"]
 
+# (email, name, gender). Every demo GR is Female (P4b, DEC-351).
 STUDENTS = {
     "DEMO-A": [
-        (DEMO_STUDENT, "Ali Khan"),
-        ("70126001@student.uol.edu.pk", "Fatima Noor"),
-        ("70126002@student.uol.edu.pk", "Hassan Raza"),
-        ("70126003@student.uol.edu.pk", "Zainab Ahmed"),
-        ("70126004@student.uol.edu.pk", "Usman Tariq"),
-        ("70126005@student.uol.edu.pk", "Ayesha Siddiqa"),
+        (DEMO_STUDENT, "Ali Khan", "male"),
+        ("70126001@student.uol.edu.pk", "Fatima Noor", "female"),
+        ("70126002@student.uol.edu.pk", "Hassan Raza", "male"),
+        ("70126003@student.uol.edu.pk", "Zainab Ahmed", "female"),
+        ("70126004@student.uol.edu.pk", "Usman Tariq", "male"),
+        ("70126005@student.uol.edu.pk", "Ayesha Siddiqa", "female"),
     ],
     "DEMO-B": [
-        ("70126006@student.uol.edu.pk", "Bilal Ahmad"),
-        ("70126007@student.uol.edu.pk", "Sana Iqbal"),
-        ("70126008@student.uol.edu.pk", "Hamza Sheikh"),
-        ("70126009@student.uol.edu.pk", "Maryam Javed"),
-        ("70126010@student.uol.edu.pk", "Omar Farooq"),
-        ("70126011@student.uol.edu.pk", "Hira Malik"),
+        ("70126006@student.uol.edu.pk", "Bilal Ahmad", "male"),
+        ("70126007@student.uol.edu.pk", "Sana Iqbal", "female"),
+        ("70126008@student.uol.edu.pk", "Hamza Sheikh", "male"),
+        ("70126009@student.uol.edu.pk", "Maryam Javed", "female"),
+        ("70126010@student.uol.edu.pk", "Omar Farooq", "male"),
+        ("70126011@student.uol.edu.pk", "Hira Malik", "female"),
     ],
 }
 # Who handles each section's complaints in the script below.
@@ -297,12 +299,21 @@ class Command(BaseCommand):
                 advisor=advisors[email], batch=batch, semester=semester, section=structure["sections"][section])
         students = {}
         for section_name, rows in STUDENTS.items():
-            for email, name in rows:
+            for email, name, gender in rows:
                 user = self._user(email, "", User.Role.STUDENT)
-                if not StudentProfile.objects.filter(user=user).exists():
+                profile = StudentProfile.objects.filter(user=user).first()
+                if profile is None:
                     account_services.register_student(user, full_name=name, batch=batch, semester=semester,
-                                                      section=structure["sections"][section_name])
+                                                      section=structure["sections"][section_name], gender=gender)
                     self.created.append(f"registration {email} in {section_name}")
+                elif not profile.gender:  # registered by an older seed, before P4b
+                    try:
+                        account_services.set_student_gender(profile, gender, actor=admin)
+                        self.created.append(f"gender of {email}")
+                    except ValidationError:
+                        # A sitting GR is never made Male or replaced here (DEC-351): the gender
+                        # stays unset and the CR/GR card shows "Check GR".
+                        self.created.append(f"gender of {email} left unset: a sitting GR")
                 students[email] = user
         return {"admin": admin, "advisors": advisors, "students": students}
 

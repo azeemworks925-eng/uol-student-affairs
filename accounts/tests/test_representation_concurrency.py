@@ -124,8 +124,10 @@ class RepresentationRaceTests(TransactionTestCase):
         return lambda: set_entry_active(type(entry).objects.get(pk=entry.pk), False, actor=self.u(self.admin))
 
     def register(self, user, section):
+        # Female, like make_student's default, so the newcomer may become the GR (P4b, DEC-351).
         return lambda: services.register_student(self.u(user), full_name="New Student", batch=self.batch,
-                                                 semester=self.semester, section=Section.objects.get(pk=section.pk))
+                                                 semester=self.semester, section=Section.objects.get(pk=section.pk),
+                                                 gender="female")
 
     def new_user(self):
         return User.objects.create_user(email=f"{next(_sap)}@student.uol.edu.pk", full_name="")

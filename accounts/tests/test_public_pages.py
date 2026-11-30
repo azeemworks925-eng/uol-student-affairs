@@ -88,7 +88,7 @@ class AuthCardTriggerTests(TestCase):
         html = card(response, "auth-registration")
         self.assertIn("Complete your profile", html)
         self.assertIn("23456789", html)  # the SAP ID, taken from the email
-        self.assertNotIn("gender", html.lower())  # P4b
+        self.assertIn('name="gender"', html)  # P4b: a Male | Female segmented control
 
     def test_sign_in_page_is_not_a_card(self):
         response = self.client.get(reverse("account_login"))

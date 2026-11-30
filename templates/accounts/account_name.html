@@ -15,6 +15,7 @@
     <div><dt>Email</dt><dd>{{ user.email }}</dd></div>
     <div><dt>Role</dt><dd>{{ user.get_role_display }}</dd></div>
     {% if department %}<div><dt>Department</dt><dd>{{ department }}</dd></div>{% endif %}
+    {% if user.is_student and user.student_profile.gender %}<div><dt>Gender</dt><dd>{{ user.student_profile.get_gender_display }}</dd></div>{% endif %}
   </dl>
   {% include "includes/ui/form_actions.html" with label="Save name" busy_label="Saving…" cancel_url="/" %}
 </form>

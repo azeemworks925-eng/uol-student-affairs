@@ -1,5 +1,5 @@
 {% extends "layouts/auth.html" %}
-{# One-time student registration (DEC-201, DEC-202). The gender field comes in P4b. #}
+{# One-time student registration (DEC-201, DEC-202), with gender as a segmented control (P4b, DEC-351). #}
 {% block title %}Complete registration · UOL Student Affairs{% endblock %}
 {% block card_class %} sa-auth-card--wide{% endblock %}
 {% block doodle %}auth-registration{% endblock %}
@@ -11,12 +11,14 @@
     {% csrf_token %}
     {% if form.non_field_errors %}<div class="invalid-feedback mb-3" role="alert">{{ form.non_field_errors|join:" " }}</div>{% endif %}
     {% for field in form %}
+      {% if field.name == "gender" %}{% include "accounts/_gender_field.html" %}{% else %}
       <div class="mb-3">
         <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
         {{ field }}
         {% if field.errors %}<div class="invalid-feedback" id="{{ field.id_for_label }}-error">{{ field.errors|join:" " }}</div>{% endif %}
         {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
       </div>
+      {% endif %}
     {% endfor %}
     <p class="form-text mb-3">Department: Software Engineering. Only the Super Admin can correct these details later.</p>
     <button type="submit" class="btn btn-sa-primary btn-lg">Complete registration</button>

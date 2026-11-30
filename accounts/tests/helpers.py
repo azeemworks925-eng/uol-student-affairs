@@ -52,11 +52,14 @@ def cohort(academics, *, batch="batch", semester="semester", section="section"):
     return academics[batch], academics[semester], academics[section]
 
 
-def make_student(email=STUDENT_EMAIL, *, academics=None, cohort=None, full_name="Test Student"):
+def make_student(email=STUDENT_EMAIL, *, academics=None, cohort=None, full_name="Test Student",
+                 gender=StudentProfile.Gender.FEMALE):
+    """Female by default, so a test student can hold either post and passes the Complete your
+    profile check (P4b, DEC-351); pass gender="" for a student registered before P4b."""
     user = User.objects.create_user(email=email, full_name=full_name)
     if academics:
         batch, semester, section = cohort or (academics["batch"], academics["semester"], academics["section"])
-        StudentProfile.objects.create(user=user, batch=batch, semester=semester, section=section)
+        StudentProfile.objects.create(user=user, batch=batch, semester=semester, section=section, gender=gender)
     return user
 
 

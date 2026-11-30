@@ -30,7 +30,6 @@ from .representation import (  # noqa: F401  (the representation operations are 
     lock_users,
     replace_representatives,
     resolve_departure,
-    swap_representatives,
 )
 
 LAST_SUPER_ADMIN = "The last active Super Admin cannot be deactivated."
@@ -48,8 +47,9 @@ class AlreadyRegistered(ValueError):
 
 
 @transaction.atomic
-def register_student(user, *, full_name, batch, semester, section):
-    """Complete a student's one-time registration after their first Google sign-in."""
+def register_student(user, *, full_name, batch, semester, section, gender=""):
+    """Complete a student's one-time registration after their first Google sign-in. The form
+    requires gender (P4b); callers from before P4b leave it blank, to be completed later."""
     if not user.is_student:
         raise ValueError("Only student accounts can register a student profile.")
     if StudentProfile.objects.filter(user=user).exists():
@@ -73,7 +73,7 @@ def register_student(user, *, full_name, batch, semester, section):
     fresh.full_clean()
     fresh.save(update_fields=["full_name", "name_source"])
     user.full_name, user.name_source = fresh.full_name, fresh.name_source
-    profile = StudentProfile(user=fresh, batch=batch, semester=semester, section=section)
+    profile = StudentProfile(user=fresh, batch=batch, semester=semester, section=section, gender=gender)
     profile.full_clean(exclude=["sap_id"])
     profile.save()
     return profile
@@ -219,6 +219,46 @@ def update_student_profile(profile, changes, *, actor, replacement=None):
     return fresh
 
 
+GENDER_REQUIRED = "Choose Male or Female."
+GENDER_CANT_CLEAR = "A gender can be changed, not cleared."
+SITTING_GR_MALE = "Replace the GR first."
+
+
+@transaction.atomic
+def set_student_gender(profile, gender, *, actor):
+    """Set or change a student's gender, audited in their profile history (DEC-211, DEC-351).
+
+    A GR must be Female (DEC-016 as amended), so a Super Admin can't make a sitting GR Male:
+    the GR is replaced first. A student's own first answer (Complete your profile) is always
+    recorded, even a sitting GR's, so nobody is locked out; the CR/GR card then shows "Check GR".
+    Lock order (spec 5.7): the cohort's Section row, the current period, then the rows."""
+    if gender not in StudentProfile.Gender.values:
+        raise ValidationError({"gender": GENDER_CANT_CLEAR if gender == "" else GENDER_REQUIRED})
+    section_id = StudentProfile.objects.filter(pk=profile.pk).values_list("section_id", flat=True).get()
+    held = current_post_of(profile.user_id)
+    sections = {section_id, held.section_id if held else None}
+    lock_sections(sections)
+    held = current_post_of(profile.user_id)
+    if held is not None and held.section_id not in sections:
+        raise ValidationError(DETAILS_CHANGED)
+    if held is not None:
+        held = lock_current_periods([held.pk]).get(held.pk)
+    lock_users([profile.user_id])
+    fresh = StudentProfile.objects.select_for_update().get(pk=profile.pk)
+    previous = fresh.gender
+    own_first_answer = actor is not None and actor.pk == fresh.user_id and previous == ""
+    if (held is not None and held.gr_id == fresh.user_id and gender != StudentProfile.Gender.FEMALE
+            and not own_first_answer):
+        raise ValidationError({"gender": SITTING_GR_MALE})
+    if previous != gender:
+        fresh.gender = gender
+        fresh.save(update_fields=["gender", "updated_at"])
+        labels = dict(StudentProfile.Gender.choices)
+        record_profile_changes(fresh, {"gender": (labels.get(previous, ""), labels[gender])}, actor)
+    profile.gender = fresh.gender
+    return fresh
+
+
 # ---------------------------------------------------------------------------------------------
 # Portal people management (DEC-330). Same lock order as above: Section rows, current periods,
 # then User and StudentProfile rows.
@@ -280,9 +320,11 @@ def set_account_name(user, full_name, *, actor, source=None):
 
 
 @transaction.atomic
-def update_student_details(profile, *, full_name, batch, semester, section, actor, replacement=None):
-    """Change a student's name and cohort together: both commit or neither does. The cohort part
-    goes through update_student_profile, so its locks, audit and DEC-323 rules apply."""
+def update_student_details(profile, *, full_name, batch, semester, section, actor, replacement=None, gender=""):
+    """Change a student's name, cohort and gender together: all commit or none does. The cohort
+    part goes through update_student_profile, so its locks, audit and DEC-323 rules apply; the
+    gender goes through set_student_gender (audited; a sitting GR can't become Male). An empty
+    gender leaves it as it is. Order: cohort, gender, then name, which keeps the lock order."""
     name = clean_full_name(full_name)
     wanted = {"batch": batch, "semester": semester, "section": section}
     changes = {field: value for field, value in wanted.items() if getattr(profile, f"{field}_id") != value.pk}
@@ -290,6 +332,8 @@ def update_student_details(profile, *, full_name, batch, semester, section, acto
         profile = update_student_profile(profile, changes, actor=actor, replacement=replacement)
     elif replacement is not None:
         raise ValidationError({"replacement": "A replacement is only needed when a CR or GR moves out of their class."})
+    if gender and gender != profile.gender:
+        set_student_gender(profile, gender, actor=actor)
     set_account_name(profile.user, name, actor=actor)
     return profile
 

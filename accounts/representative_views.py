@@ -9,21 +9,25 @@ DEC-245, DEC-323.
 - Every change is a POST (CSRF) to a cohort-scoped URL and goes through accounts.representation,
   which re-checks the actor, the cohort and every candidate under the cohort lock. Choices posted
   by the browser are only ever narrowed to the cohort's eligible students.
-- There is no remove action: a post changes only by replacement or swap (DEC-323).
+- There is no remove action: a post changes only by replacement (DEC-323). Swap CR and GR was
+  removed in P4b (DEC-351): its URL is a 404, and the history rows it wrote are kept.
 """
 
 from dataclasses import dataclass, field
+from functools import wraps
 
 from django import forms
 from django.contrib import messages
+from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied, ValidationError
-from django.http import Http404
+from django.http import Http404, JsonResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_POST
 
 from academics.models import Batch, Section, Semester
 
+from . import people
 from .forms import AccessibleErrorsMixin
 from .models import AdvisorAssignment, CohortRepresentation, StudentProfile, User
 from .permissions import batch_advisor_required, super_admin_required
@@ -37,7 +41,6 @@ from .representation import (
     eligible_candidates,
     replace_representatives,
     representation_breaches,
-    swap_representatives,
 )
 
 COHORT_FIELDS = ("batch_id", "semester_id", "section_id")
@@ -52,6 +55,7 @@ class Scope:
     list_url_name: str
     appoint_url_name: str
     replace_url_name: str
+    pick_url_name: str
 
     def cohorts(self, user):
         """The cohorts this user may see here, as Cohort values."""
@@ -64,13 +68,20 @@ class Scope:
         return {Cohort(*row) for row in rows}
 
 
-ADVISOR = Scope("advisor", "advisor_representatives", "advisor_representatives_appoint", "advisor_representatives_replace")
-ADMIN = Scope("admin", "super_admin_representatives", "super_admin_representatives_appoint", "super_admin_representatives_replace")
+ADVISOR = Scope("advisor", "advisor_representatives", "advisor_representatives_appoint", "advisor_representatives_replace",
+                "advisor_representatives_pick")
+ADMIN = Scope("admin", "super_admin_representatives", "super_admin_representatives_appoint",
+              "super_admin_representatives_replace", "super_admin_representatives_pick")
 
 
 # ---------------------------------------------------------------------------------------------
 # Forms
 # ---------------------------------------------------------------------------------------------
+
+def female(students):
+    """The students a GR can be chosen from (DEC-351). The service checks again."""
+    return [s for s in students if s.student_profile.gender == StudentProfile.Gender.FEMALE]
+
 
 def _student_choices(students):
     return [("", "Choose a student")] + [
@@ -85,7 +96,7 @@ class AppointForm(AccessibleErrorsMixin, forms.Form):
     def __init__(self, *args, candidates=(), **kwargs):
         super().__init__(*args, **kwargs)
         for name in ("cr", "gr"):
-            self.fields[name].choices = _student_choices(candidates)
+            self.fields[name].choices = _student_choices(candidates if name == "cr" else female(candidates))
             self.fields[name].widget.attrs["class"] = "form-select"
         self.fields["cr"].error_messages["required"] = "Choose the CR."
         self.fields["gr"].error_messages["required"] = "Choose the GR."
@@ -104,13 +115,9 @@ class ReplaceForm(AccessibleErrorsMixin, forms.Form):
     def __init__(self, *args, post="cr", candidates=(), **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["person"].label = f"New {POST_LABELS[post]} ({POST_NAMES[post]})"
-        self.fields["person"].choices = _student_choices(candidates)
+        self.fields["person"].choices = _student_choices(candidates if post == "cr" else female(candidates))
         self.fields["person"].widget.attrs["class"] = "form-select"
         self.fields["person"].error_messages["required"] = f"Choose the new {POST_LABELS[post]}."
-
-
-class SwapForm(forms.Form):
-    expected_period = forms.IntegerField(widget=forms.HiddenInput)
 
 
 # ---------------------------------------------------------------------------------------------
@@ -130,7 +137,6 @@ class CohortCard:
     history: list
     candidates: list
     forms: dict = field(default_factory=dict)
-    open_form: str = ""
 
     @property
     def title(self):
@@ -153,8 +159,13 @@ class CohortCard:
         return [("cr", self.period.cr, "Class Representative"), ("gr", self.period.gr, "Girls Representative")]
 
     @property
-    def replace_forms(self):
-        return [(post, self.forms[post]) for post in ("cr", "gr") if post in self.forms]
+    def check_gr(self):
+        """A sitting GR whose gender is blank or Male (DEC-351): a soft warning, not an error.
+        The post is not ended automatically; an advisor replaces the GR when ready."""
+        if not self.period:
+            return False
+        profile = getattr(self.period.gr, "student_profile", None)
+        return profile is None or profile.gender != StudentProfile.Gender.FEMALE
 
     @property
     def anchor(self):
@@ -216,7 +227,6 @@ def _default_forms(card):
         expected = {"expected_period": card.period.pk}
         card.forms.setdefault("cr", ReplaceForm(post="cr", candidates=card.candidates, initial=expected, prefix=f"{card.anchor}-cr"))
         card.forms.setdefault("gr", ReplaceForm(post="gr", candidates=card.candidates, initial=expected, prefix=f"{card.anchor}-gr"))
-        card.forms.setdefault("swap", SwapForm(initial=expected, prefix=f"{card.anchor}-swap"))
     else:
         card.forms.setdefault("appoint", AppointForm(candidates=card.candidates, prefix=f"{card.anchor}-appoint"))
 
@@ -234,15 +244,9 @@ class FilterForm(forms.Form):
 
 
 
-def _render(request, scope, *, bound=None, status=200):
+def _render(request, scope, status=200):
     cohorts = scope.cohorts(request.user)
     cards = _cards(scope, request.user, cohorts)
-    if bound:
-        key, action, form = bound
-        for card in cards:
-            if card.cohort.key == key:
-                card.forms[action] = form
-                card.open_form = action
     filters = FilterForm(request.GET or None) if scope.name == "admin" else None
     shown = cards
     if filters is not None and filters.is_valid():
@@ -293,7 +297,9 @@ def _cohort_or_404(request, scope, key):
     return cohort
 
 
-def _apply(request, scope, cohort, action, form, run, success):
+def _apply(request, scope, cohort, post, form, run, success):
+    """Validate, run the service and go back to the class's card with a toast; a refusal shows
+    the picker again with the problem (status 400)."""
     list_url = reverse(scope.list_url_name) + "#cohort-" + cohort.key.replace(".", "-")
     if form.is_valid():
         try:
@@ -305,18 +311,12 @@ def _apply(request, scope, cohort, action, form, run, success):
                     form.add_error(target, errors)
             else:
                 form.add_error(None, error.messages)
-            if isinstance(form, SwapForm):
-                messages.error(request, " ".join(form.non_field_errors()) or "The CR and GR were not swapped.")
-                return redirect(list_url)
-            return _render(request, scope, bound=(cohort.key, action, form), status=400)
+            return _picker(request, scope, cohort, post, form=form)
         except PermissionDenied:
             raise Http404
         messages.success(request, success(form.cleaned_data))
         return redirect(list_url)
-    if isinstance(form, SwapForm):
-        messages.error(request, "That change was not understood. Nothing was changed.")
-        return redirect(list_url)
-    return _render(request, scope, bound=(cohort.key, action, form), status=400)
+    return _picker(request, scope, cohort, post, form=form)
 
 
 def _candidates(cohort):
@@ -339,18 +339,13 @@ def appoint(request, scope, key):
     def run(data):
         return appoint_representatives(request.user, cohort, cr=_student(data["cr"]), gr=_student(data["gr"]))
 
-    return _apply(request, scope, cohort, "appoint", form, run, lambda d: (
+    return _apply(request, scope, cohort, "gr", form, run, lambda d: (
         f"{_name(_student(d['cr']))} is now the CR and {_name(_student(d['gr']))} the GR."))
 
 
 def replace(request, scope, key, post):
     cohort = _cohort_or_404(request, scope, key)
     prefix = "cohort-" + cohort.key.replace(".", "-") + f"-{post}"
-    if post == "swap":
-        form = SwapForm(request.POST, prefix=prefix)
-        return _apply(request, scope, cohort, "swap", form,
-                      lambda d: swap_representatives(request.user, cohort, expected_period=d["expected_period"]),
-                      lambda d: "The CR and the GR have swapped posts.")
     if post not in ("cr", "gr"):
         raise Http404
     form = ReplaceForm(request.POST, post=post, candidates=_candidates(cohort), prefix=prefix)
@@ -365,8 +360,137 @@ def replace(request, scope, key, post):
 
 
 # ---------------------------------------------------------------------------------------------
+# The CR/GR picker (Polish v2 P4b, DEC-351)
+# ---------------------------------------------------------------------------------------------
+#
+# One page per post: "Appoint CR - DEMO-A · S4" or "Replace GR - ...". It lists the active
+# students of that exact class who hold no post anywhere (so never the other post's holder,
+# DEC-240); for the GR, only female students, with those whose gender isn't set greyed out.
+# The search narrows the cards with the People trie (accounts.people.matching_students): as
+# you type with JavaScript (?format=json), or as a plain GET form without it.
+#
+# A class with no CR and no GR picks the CR (a GET form, step 1), then the GR (?cr=<id>, step
+# 2), and confirms both in one POST to the existing appoint URL, since the service appoints
+# them together. A replacement POSTs to the existing replace URL with the period it was shown
+# (expected_period), so a stale page is refused by the service as before.
+
+def _short_title(card):
+    return f"{card.section.name} · S{card.semester.number}"
+
+
+def _picker(request, scope, cohort, post, *, form=None):
+    """The picker page; `form` is a bound form the service or validation refused (status 400)."""
+    [card] = _cards(scope, request.user, [cohort])
+    list_url = reverse(scope.list_url_name) + "#" + card.anchor
+    appointing = card.period is None
+    if form is None and (not card.can_change or (appointing and len(card.candidates) < 2)):
+        return redirect(list_url)
+    chosen_cr = None
+    if appointing and post == "gr":
+        wanted = form.data.get(form.add_prefix("cr")) if form is not None else request.GET.get("cr")
+        chosen_cr = next((s for s in card.candidates if str(s.pk) == str(wanted)), None)
+        if chosen_cr is None:
+            if form is None:
+                return redirect(reverse(scope.pick_url_name, args=[cohort.key, "cr"]))
+            post = "cr"  # a refused first appointment whose CR is not eligible: start again
+    pool = [s for s in card.candidates if s != chosen_cr]
+    if post == "gr":  # Male students are never listed for the GR; not-set ones are greyed out
+        pool = [s for s in pool if s.student_profile.gender != StudentProfile.Gender.MALE]
+    query = " ".join(request.GET.get("q", "").split())[:60]
+    shown = pool
+    if query:
+        found = people.matching_students([(s.pk, s.full_name, s.student_profile.sap_id) for s in pool], query)
+        shown = [s for s in pool if s.pk in found]
+    if request.GET.get("format") == "json":
+        return JsonResponse({"ids": [s.pk for s in shown]})
+
+    pick_url = reverse(scope.pick_url_name, args=[cohort.key, post])
+    if appointing:
+        prefix = card.anchor + "-appoint"
+        field = "cr" if post == "cr" else prefix + "-gr"
+        if post == "cr":
+            action = reverse(scope.pick_url_name, args=[cohort.key, "gr"])
+        else:
+            action = reverse(scope.appoint_url_name, args=[cohort.key])
+        current = None
+    else:
+        prefix = f"{card.anchor}-{post}"
+        field = prefix + "-person"
+        action = reverse(scope.replace_url_name, args=[cohort.key, post])
+        current = card.period.cr if post == "cr" else card.period.gr
+    chosen = (form.data.get(field) if form is not None else None) or ""
+    choices = [{
+        "student": s,
+        "sap_id": s.student_profile.sap_id,
+        "selectable": post == "cr" or s.student_profile.gender == StudentProfile.Gender.FEMALE,
+        "checked": str(s.pk) == str(chosen),
+    } for s in shown]
+    errors = [message for found_errors in form.errors.values() for message in found_errors] if form is not None else []
+    verb = "Appoint" if appointing else "Replace"
+    step = (1 if post == "cr" else 2) if appointing else 0
+    return render(request, "accounts/representatives/picker.html", {
+        "scope": scope,
+        "card": card,
+        "post": post,
+        "post_label": POST_LABELS[post],
+        "post_name": POST_NAMES[post],
+        "verb": verb,
+        "short_title": _short_title(card),
+        "page_title": f"{verb} {POST_LABELS[post]} — {_short_title(card)}",
+        "subtitle": f"Step {step} of 2 · CR, then GR" if appointing else POST_NAMES[post],
+        "appointing": appointing,
+        "step": step,
+        "has_choice": any(choice["checked"] for choice in choices),
+        "reset_query": f"?cr={chosen_cr.pk}" if chosen_cr else "",
+        "current": current,
+        "chosen_cr": chosen_cr,
+        "expected_period": card.period.pk if card.period else "",
+        "prefix": prefix,
+        "field": field,
+        "action": action,
+        "method": "get" if appointing and post == "cr" else "post",
+        "choices": choices,
+        "query": query,
+        "pick_url": pick_url,
+        "list_url": list_url,
+        "pool_size": len(pool),
+        "errors": errors,
+    }, status=400 if form is not None else 200)
+
+
+def pick(request, scope, key, post):
+    cohort = _cohort_or_404(request, scope, key)
+    if post not in ("cr", "gr"):
+        raise Http404
+    return _picker(request, scope, cohort, post)
+
+
+def _role_or_404(role):
+    """The picker is a 404 for every other role, so it is never hinted at."""
+    def decorator(view_func):
+        @wraps(view_func)
+        @login_required
+        def wrapped(request, *args, **kwargs):
+            if request.user.role != role:
+                raise Http404
+            return view_func(request, *args, **kwargs)
+        return wrapped
+    return decorator
+
+
+# ---------------------------------------------------------------------------------------------
 # Routed views
 # ---------------------------------------------------------------------------------------------
+
+@_role_or_404(User.Role.BATCH_ADVISOR)
+def advisor_pick(request, cohort, post):
+    return pick(request, ADVISOR, cohort, post)
+
+
+@_role_or_404(User.Role.SUPER_ADMIN)
+def admin_pick(request, cohort, post):
+    return pick(request, ADMIN, cohort, post)
+
 
 @batch_advisor_required
 def advisor_index(request):

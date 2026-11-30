@@ -1,0 +1,6 @@
+{# Gender as a Male | Female segmented control (P4b, DEC-351). field: the bound gender field. #}
+<fieldset class="mb-3"{% if field.errors %} aria-describedby="{{ field.auto_id }}-error"{% endif %}>
+  <legend class="form-label">{{ field.label }}</legend>
+  {% include "includes/ui/segmented.html" with name=field.html_name choices=field.field.choices current=field.value label=field.label %}
+  {% if field.errors %}<div class="invalid-feedback d-block" id="{{ field.auto_id }}-error" role="alert">{{ field.errors|join:" " }}</div>{% endif %}
+</fieldset>

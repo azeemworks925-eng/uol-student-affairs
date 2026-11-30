@@ -1,6 +1,6 @@
 # Project status
 
-**As of:** 2026-11-30 · **Course demo:** held on 2026-11-26 · **Now:** building toward the final submission
+**As of:** 2026-12-01 · **Course demo:** held on 2026-11-26 · **Now:** building toward the final submission
 
 An independent BS Software Engineering student project. It is not an official University of
 Lahore system. For the full history, see [`DEVELOPMENT_LOG.md`](DEVELOPMENT_LOG.md); for every
@@ -12,7 +12,7 @@ Every V1 module is merged into `main`:
 
 | Module | App | What it covers |
 |---|---|---|
-| Sign-in and accounts | `accounts` | Google sign-in for every role, student self-registration, staff sign-in by department email (`<name>@<code>.uol.edu.pk`, invite-only), Edit name for every user, a 30-minute idle timeout, role home pages, and CR/GR assignment |
+| Sign-in and accounts | `accounts` | Google sign-in for every role, student self-registration (with gender; students registered earlier complete it at their next sign-in), staff sign-in by department email (`<name>@<code>.uol.edu.pk`, invite-only), Edit name for every user, a 30-minute idle timeout, role home pages, and CR/GR assignment through a picker page (a GR must be female; no Swap) |
 | Super Admin management | `accounts`, `academics` | Portal pages for Students, Staff, Academic Structure (the DSA department tree), Academic Terms and Departments. The Django admin is kept only as a fallback. |
 | Complaints | `complaints` | Submission, workflow and history; the Batch Advisor and Super Admin workspaces; categories; owner assignment; DSA sorting, search, "Go to reference", "Next complaint" and duplicate warnings |
 | Analytics | `complaints` | Super Admin Overview for the current term; every cohort is shown with its real count (suppression removed, DEC-339) |
@@ -31,7 +31,8 @@ Every V1 module is merged into `main`:
 | P2b Pages | Forms (one pattern, live duplicate check), meetings Month / Week calendar, Google Calendar option A, People, CR/GR management, Configuration, static cache-busting, "class" wording | Done (DEC-341 to DEC-346) |
 | P3a Public home + auth | Teacher feedback recorded (DEC-347, DEC-348); scrolling public home page at `/`; split-screen sign-in page; one compact card for every other auth page; 400 / 403 / 404 / 500 error pages | Done (DEC-347 to DEC-349) |
 | P4a Staff sign-in | Staff sign-in by university email `<name>@<code>.uol.edu.pk`, Department rows, invite-only staff, display names (DEC-348) | Done (DEC-350) |
-| P4b, P4c Logic | Gender field (P4b, with registration and complete-your-profile), GR rule, Swap CR and GR removal, CR/GR picker, global search typeahead, role switcher (if safe), demo-data cleanup; the split between P4b and P4c beyond gender is decided when P4b starts | P4b next |
+| P4b Gender + CR/GR | Gender field with registration and Complete your profile, the GR rule (server-enforced), Swap CR and GR removed, the CR/GR picker page, gender in People | Done (DEC-351) |
+| P4c Logic | Global search typeahead, role switcher (if safe), demo-data clean-up | Next |
 | P3b Doodles + moments | The doodle set into every empty slot P1, P2 and P3a left (auth, error pages, form tips, banners, detail heroes, empty states), success moments and the loading plane | Not started |
 | CSS consolidation | `static/css/app.css` into one layer (see Known limitations) | Not started |
 | Final QA | Full pass of every page, every role, light and dark, before the final submission | Not started |
@@ -40,16 +41,17 @@ Order from 30 Nov (teacher feedback after the 26 Nov demo): **P3a → P4a → P4
 
 Notes for P3b from the P2b visual check: the empty doodle slots (form tips card, banners,
 detail heroes, success moment) are sized but blank; on phones the status tabs scroll sideways
-when they do not fit, which is intended. Swap CR and GR is still on the CR/GR page (its removal
-is P4).
+when they do not fit, which is intended.
+From P4b: the local database's DEMO-A GR is the demo account the seed lists as Male, so its
+gender is left unset and the card shows "Check GR" until the GR is replaced in the picker.
 
 ## Last verified commit
 
-`3f49a4f` on `feat/polish-v2-p4a` (the last code commit of P4a; later commits change docs only).
-The full suite of 1307 tests was run on it:
+`708d240` on `feat/polish-v2-p4b` (the last code commit of P4b; later commits change docs only).
+The full suite of 1335 tests was run on it:
 
-- locally on MySQL 8.0: 1307 passed, 0 skipped;
-- with the CI SQLite settings: 1272 passed, 35 skipped (the MySQL row-lock concurrency tests).
+- locally on MySQL 8.0: 1335 passed, 0 skipped;
+- with the CI SQLite settings: 1300 passed, 35 skipped (the 35 skipped are the MySQL row-lock concurrency tests; run at `52160a1`, and `708d240` changes only one of those MySQL-only tests).
 
 GitHub Actions runs the SQLite suite again on the pull request.
 
@@ -65,7 +67,7 @@ GitHub Actions runs the SQLite suite again on the pull request.
 - **The Overview shows small classes.** Small-cohort suppression was removed (DEC-339), so a
   class with one or two students shows its real complaint count. The Overview is Super Admin
   only and never names a student, but the figures are not anonymous (DEC-341).
-- **`static/css/app.css` is about 167 KB.** P4a added 171 bytes (166,874 bytes); the file
+- **`static/css/app.css` is about 169 KB.** P4b added 2,491 bytes (169,365 bytes); the file
   still stacks three layers (original, redesign, Polish v2). Consolidating it into one layer is
   known debt for a separate, later task.
 - **Production static files need `collectstatic`.** With `DEBUG` off the portal serves hashed
