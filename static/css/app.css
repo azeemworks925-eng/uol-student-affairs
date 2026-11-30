@@ -1668,7 +1668,7 @@ a.sa-bar-row:hover .sa-bar-label { text-decoration: none; }
 .sa-progress-top a { overflow-wrap: anywhere; }
 .sa-progress-rows .sa-ref { margin-top: -6px; font-size: var(--fs-caption); color: var(--text-3); }
 .sa-meeting-row { position: relative; display: grid; grid-template-columns: 52px minmax(0, 1fr); align-items: center; gap: 6px 12px; padding: 8px 0; }
-.sa-meeting-row > .sa-raise { grid-column: 2; justify-self: start; }
+.sa-meeting-row > .sa-raise { grid-column: 2; justify-self: start; max-width: 100%; height: auto; min-height: 26px; padding-block: 4px; white-space: normal; line-height: 1.25; }
 .sa-meeting-main { display: grid; gap: 2px; flex: 1 1 auto; min-width: 0; font-size: var(--fs-small); font-weight: 600; }
 .sa-meeting-main small { font-size: var(--fs-caption); font-weight: 400; color: var(--text-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sa-raise { position: relative; z-index: 1; }
