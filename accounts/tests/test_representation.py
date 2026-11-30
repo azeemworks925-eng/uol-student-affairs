@@ -609,8 +609,9 @@ class ManagementPageTests(RepresentationTestCase):
         student(lonely, "Only One")
         self.client.force_login(self.admin)
         page = self.client.get(self.url("super_admin"))
-        self.assertContains(page, "Awaiting representatives")
-        self.assertContains(page, "Not possible yet")
+        self.assertContains(page, ">Awaiting<")
+        self.assertContains(page, "sa-rep-slot")  # the dashed "+ Appoint" slot
+        self.assertContains(page, "Needs two active students")
 
     def test_admin_filters_and_breach_panel(self):
         self.client.force_login(self.admin)

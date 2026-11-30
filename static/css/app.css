@@ -521,13 +521,6 @@ a.sa-cat-name:hover { color: var(--sa-accent); }
 .sa-rep-appoint .btn { min-height: 44px; }
 .sa-rep-history { border-top: 1px solid var(--sa-border); padding-top: 10px; }
 .sa-rep-history > summary { min-height: 44px; display: flex; align-items: center; gap: 6px; cursor: pointer; font-size: 14px; font-weight: 500; }
-.sa-rep-history-list { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 8px; }
-.sa-rep-history-list li { display: grid; gap: 2px; padding-left: 12px; border-left: 2px solid var(--sa-border); }
-.sa-rep-history-list .who { font-size: 14px; overflow-wrap: anywhere; }
-.sa-rep-filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); align-items: end; gap: 10px 12px; margin-top: 16px; padding: 14px 16px; border: 1px solid var(--sa-border); border-radius: 14px; background: var(--sa-surface); }
-.sa-rep-filters .form-label { font-size: 14px; margin-bottom: 4px; }
-.sa-rep-filter-actions { display: flex; gap: 8px; }
-.sa-rep-filter-actions .btn { min-height: 44px; }
 .sa-rep-breach { margin-top: 16px; padding: 14px 16px; border: 1px solid var(--sa-border-strong); border-left: 3px solid var(--sa-negative); border-radius: 12px; background: var(--sa-surface); }
 .sa-rep-breach-list { margin: 0; padding-left: 18px; font-size: 14px; }
 
@@ -872,7 +865,6 @@ a.sa-bar-row:hover .sa-bar-label { text-decoration: underline; text-underline-of
 .sa-notify-item:hover { background: var(--sa-subtle); }
 .sa-notify-item.is-unread .sa-notify-dot { background: var(--sa-accent); }
 .sa-rep-list { margin-top: 0; }
-.sa-rep-filters { margin-top: 0; border-radius: var(--sa-radius-card); }
 .sa-rep-breach { margin-top: 0; }
 .sa-cat-subadd { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--sa-border); }
 .sa-cat-list { border-top: 0; }
@@ -1537,7 +1529,6 @@ html:not(.js) .sa-toast:hover { animation-play-state: paused; }
 .sa-rep-post { border: 0; border-radius: var(--r-md); background: var(--surface-sunken); }
 .sa-rep-action-body { border: 0; border-radius: var(--r-md); background: var(--surface-sunken); }
 .sa-rep-card--awaiting { border-style: dashed; border-color: var(--border-strong); box-shadow: none; }
-.sa-rep-filters { border: 0; box-shadow: var(--shadow-1); border-radius: var(--r-lg); }
 .sa-ws-choice { border: 0; border-radius: var(--r-pill); background: var(--surface-sunken); padding: 0 16px; transition: background-color var(--dur-fast) var(--ease-out); }
 .sa-ws-choice:hover { background: color-mix(in srgb, var(--primary-soft) 60%, var(--surface-sunken)); }
 .sa-ws-choice:has(input:checked) { background: var(--primary-soft); color: var(--primary-ink); box-shadow: none; }
@@ -1817,6 +1808,14 @@ summary.sa-month-num:hover { background: var(--surface); }
   .sa-month-day::after { content: ""; position: absolute; left: 50%; bottom: -6px; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: var(--primary); }
   .sa-agenda { display: grid; gap: 8px; }
 }
+
+/* CR/GR management: person tiles with avatars, the dashed "+ Appoint" slot */
+.sa-rep-post dd { align-items: center; }
+.sa-rep-slot { background: transparent; outline: 1.5px dashed var(--border-strong); outline-offset: -1.5px; }
+.sa-rep-slot-head { display: flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; font-weight: 600; color: var(--primary-ink); list-style: none; }
+.sa-rep-slot-head::-webkit-details-marker { display: none; }
+.sa-rep-slot[open] .sa-rep-slot-head { margin-bottom: 8px; }
+.sa-rep-history .sa-timeline { margin-top: 8px; }
 
 /* ---------- Component gallery (DEBUG only, /dev/ui/) ---------- */
 .sa-gallery { display: grid; gap: var(--gap); }
