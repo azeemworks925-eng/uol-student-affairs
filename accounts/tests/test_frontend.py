@@ -387,11 +387,14 @@ class LandingPageTests(TestCase):
         for phrase in ("approved by", "endorsed", "official portal", "university system"):
             self.assertNotIn(phrase, text.lower())
 
-    def test_anonymous_is_said_only_of_section_issue_support(self):
+    def test_the_page_never_says_anonymous(self):
+        """DEC-324 promises supporters are never shown, not that support is anonymous: the database
+        records who supported. So the page states the count and never says "anonymous" anywhere,
+        in text or in markup."""
         html = self.client.get(reverse("home")).content.decode()
+        self.assertNotRegex(html, re.compile(r"anonym", re.IGNORECASE))
         text = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", html))
-        self.assertEqual(len(re.findall(r"anonym", text, re.IGNORECASE)), 1)
-        self.assertIn("Section-issue support is anonymous: a count, never names", text)
+        self.assertIn("Section-issue support shows a count; supporters are never named", text)
 
     def test_motion_has_a_resting_state_and_works_without_javascript(self):
         html = self.client.get(reverse("home")).content.decode()

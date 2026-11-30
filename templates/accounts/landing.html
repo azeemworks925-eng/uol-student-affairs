@@ -2,8 +2,8 @@
 {% comment %}
   The public home page at "/" for signed-out visitors (DEC-347). Signed-in users are sent to their
   role's home instead. Every claim here is backed by the code: the Privacy pills follow the
-  permission modules (complaints, voice, meetings, issues) and DEC-341; nothing says "anonymous"
-  except section-issue support, which is counted and never named (DEC-324). Works without
+  permission modules (complaints, voice, meetings, issues) and DEC-341. Section-issue support is a
+  count whose supporters are never shown (DEC-324); the page never calls anything anonymous. Works without
   JavaScript; the phone menu is a native <details>.
 {% endcomment %}
 {% block title %}UOL Student Affairs · Raise and track student concerns{% endblock %}
@@ -72,7 +72,7 @@
     <ul class="sa-pub-priv">
       <li class="sa-tone--mint"><svg class="sa-i" aria-hidden="true" focusable="false"><use href="#i-lock"/></svg>Your complaints, Voice and meetings: you, your class's Batch Advisors and the Super Admin</li>
       <li class="sa-tone--sky"><svg class="sa-i" aria-hidden="true" focusable="false"><use href="#i-users"/></svg>Other students, CR and GR included, never see them</li>
-      <li class="sa-tone--lavender"><svg class="sa-i" aria-hidden="true" focusable="false"><use href="#i-hand"/></svg>Section-issue support is anonymous: a count, never names</li>
+      <li class="sa-tone--lavender"><svg class="sa-i" aria-hidden="true" focusable="false"><use href="#i-hand"/></svg>Section-issue support shows a count; supporters are never named</li>
       <li class="sa-tone--amber"><svg class="sa-i" aria-hidden="true" focusable="false"><use href="#i-chart"/></svg>The department overview never names a student</li>
       <li class="sa-tone--peach"><svg class="sa-i" aria-hidden="true" focusable="false"><use href="#i-eye"/></svg>Google sign-in asks only for your basic profile and email; no Google tokens are kept</li>
     </ul>
