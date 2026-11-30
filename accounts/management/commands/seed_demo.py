@@ -20,6 +20,7 @@ from datetime import date, time, timedelta
 from unittest import mock
 
 from django.conf import settings
+from django.core.exceptions import ValidationError
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 from django.utils import timezone
@@ -306,8 +307,13 @@ class Command(BaseCommand):
                                                       section=structure["sections"][section_name], gender=gender)
                     self.created.append(f"registration {email} in {section_name}")
                 elif not profile.gender:  # registered by an older seed, before P4b
-                    account_services.set_student_gender(profile, gender, actor=admin)
-                    self.created.append(f"gender of {email}")
+                    try:
+                        account_services.set_student_gender(profile, gender, actor=admin)
+                        self.created.append(f"gender of {email}")
+                    except ValidationError:
+                        # A sitting GR is never made Male or replaced here (DEC-351): the gender
+                        # stays unset and the CR/GR card shows "Check GR".
+                        self.created.append(f"gender of {email} left unset: a sitting GR")
                 students[email] = user
         return {"admin": admin, "advisors": advisors, "students": students}
 

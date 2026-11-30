@@ -183,6 +183,19 @@ class GenderVisibilityTests(TestCase):
         for period in CohortRepresentation.objects.current():
             self.assertEqual(period.gr.student_profile.gender, FEMALE)
 
+    def test_seed_never_makes_a_sitting_gr_male(self):
+        # A database seeded before P4b where Ali Khan (Male in the seed) was made the GR by hand.
+        ali = User.objects.get(email="12345678@student.uol.edu.pk")
+        StudentProfile.objects.filter(user=ali).update(gender=FEMALE)
+        period = rep.current_period(Cohort.of(ali.student_profile))
+        rep.replace_representatives(make_super_admin("x@se.uol.edu.pk"), Cohort.of(ali.student_profile),
+                                    expected_period=period.pk, cr=period.gr, gr=ali)
+        StudentProfile.objects.update(gender="")
+        call_command("seed_demo", stdout=StringIO())
+        self.assertEqual(StudentProfile.objects.get(user=ali).gender, "")  # left for "Check GR"
+        self.assertEqual(rep.current_period(Cohort.of(ali.student_profile)).gr_id, ali.pk)  # not ended
+        self.assertEqual(StudentProfile.objects.filter(gender="").count(), 1)
+
 
 # ---------------------------------------------------------------------------------------------
 # Super Admin People
