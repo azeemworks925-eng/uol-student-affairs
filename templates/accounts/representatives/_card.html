@@ -43,17 +43,6 @@
       </div>
     </details>
     {% endfor %}
-    <details class="sa-rep-action"{% if card.open_form == "swap" %} open{% endif %}>
-      <summary class="btn btn-sa-ghost btn-sm">Swap CR and GR</summary>
-      <div class="sa-rep-action-body">
-        <form method="post" action="{% url scope.replace_url_name card.cohort.key 'swap' %}" data-once-submit>
-          {% csrf_token %}
-          {{ card.forms.swap.expected_period }}
-          <p class="sa-small">{{ card.period.cr.get_full_name }} becomes the GR and {{ card.period.gr.get_full_name }} becomes the CR.</p>
-          <button type="submit" class="btn btn-sa-primary btn-sm" data-submit-label="Swapping…">Swap posts</button>
-        </form>
-      </div>
-    </details>
   </div>
 
   {% else %}

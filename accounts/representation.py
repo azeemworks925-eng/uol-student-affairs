@@ -186,7 +186,8 @@ def _start(cohort, cr_id, gr_id, actor):
 
 
 # ---------------------------------------------------------------------------------------------
-# Appointment, replacement and swap (spec 5.2)
+# Appointment and replacement (spec 5.2). Swap CR and GR was removed in P4b (DEC-351); the
+# history rows it wrote ("CR and GR replaced") are kept and read as before.
 # ---------------------------------------------------------------------------------------------
 
 @transaction.atomic
@@ -209,9 +210,9 @@ def appoint_representatives(actor, cohort, *, cr, gr):
 
 
 @transaction.atomic
-def replace_representatives(actor, cohort, *, expected_period, cr=None, gr=None, swap=False):
-    """Replace the CR, the GR, or both, or swap them, ending the current period and starting the
-    next in one transaction. There is no removal: a post changes only to another student."""
+def replace_representatives(actor, cohort, *, expected_period, cr=None, gr=None):
+    """Replace the CR, the GR, or both, ending the current period and starting the next in one
+    transaction. There is no removal: a post changes only to another student."""
     lock_sections([cohort.section_id])
     _require_manager(actor, cohort)
     if not cohort_is_active(cohort):
@@ -222,13 +223,10 @@ def replace_representatives(actor, cohort, *, expected_period, cr=None, gr=None,
     period = lock_current_periods([period.pk]).get(period.pk)
     if period is None:
         raise ValidationError(STALE_PERIOD)
-    if swap:
-        new_cr, new_gr = period.gr_id, period.cr_id
-    else:
-        if cr is None and gr is None:
-            raise ValidationError("A representative can only be replaced by another student; posts are never left vacant.")
-        new_cr = cr.pk if cr is not None else period.cr_id
-        new_gr = gr.pk if gr is not None else period.gr_id
+    if cr is None and gr is None:
+        raise ValidationError("A representative can only be replaced by another student; posts are never left vacant.")
+    new_cr = cr.pk if cr is not None else period.cr_id
+    new_gr = gr.pk if gr is not None else period.gr_id
     if (new_cr, new_gr) == (period.cr_id, period.gr_id):
         raise ValidationError({"cr" if cr is not None else "gr": "Choose a different student from the current one."})
     if new_cr == new_gr:
@@ -242,10 +240,6 @@ def replace_representatives(actor, cohort, *, expected_period, cr=None, gr=None,
     reason = Reason.BOTH_REPLACED if changed_cr and changed_gr else Reason.CR_REPLACED if changed_cr else Reason.GR_REPLACED
     _end(period, reason, actor)
     return _start(cohort, new_cr, new_gr, actor)
-
-
-def swap_representatives(actor, cohort, *, expected_period):
-    return replace_representatives(actor, cohort, expected_period=expected_period, swap=True)
 
 
 # ---------------------------------------------------------------------------------------------

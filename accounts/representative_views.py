@@ -9,7 +9,8 @@ DEC-245, DEC-323.
 - Every change is a POST (CSRF) to a cohort-scoped URL and goes through accounts.representation,
   which re-checks the actor, the cohort and every candidate under the cohort lock. Choices posted
   by the browser are only ever narrowed to the cohort's eligible students.
-- There is no remove action: a post changes only by replacement or swap (DEC-323).
+- There is no remove action: a post changes only by replacement (DEC-323). Swap CR and GR was
+  removed in P4b (DEC-351): its URL is a 404, and the history rows it wrote are kept.
 """
 
 from dataclasses import dataclass, field
@@ -37,7 +38,6 @@ from .representation import (
     eligible_candidates,
     replace_representatives,
     representation_breaches,
-    swap_representatives,
 )
 
 COHORT_FIELDS = ("batch_id", "semester_id", "section_id")
@@ -107,10 +107,6 @@ class ReplaceForm(AccessibleErrorsMixin, forms.Form):
         self.fields["person"].choices = _student_choices(candidates)
         self.fields["person"].widget.attrs["class"] = "form-select"
         self.fields["person"].error_messages["required"] = f"Choose the new {POST_LABELS[post]}."
-
-
-class SwapForm(forms.Form):
-    expected_period = forms.IntegerField(widget=forms.HiddenInput)
 
 
 # ---------------------------------------------------------------------------------------------
@@ -225,7 +221,6 @@ def _default_forms(card):
         expected = {"expected_period": card.period.pk}
         card.forms.setdefault("cr", ReplaceForm(post="cr", candidates=card.candidates, initial=expected, prefix=f"{card.anchor}-cr"))
         card.forms.setdefault("gr", ReplaceForm(post="gr", candidates=card.candidates, initial=expected, prefix=f"{card.anchor}-gr"))
-        card.forms.setdefault("swap", SwapForm(initial=expected, prefix=f"{card.anchor}-swap"))
     else:
         card.forms.setdefault("appoint", AppointForm(candidates=card.candidates, prefix=f"{card.anchor}-appoint"))
 
@@ -314,16 +309,10 @@ def _apply(request, scope, cohort, action, form, run, success):
                     form.add_error(target, errors)
             else:
                 form.add_error(None, error.messages)
-            if isinstance(form, SwapForm):
-                messages.error(request, " ".join(form.non_field_errors()) or "The CR and GR were not swapped.")
-                return redirect(list_url)
             return _render(request, scope, bound=(cohort.key, action, form), status=400)
         except PermissionDenied:
             raise Http404
         messages.success(request, success(form.cleaned_data))
-        return redirect(list_url)
-    if isinstance(form, SwapForm):
-        messages.error(request, "That change was not understood. Nothing was changed.")
         return redirect(list_url)
     return _render(request, scope, bound=(cohort.key, action, form), status=400)
 
@@ -355,11 +344,6 @@ def appoint(request, scope, key):
 def replace(request, scope, key, post):
     cohort = _cohort_or_404(request, scope, key)
     prefix = "cohort-" + cohort.key.replace(".", "-") + f"-{post}"
-    if post == "swap":
-        form = SwapForm(request.POST, prefix=prefix)
-        return _apply(request, scope, cohort, "swap", form,
-                      lambda d: swap_representatives(request.user, cohort, expected_period=d["expected_period"]),
-                      lambda d: "The CR and the GR have swapped posts.")
     if post not in ("cr", "gr"):
         raise Http404
     form = ReplaceForm(request.POST, post=post, candidates=_candidates(cohort), prefix=prefix)

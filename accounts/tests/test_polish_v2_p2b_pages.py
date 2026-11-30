@@ -1,5 +1,5 @@
 """Polish v2 P2b pages: People (stat tabs, cards, Staff pills, profile history timeline), CR/GR
-management (filter pills without selects, short titles, Swap kept) and Configuration (term
+management (filter pills without selects, short titles; Swap removed in P4b) and Configuration (term
 progress)."""
 
 import re
@@ -89,13 +89,6 @@ class RepresentativesPageTests(P2bPagesTestCase):
         self.assertNotIn("<select", main)
         self.assertNotIn(">Apply<", main)
         self.assertIn('class="sa-dd sa-chip-menu', main)
-
-    def test_cards_have_a_short_title_tiles_and_swap_is_kept(self):
-        html = self.client.get(reverse("super_admin_representatives")).content.decode()
-        self.assertIn(f">{self.a['section'].name} · {self.a['semester']}<", html)
-        self.assertIn("Replace CR", html)
-        self.assertIn("Replace GR", html)
-        self.assertIn("Swap CR and GR", html)
 
     def test_a_class_without_representatives_has_the_dashed_appoint_slot(self):
         html = self.client.get(reverse("super_admin_representatives")).content.decode()

@@ -30,7 +30,6 @@ from .representation import (  # noqa: F401  (the representation operations are 
     lock_users,
     replace_representatives,
     resolve_departure,
-    swap_representatives,
 )
 
 LAST_SUPER_ADMIN = "The last active Super Admin cannot be deactivated."

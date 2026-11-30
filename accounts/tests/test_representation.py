@@ -142,7 +142,7 @@ class MigrationTests(TransactionTestCase):
 
 
 # ---------------------------------------------------------------------------------------------
-# Appointment, replacement, swap
+# Appointment and replacement (Swap CR and GR was removed in P4b, DEC-351)
 # ---------------------------------------------------------------------------------------------
 
 class AppointmentTests(RepresentationTestCase):
@@ -193,19 +193,6 @@ class AppointmentTests(RepresentationTestCase):
 class ReplacementTests(RepresentationTestCase):
     def setUp(self):
         self.period = self.appoint()
-
-    def test_replace_cr_gr_both_and_swap_keep_history(self):
-        p2 = rep.replace_representatives(self.admin, self.cohort, expected_period=self.period.pk, cr=self.s[2])
-        self.assertEqual((p2.cr_id, p2.gr_id), (self.s[2].pk, self.s[1].pk))
-        p3 = rep.replace_representatives(self.admin, self.cohort, expected_period=p2.pk, gr=self.s[3])
-        p4 = rep.replace_representatives(self.admin, self.cohort, expected_period=p3.pk, cr=self.s[0], gr=self.s[4])
-        p5 = rep.swap_representatives(self.advisor, self.cohort, expected_period=p4.pk)
-        self.assertEqual((p5.cr_id, p5.gr_id), (self.s[4].pk, self.s[0].pk))
-        history = list(CohortRepresentation.objects.filter(**self.cohort.filter()).order_by("pk"))
-        self.assertEqual([p.end_reason for p in history],
-                         ["cr_replaced", "gr_replaced", "both_replaced", "both_replaced", ""])
-        self.assertEqual([p.is_active for p in history], [None, None, None, None, True])
-        self.assertTrue(all(p.ended_at and p.ended_by_id for p in history[:-1]))
 
     def test_stale_form_is_refused(self):
         rep.replace_representatives(self.admin, self.cohort, expected_period=self.period.pk, cr=self.s[2])
@@ -565,28 +552,6 @@ class ManagementPageTests(RepresentationTestCase):
                                   {f"cohort-{self.other_cohort.key.replace('.', '-')}-appoint-cr": self.away.pk})
         self.assertEqual(forged.status_code, 404)
         self.assertEqual(self.client.post(self.url("advisor", "_appoint", "1.2"), {}).status_code, 404)
-
-    def test_appoint_replace_and_swap_through_the_pages(self):
-        self.client.force_login(self.advisor)
-        anchor = "cohort-" + self.cohort.key.replace(".", "-")
-        response = self.client.post(self.url("advisor", "_appoint", self.cohort.key),
-                                    {f"{anchor}-appoint-cr": self.s[0].pk, f"{anchor}-appoint-gr": self.s[1].pk})
-        self.assertRedirects(response, self.url("advisor") + "#" + anchor)
-        period = current(self.cohort)
-        response = self.client.post(self.url("advisor", "_replace", self.cohort.key, "gr"),
-                                    {f"{anchor}-gr-person": self.s[2].pk, f"{anchor}-gr-expected_period": period.pk})
-        self.assertEqual(response.status_code, 302)
-        period2 = current(self.cohort)
-        self.assertEqual(period2.gr_id, self.s[2].pk)
-        stale = self.client.post(self.url("advisor", "_replace", self.cohort.key, "cr"),
-                                 {f"{anchor}-cr-person": self.s[3].pk, f"{anchor}-cr-expected_period": period.pk})
-        self.assertEqual(stale.status_code, 400)
-        self.assertContains(stale, "changed by someone else", status_code=400)
-        self.client.post(self.url("advisor", "_replace", self.cohort.key, "swap"), {f"{anchor}-swap-expected_period": period2.pk})
-        self.assertEqual((current(self.cohort).cr_id, current(self.cohort).gr_id), (self.s[2].pk, self.s[0].pk))
-        page = self.client.get(self.url("advisor"))
-        self.assertContains(page, "History")
-        self.assertContains(page, "CR and GR replaced")
 
     def test_validation_errors_are_shown_on_the_card(self):
         self.client.force_login(self.admin)
