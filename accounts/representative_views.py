@@ -153,6 +153,15 @@ class CohortCard:
         return [("cr", self.period.cr, "Class Representative"), ("gr", self.period.gr, "Girls Representative")]
 
     @property
+    def check_gr(self):
+        """A sitting GR whose gender is blank or Male (DEC-351): a soft warning, not an error.
+        The post is not ended automatically; an advisor replaces the GR when ready."""
+        if not self.period:
+            return False
+        profile = getattr(self.period.gr, "student_profile", None)
+        return profile is None or profile.gender != StudentProfile.Gender.FEMALE
+
+    @property
     def replace_forms(self):
         return [(post, self.forms[post]) for post in ("cr", "gr") if post in self.forms]
 

@@ -39,7 +39,8 @@ class ReplacementMixin:
             return
         period, post, _ = self.needs_replacement
         field = forms.ModelChoiceField(
-            queryset=eligible_candidates(Cohort.of(period)), required=False, empty_label="Choose a student",
+            queryset=eligible_candidates(Cohort.of(period), female_only=post == "gr"), required=False,
+            empty_label="Choose a student",
             label=f"New {POST_LABELS[post]} ({POST_NAMES[post]})",
             help_text=f"This student is the class's {POST_LABELS[post]}. The post can't be left vacant.",
             widget=forms.Select(attrs={"class": "form-select"}),

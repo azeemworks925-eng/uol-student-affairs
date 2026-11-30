@@ -13,7 +13,7 @@
     {% for post, person, name in card.tiles %}
     <div class="sa-rep-post">
       <dt title="{{ name }}">{% include "includes/ui/role_badge.html" with role=post %}<span class="visually-hidden"> {{ name }}</span></dt>
-      <dd>{% include "includes/ui/avatar.html" with name=person.get_full_name size="sm" %}<span class="sa-rep-name">{{ person.get_full_name }}</span> <span class="sa-ref">{{ person.student_profile.sap_id }}</span></dd>
+      <dd>{% include "includes/ui/avatar.html" with name=person.get_full_name size="sm" %}<span class="sa-rep-name">{{ person.get_full_name }}</span> <span class="sa-ref">{{ person.student_profile.sap_id }}</span>{% if post == "gr" and card.check_gr %} {% include "includes/ui/pill.html" with label="Check GR" tone="review" tip="The GR should be a female student. Replace the GR when ready." %}{% endif %}</dd>
     </div>
     {% endfor %}
   </dl>

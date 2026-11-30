@@ -47,6 +47,8 @@ CONCURRENT_CHANGE = "The representatives changed at the same time. Please check 
 STALE_PERIOD = "These representatives were changed by someone else. The class now shows the current CR and GR."
 ALREADY_REPRESENTED = "This class's CR and GR were just appointed by someone else."
 DETAILS_CHANGED = "This student's details changed at the same time. Please try again."
+GR_MUST_BE_FEMALE = "The GR must be a female student."  # DEC-016 as amended by DEC-351
+GR_GENDER_NOT_SET = "This student's gender isn't set yet. The GR must be a female student."
 
 
 @dataclass(frozen=True)
@@ -153,13 +155,17 @@ def _require_manager(actor, cohort):
         raise PermissionDenied("Only the Super Admin or a Batch Advisor of this class can manage its representatives.")
 
 
-def _check_candidate(user, cohort, field, *, own_period=None):
-    """An eligible representative: active, a student, in this exact cohort, holding no other post."""
+def _check_candidate(user, cohort, field, *, own_period=None, as_gr=False):
+    """An eligible representative: active, a student, in this exact cohort, holding no other post.
+    A new GR must also be Female (P4b, DEC-351); a CR can be anyone."""
     if user is None or not user.is_active or not user.is_student:
         raise ValidationError({field: "Choose an active student of this class."})
-    profile = StudentProfile.objects.filter(user_id=user.pk).values_list("batch_id", "semester_id", "section_id").first()
-    if profile is None or Cohort(*profile) != cohort:
+    profile = (StudentProfile.objects.filter(user_id=user.pk)
+               .values_list("batch_id", "semester_id", "section_id", "gender").first())
+    if profile is None or Cohort(*profile[:3]) != cohort:
         raise ValidationError({field: "This student is not in this exact class."})
+    if as_gr and profile[3] != StudentProfile.Gender.FEMALE:
+        raise ValidationError({field: GR_GENDER_NOT_SET if profile[3] == "" else GR_MUST_BE_FEMALE})
     held = current_post_of(user.pk)
     if held is not None and (own_period is None or held.pk != own_period.pk):
         raise ValidationError({field: "This student already holds a representative post."})
@@ -198,7 +204,7 @@ def appoint_representatives(actor, cohort, *, cr, gr):
         raise ValidationError({"gr": "The CR and the GR must be different students."})
     users = lock_users([cr.pk, gr.pk])
     _check_candidate(users.get(cr.pk), cohort, "cr")
-    _check_candidate(users.get(gr.pk), cohort, "gr")
+    _check_candidate(users.get(gr.pk), cohort, "gr", as_gr=True)
     return _start(cohort, cr.pk, gr.pk, actor)
 
 
@@ -229,7 +235,9 @@ def replace_representatives(actor, cohort, *, expected_period, cr=None, gr=None,
         raise ValidationError({"cr" if cr is not None else "gr": "The CR and the GR must be different students."})
     users = lock_users([new_cr, new_gr])
     _check_candidate(users.get(new_cr), cohort, "cr", own_period=period)
-    _check_candidate(users.get(new_gr), cohort, "gr", own_period=period)
+    # Only a new GR is checked: a sitting GR whose gender is blank or Male is not ended
+    # automatically (DEC-351); the CR/GR card shows "Check GR" until she is replaced.
+    _check_candidate(users.get(new_gr), cohort, "gr", own_period=period, as_gr=new_gr != period.gr_id)
     changed_cr, changed_gr = new_cr != period.cr_id, new_gr != period.gr_id
     reason = Reason.BOTH_REPLACED if changed_cr and changed_gr else Reason.CR_REPLACED if changed_cr else Reason.GR_REPLACED
     _end(period, reason, actor)
@@ -261,7 +269,7 @@ def resolve_departure(user, period, *, actor, replacement, inactive_reason):
         other = period.gr_id if post == "cr" else period.cr_id
         if replacement.pk in (user.pk, other):
             raise ValidationError({"replacement": "Choose a student who isn't already this class's CR or GR."})
-        _check_candidate(replacement, cohort, "replacement")
+        _check_candidate(replacement, cohort, "replacement", as_gr=post == "gr")
         _end(period, Reason.CR_REPLACED if post == "cr" else Reason.GR_REPLACED, actor)
         new_cr, new_gr = (replacement.pk, period.gr_id) if post == "cr" else (period.cr_id, replacement.pk)
         _start(cohort, new_cr, new_gr, actor)
@@ -329,12 +337,15 @@ def current_holder_ids():
     return {pk for pair in Period.objects.current().order_by().values_list("cr_id", "gr_id") for pk in pair}
 
 
-def eligible_candidates(cohort):
+def eligible_candidates(cohort, *, female_only=False):
     """Students who could take a post in this cohort now: active, in this exact cohort, holding
-    no current post anywhere. For display only; the services re-check under their locks."""
+    no current post anywhere (and Female, for the GR). For display only; the services re-check
+    under their locks."""
     holders = current_holder_ids()
-    return (active_members(cohort).exclude(pk__in=holders)
-            .select_related("student_profile").order_by("full_name", "email"))
+    students = active_members(cohort).exclude(pk__in=holders)
+    if female_only:
+        students = students.filter(student_profile__gender=StudentProfile.Gender.FEMALE)
+    return students.select_related("student_profile").order_by("full_name", "email")
 
 
 def departure_needs_replacement(user):
