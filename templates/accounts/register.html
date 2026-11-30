@@ -1,12 +1,13 @@
 {% extends "layouts/auth.html" %}
-{# One-time student registration (DEC-201, DEC-202). #}
+{# One-time student registration (DEC-201, DEC-202). The gender field comes in P4b. #}
 {% block title %}Complete registration · UOL Student Affairs{% endblock %}
 {% block card_class %} sa-auth-card--wide{% endblock %}
+{% block doodle %}auth-registration{% endblock %}
 {% block content %}
-  <span class="sa-eyebrow">One-time registration</span>
-  <h1 class="sa-display">Complete your registration.</h1>
-  <p class="sa-lede">Signed in as <b>{{ user.email }}</b>. {% if sap_id %}<span class="soft">Your SAP ID, <span class="sa-ref sa-ref--inline">{{ sap_id }}</span>, is taken from this address.</span>{% endif %}</p>
-  <form method="post" class="panel" novalidate>
+  <h1 class="sa-auth-title">Complete your profile</h1>
+  <p class="sa-auth-chip"><svg class="sa-i" aria-hidden="true" focusable="false"><use href="#i-user"/></svg>{{ user.email }}</p>
+  {% if sap_id %}<p class="sa-auth-line">SAP ID <span class="sa-ref sa-ref--inline">{{ sap_id }}</span>, taken from your email.</p>{% endif %}
+  <form method="post" novalidate>
     {% csrf_token %}
     {% if form.non_field_errors %}<div class="invalid-feedback mb-3" role="alert">{{ form.non_field_errors|join:" " }}</div>{% endif %}
     {% for field in form %}
@@ -17,10 +18,10 @@
         {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
       </div>
     {% endfor %}
-    <p class="form-text mb-3">Department: Software Engineering. Check your details carefully: after registration, only the Super Admin can correct them.</p>
-    <button type="submit" class="btn btn-sa-primary btn-lg w-100">Complete registration</button>
+    <p class="form-text mb-3">Department: Software Engineering. Only the Super Admin can correct these details later.</p>
+    <button type="submit" class="btn btn-sa-primary btn-lg">Complete registration</button>
   </form>
-  <form method="post" action="{% url 'account_logout' %}" class="note mt-3">
+  <form method="post" action="{% url 'account_logout' %}" class="sa-auth-note">
     {% csrf_token %}
     Not you? <button type="submit" class="btn btn-link align-baseline">Sign out</button>
   </form>
