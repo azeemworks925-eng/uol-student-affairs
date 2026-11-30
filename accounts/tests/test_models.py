@@ -3,6 +3,7 @@ from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
 from django.test import TestCase, override_settings
 
+from academics.models import Department
 from accounts import identity
 from accounts.models import AdvisorAssignment, StudentProfile, User
 
@@ -30,7 +31,7 @@ class IdentityRuleTests(TestCase):
             "123456789@student.uol.edu.pk",  # nine digits
             "1234567a@student.uol.edu.pk",
             "ali.khan@student.uol.edu.pk",
-            "12345678@uol.edu.pk",
+            "12345678@se.uol.edu.pk",
             "12345678@student.uol.edu.pk.example.com",
             "12345678@xstudent.uol.edu.pk",
             "x12345678@student.uol.edu.pk",
@@ -41,16 +42,18 @@ class IdentityRuleTests(TestCase):
                 self.assertIsNone(identity.extract_sap_id(email))
                 self.assertFalse(identity.is_student_email(email))
 
-    def test_staff_email_uses_configured_domains_only(self):
-        self.assertTrue(identity.is_staff_email("Teacher.Name@UOL.EDU.PK"))
-        for email in ("12345678@student.uol.edu.pk", "teacher@gmail.com", "teacher@uol.edu.pk.evil.com", ""):
+    def test_staff_email_uses_active_department_domains_only(self):
+        self.assertTrue(identity.is_staff_email("Teacher.Name@SE.UOL.EDU.PK"))
+        for email in ("12345678@student.uol.edu.pk", "teacher@gmail.com", "teacher@se.uol.edu.pk.evil.com", "",
+                      "teacher@uol.edu.pk", "teacher@xy.uol.edu.pk", "@se.uol.edu.pk", "teacher@a.se.uol.edu.pk"):
             with self.subTest(email=email):
                 self.assertFalse(identity.is_staff_email(email))
 
-    @override_settings(UOL_STAFF_EMAIL_DOMAINS=["staff.example.edu", "student.uol.edu.pk"])
     def test_student_domain_is_never_a_staff_domain(self):
-        self.assertTrue(identity.is_staff_email("t@staff.example.edu"))
-        self.assertFalse(identity.is_staff_email("t@uol.edu.pk"))
+        # Even a "student" Department row forced past validation never makes it one (DEC-348).
+        Department.objects.create(code="student", name="Forced")
+        self.assertTrue(identity.is_staff_email("t@se.uol.edu.pk"))
+        self.assertFalse(identity.is_staff_email("t@student.uol.edu.pk"))
         self.assertFalse(identity.is_staff_email("12345678@student.uol.edu.pk"))
 
 
@@ -150,7 +153,7 @@ class RoleConsistencyTests(TestCase):
         advisor = User.objects.create_user(
             email=ADVISOR_EMAIL, role=User.Role.BATCH_ADVISOR, is_staff=True, is_superuser=True
         )
-        head = User.objects.create_user(email="head@uol.edu.pk", role=User.Role.SUPER_ADMIN)
+        head = User.objects.create_user(email="head@se.uol.edu.pk", role=User.Role.SUPER_ADMIN)
 
         for user in (student, advisor):
             user.refresh_from_db()
@@ -176,7 +179,7 @@ class RoleConsistencyTests(TestCase):
 
 class CreateSuperuserTests(TestCase):
     def test_creates_super_admin_with_admin_flags(self):
-        user = User.objects.create_superuser(email="admin@uol.edu.pk", password=PASSWORD)
+        user = User.objects.create_superuser(email="admin@se.uol.edu.pk", password=PASSWORD)
 
         self.assertEqual(user.role, User.Role.SUPER_ADMIN)
         self.assertTrue(user.is_staff)
@@ -187,15 +190,15 @@ class CreateSuperuserTests(TestCase):
     def test_rejects_any_other_role(self):
         for role in (User.Role.STUDENT, User.Role.BATCH_ADVISOR):
             with self.subTest(role=role), self.assertRaisesMessage(ValueError, "Super Admin role"):
-                User.objects.create_superuser(email="admin@uol.edu.pk", role=role)
+                User.objects.create_superuser(email="admin@se.uol.edu.pk", role=role)
 
     def test_rejects_is_staff_false(self):
         with self.assertRaisesMessage(ValueError, "is_staff=True"):
-            User.objects.create_superuser(email="admin@uol.edu.pk", password=PASSWORD, is_staff=False)
+            User.objects.create_superuser(email="admin@se.uol.edu.pk", password=PASSWORD, is_staff=False)
 
     def test_rejects_is_superuser_false(self):
         with self.assertRaisesMessage(ValueError, "is_superuser=True"):
-            User.objects.create_superuser(email="admin@uol.edu.pk", password=PASSWORD, is_superuser=False)
+            User.objects.create_superuser(email="admin@se.uol.edu.pk", password=PASSWORD, is_superuser=False)
 
     def test_requires_email(self):
         with self.assertRaisesMessage(ValueError, "An email address is required."):
@@ -223,9 +226,9 @@ class EmailNormalizationTests(TestCase):
         self.assertEqual(user.email, self.NORMALIZED)
 
     def test_create_superuser_stores_lowercase_email(self):
-        user = User.objects.create_superuser(email="Ali.Khan@UOL.EDU.PK", password=PASSWORD)
+        user = User.objects.create_superuser(email="Ali.Khan@SE.UOL.EDU.PK", password=PASSWORD)
         user.refresh_from_db()
-        self.assertEqual(user.email, "ali.khan@uol.edu.pk")
+        self.assertEqual(user.email, "ali.khan@se.uol.edu.pk")
 
     def test_create_user_rejects_case_variant_of_existing_email(self):
         User.objects.create_user(email=self.NORMALIZED)

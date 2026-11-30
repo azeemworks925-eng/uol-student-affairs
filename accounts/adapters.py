@@ -8,6 +8,9 @@ Flow for a verified Google identity:
    first sign-in (DEC-013). An account already linked to another Google identity is refused.
 3. With no matching account, only a valid student email may sign up (DEC-011, DEC-012).
    Every other email is refused: staff accounts are created by the Super Admin only.
+4. A staff account signs in only while its email is <name>@<code>.uol.edu.pk for an active
+   Department (DEC-348). On its first sign-in, a name suggested from the email is replaced by
+   Google's profile name.
 """
 
 from django.conf import settings
@@ -22,7 +25,7 @@ from allauth.socialaccount.adapter import DefaultSocialAccountAdapter
 from allauth.socialaccount.models import SocialAccount
 from allauth.socialaccount.providers.base import AuthProcess
 
-from . import identity
+from . import identity, services
 from .models import User
 
 
@@ -30,7 +33,8 @@ from .models import User
 DENIAL_MESSAGES = {
     "wrong_email": "Please use your UOL student email, like 12345678@student.uol.edu.pk",
     "not_uol_google": "This is not a UOL Google account. Please sign in with your UOL Google account.",
-    "staff_not_set_up": "Your staff account hasn't been set up yet. Contact the Super Admin.",
+    "staff_not_set_up": "Your account isn't set up yet. Ask your department's Super Admin.",
+    "department_inactive": "Your department isn't active in the portal. Ask your department's Super Admin.",
     "deactivated": "Your account has been deactivated. If you think this is a mistake, contact the Super Admin.",
     "no_email": "Google did not provide an email address for this account.",
     "unverified": "Google has not verified the email address of this account.",
@@ -108,6 +112,7 @@ class PortalSocialAccountAdapter(DefaultSocialAccountAdapter):
                 deny_sign_in(request, sociallogin, "email_changed", email)
             if not sociallogin.user.is_active:
                 deny_sign_in(request, sociallogin, "deactivated", email)
+            self._check_staff_department(request, sociallogin, sociallogin.user, email)
             return
 
         user = User.objects.filter(email=email).first()
@@ -116,12 +121,33 @@ class PortalSocialAccountAdapter(DefaultSocialAccountAdapter):
                 deny_sign_in(request, sociallogin, "deactivated", email)
             if SocialAccount.objects.filter(user=user, provider=sociallogin.account.provider).exists():
                 deny_sign_in(request, sociallogin, "already_linked", email)
+            self._check_staff_department(request, sociallogin, user, email)
             sociallogin.connect(request, user)
+            self._take_google_name(user, sociallogin)
             return
 
         if not identity.is_student_email(email):
-            code = "staff_not_set_up" if identity.is_staff_email(email) else "wrong_email"
+            code = "staff_not_set_up" if identity.looks_like_staff_email(email) else "wrong_email"
             deny_sign_in(request, sociallogin, code, email)
+
+    def _check_staff_department(self, request, sociallogin, user, email):
+        """An invited staff account whose email is no longer a valid staff email is refused: its
+        department was deactivated, or the address is not a department email at all."""
+        if user.role not in User.STAFF_ROLES or identity.is_staff_email(email):
+            return
+        code = "department_inactive" if identity.inactive_department_for_email(email) else "staff_not_set_up"
+        deny_sign_in(request, sociallogin, code, email)
+
+    def _take_google_name(self, user, sociallogin):
+        """First sign-in (DEC-348): a name only suggested from the email gives way to Google's
+        profile name. A name the admin typed is kept. No name from Google keeps the suggestion."""
+        if user.name_source != User.NameSource.SUGGESTED:
+            return
+        google_name = (sociallogin.account.extra_data or {}).get("name")
+        try:
+            services.set_account_name(user, google_name, actor=None, source=User.NameSource.GOOGLE)
+        except ValidationError:
+            pass  # empty or too long: keep the suggested name
 
     def _verified_email(self, request, sociallogin):
         claims = sociallogin.account.extra_data or {}
@@ -134,8 +160,10 @@ class PortalSocialAccountAdapter(DefaultSocialAccountAdapter):
         if settings.UOL_GOOGLE_REQUIRE_HOSTED_DOMAIN and not identity.is_demo_staff_email(email):
             hosted_domain = identity.normalize_email(claims.get("hd"))
             allowed = {identity.normalize_email(d) for d in settings.UOL_GOOGLE_ALLOWED_HOSTED_DOMAINS}
-            if not hosted_domain or hosted_domain not in allowed:
-                looks_like_uol = identity.is_student_email(email) or identity.is_staff_email(email)
+            # Also an active department's own domain (DEC-348). Which hd a real department
+            # account sends is not verified yet (docs/technical/AUTHENTICATION.md, section 8).
+            if not hosted_domain or not (hosted_domain in allowed or identity.department_for_domain(hosted_domain)):
+                looks_like_uol = identity.is_student_email(email) or identity.looks_like_staff_email(email)
                 deny_sign_in(request, sociallogin, "not_uol_google" if looks_like_uol else "wrong_email", email)
         return email
 
