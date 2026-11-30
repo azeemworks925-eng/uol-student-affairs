@@ -1511,7 +1511,7 @@ html:not(.js) .sa-toast:hover { animation-play-state: paused; }
    Filter bar + Reset
    ========================================================================== */
 .sa-controls { gap: 10px; }
-.sa-filterbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.sa-filterbar { position: relative; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .sa-filterbar .sa-controls-end { margin-left: auto; }
 
 .sa-pill-search input { min-height: 40px; border: 1px solid var(--border); border-radius: var(--r-pill); background: var(--surface); color: var(--text); box-shadow: var(--shadow-1); }
@@ -1520,7 +1520,8 @@ html:not(.js) .sa-toast:hover { animation-play-state: paused; }
 .sa-clear { border-radius: var(--r-pill); padding: 0 12px; background: var(--primary-soft); color: var(--primary-ink); }
 .sa-clear:hover { text-decoration: none; background: color-mix(in srgb, var(--primary-soft) 70%, var(--primary) 30%); }
 @media (max-width: 767.98px) {
-  .sa-filterbar { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+  .sa-filterbar { gap: 8px; }
+  .sa-filterbar .sa-pill-search { flex: 1 1 100%; max-width: none; }
 }
 
 /* ==========================================================================
@@ -1542,7 +1543,7 @@ html:not(.js) .sa-toast:hover { animation-play-state: paused; }
 .sa-banner-art { display: inline-flex; align-items: center; justify-content: center; width: 56px; height: 56px; border-radius: var(--r-lg); background: color-mix(in srgb, var(--surface) 65%, transparent); color: var(--t-ink); }
 .sa-banner-art svg { width: 26px; height: 26px; }
 @media (max-width: 767.98px) { .sa-hero-card { grid-template-columns: minmax(0, 1fr); } .sa-hero-art { display: none; } }
-@media (max-width: 479.98px) { .sa-banner { grid-template-columns: minmax(0, 1fr) auto; padding: 14px 16px; } .sa-banner-art { display: none; } }
+@media (max-width: 479.98px) { .sa-banner { grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 14px 16px; } .sa-banner-art { display: none; } .sa-banner-action { justify-self: start; } }
 
 /* ==========================================================================
    Remaining global swaps (no outlined boxes, soft hover life)
