@@ -147,8 +147,8 @@ class TreeTests(StructureBase):
         section = root.children[0].children[0].children[0]
         self.assertEqual((section.label, section.students, section.active_students, section.open_complaints),
                          ("Section A", 3, 2, 1))
-        self.assertContains(response, "How this is built")
-        self.assertContains(response, "<b>3</b> students", html=False)
+        self.assertContains(response, "DFS totals · O(n)")  # the rule as a pill with a tooltip
+        self.assertContains(response, '<span class="sa-pill sa-tone--neutral">3 students</span>', html=False)
 
     def test_tree_shows_only_real_cohorts(self):
         make_student(academics=self.a)
@@ -156,7 +156,7 @@ class TreeTests(StructureBase):
         self.assertEqual([child.label for child in root.children], ["Fall 2024"])
 
     def test_empty_department(self):
-        self.assertContains(self.client.get(self.url), "No cohorts yet.")
+        self.assertContains(self.client.get(self.url), "No classes yet")
 
     def test_inactive_node_is_marked(self):
         make_student(academics=self.a)

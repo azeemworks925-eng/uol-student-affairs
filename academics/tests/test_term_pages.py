@@ -88,9 +88,9 @@ class TermTests(TermPagesBase):
         self.assertEqual(self.current_names(), ["Fall 2026"])
 
     def test_page_names_the_term_the_overview_uses(self):
-        self.assertContains(self.client.get(self.url), "No term is current")
+        self.assertContains(self.client.get(self.url), "No current term")
         services.set_current_term(self.fall)
-        self.assertContains(self.client.get(self.url), "The Overview analytics use Fall 2026")
+        self.assertContains(self.client.get(self.url), "Overview uses Fall 2026")
 
     def test_there_is_no_delete_route(self):
         self.assertEqual(self.client.post(f"{self.url}{self.fall.pk}/delete/").status_code, 404)

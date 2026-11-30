@@ -1,7 +1,7 @@
-{# Up/Down reordering (POST). Disabled at either end, where a move would change nothing. #}
+{# ↑ / ↓ reordering (POST). Disabled at either end, where a move would change nothing. The moved row is the page's #target, which rises into place (app.css). #}
 <div class="sa-cat-move" role="group" aria-label="Order of {{ label }}">
   <form method="post" action="{{ action }}">{% csrf_token %}<input type="hidden" name="direction" value="up">
-    <button type="submit" class="btn btn-sa-secondary btn-sm" aria-label="Move {{ label }} up"{% if first %} disabled{% endif %}>Up</button></form>
+    <button type="submit" class="sa-iconbtn" aria-label="Move {{ label }} up"{% if first %} disabled{% endif %} data-tip="Move up"><svg class="sa-i sa-i--up" aria-hidden="true" focusable="false"><use href="#i-chevron"/></svg></button></form>
   <form method="post" action="{{ action }}">{% csrf_token %}<input type="hidden" name="direction" value="down">
-    <button type="submit" class="btn btn-sa-secondary btn-sm" aria-label="Move {{ label }} down"{% if last %} disabled{% endif %}>Down</button></form>
+    <button type="submit" class="sa-iconbtn" aria-label="Move {{ label }} down"{% if last %} disabled{% endif %} data-tip="Move down"><svg class="sa-i" aria-hidden="true" focusable="false"><use href="#i-chevron"/></svg></button></form>
 </div>

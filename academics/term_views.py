@@ -6,6 +6,7 @@ deleted, and the current term changes only through academics.services, under its
 from django.contrib import messages
 from django.core.exceptions import ValidationError
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
 from django.views.decorators.http import require_POST
 
 from accounts.people_views import apply_service_error
@@ -14,6 +15,18 @@ from accounts.permissions import super_admin_or_404
 from . import services
 from .forms import TermForm
 from .models import AcademicTerm
+
+
+def term_progress(term, today=None):
+    """How far through the term today is: (share 0..1, label), for the term card's progress bar."""
+    today = today or timezone.localdate()
+    length = (term.end_date - term.start_date).days or 1
+    if today < term.start_date:
+        return 0, "Not started"
+    if today > term.end_date:
+        return 1, "Ended"
+    left = (term.end_date - today).days
+    return round((today - term.start_date).days / length, 3), f"{left} day{'' if left == 1 else 's'} left"
 
 
 def _page(request, *, bound=None, status=200):
@@ -25,7 +38,9 @@ def _page(request, *, bound=None, status=200):
         is_open = False
         if bound and bound[0] == term.pk:
             form, is_open = bound[1], True
+        progress, progress_label = term_progress(term)
         rows.append({"term": term, "form": form, "open": is_open, "edit_id": f"dialog-edit-term-{term.pk}",
+                     "progress": progress, "progress_label": progress_label,
                      "edit_title": f"edit-term-{term.pk}", "current_id": f"dialog-current-term-{term.pk}",
                      "current_title": f"current-term-{term.pk}"})
     add_form = TermForm(auto_id="id_term_new_%s")

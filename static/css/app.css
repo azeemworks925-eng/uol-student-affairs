@@ -1817,6 +1817,20 @@ summary.sa-month-num:hover { background: var(--surface); }
 .sa-rep-slot[open] .sa-rep-slot-head { margin-bottom: 8px; }
 .sa-rep-history .sa-timeline { margin-top: 8px; }
 
+/* Configuration: equal-height entry cards, icon row actions, tree count pills, term and category cards */
+.sa-structure-grid { align-items: stretch; }
+.sa-entry-card .sa-cat-row { flex-wrap: nowrap; padding: 8px 4px; }
+.sa-cat-actions .sa-iconbtn { width: 40px; height: 40px; }
+.sa-entry-card .sa-cat-actions, .sa-cat-move { flex-wrap: nowrap; gap: 2px; }
+.sa-iconbtn:disabled { opacity: .35; pointer-events: none; }
+.sa-iconbtn--danger:hover { background: var(--rose-bg); color: var(--rose-ink); }
+.sa-tree-totals { gap: 6px; }
+.sa-tree details[open] > .sa-tree-children { animation: sa-rise var(--dur) var(--ease-out); }
+.sa-cat-row:target { animation: sa-rise var(--dur) var(--ease-out); }
+.sa-term-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: var(--gap); margin: 0; padding: 0; list-style: none; }
+.sa-term-card { display: grid; align-content: start; gap: 12px; height: 100%; }
+.sa-term-card .sa-progress { height: 8px; }
+
 /* ---------- Component gallery (DEBUG only, /dev/ui/) ---------- */
 .sa-gallery { display: grid; gap: var(--gap); }
 .sa-gallery-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }

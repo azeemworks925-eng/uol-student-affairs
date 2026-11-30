@@ -1,51 +1,50 @@
 {% extends "layouts/app.html" %}
-{% load static assets %}
-{# Complaint category management (Complaints Part 4 Stage 2). No delete control by design. #}
-{% block title %}Complaint categories · UOL Student Affairs{% endblock %}
+{% load ui assets %}
+{# Complaint Categories (Complaints Part 4 Stage 2), Polish v2 P2b: "+ Add category" dialog; rows with a colour dot, an Active pill, count pills and ↑ / ↓. No delete control by design. #}
+{% block title %}Complaint Categories · UOL Student Affairs{% endblock %}
 {% block content %}
-<div class="sa-flow">
-<header class="sa-page-header">
-  <div>
-    <h1 class="sa-page-title">Complaint categories</h1>
-    <p class="sa-page-subtitle">{{ total }} categor{{ total|pluralize:"y,ies" }}, {{ active_total }} active. Students see active categories in this order.</p>
-  </div>
-</header>
+<div class="sa-page-flow">
+  {% include "includes/ui/banner.html" with title="Complaint Categories" icon="tags" pastel="amber" action_template="complaints/categories/_add_action.html" %}
 
-<section class="sa-card" aria-labelledby="add-category-title" data-focus-invalid>
-  <h2 class="sa-card-title mb-2" id="add-category-title">Add a category</h2>
-  <form method="post" action="{% url 'super_admin_category_create' %}" class="sa-inline-form" novalidate data-once-submit>
-    {% csrf_token %}
-    {% include "includes/form_field.html" with field=create_form.name wrapper_class="sa-inline-field" %}
-    <button type="submit" class="btn btn-sa-primary" data-submit-label="Adding…">Add category</button>
-  </form>
-</section>
-
-<section class="sa-card" aria-labelledby="categories-title">
-  <div class="sa-section-head"><h2 class="sa-card-title" id="categories-title">Categories</h2><span class="sa-small sa-muted">In the order students see them</span></div>
-  {% if categories %}
-  <ol class="sa-cat-list">
-    {% for category in categories %}
-    <li class="sa-cat-row" id="category-{{ category.pk }}">
-      <div class="sa-cat-main">
-        <a class="sa-cat-name" href="{% url 'super_admin_category_detail' category.pk %}">{{ category.name }}</a>
-        {% include "complaints/categories/_state.html" with active=category.is_active %}
-        <span class="sa-cat-meta">{{ category.subcategory_count }} subcategor{{ category.subcategory_count|pluralize:"y,ies" }} · {{ category.complaint_count }} complaint{{ category.complaint_count|pluralize }}</span>
-      </div>
-      <div class="sa-cat-actions">
-        {% url 'super_admin_category_move' category.pk as move_url %}
-        {% include "complaints/categories/_move.html" with action=move_url label=category.name first=forloop.first last=forloop.last %}
-        <a class="btn btn-sa-secondary btn-sm" href="{% url 'super_admin_category_detail' category.pk %}" aria-label="Open {{ category.name }}">Open</a>
-      </div>
-    </li>
-    {% endfor %}
-  </ol>
-  {% else %}
-  <div class="sa-empty">
-    <svg class="sa-i" aria-hidden="true" focusable="false"><use href="#i-tags"/></svg>
-    <div><p class="title">There are no categories yet.</p><p class="sa-muted sa-small">Add one above. Students need at least one active category to submit a complaint.</p></div>
-  </div>
-  {% endif %}
-</section>
+  <section class="sa-card" aria-labelledby="categories-title">
+    <header class="sa-card-head">
+      <div class="sa-card-titles"><h2 class="sa-card-title" id="categories-title">Categories</h2></div>
+      {% include "includes/ui/pill.html" with label=active_total|stringformat:"s"|add:" active" tone="accent" tip="Students see active categories in this order" %}
+    </header>
+    {% if categories %}
+    <ol class="sa-cat-list">
+      {% for category in categories %}
+      <li class="sa-cat-row{% if not category.is_active %} is-inactive{% endif %}" id="category-{{ category.pk }}">
+        <div class="sa-cat-main">
+          <span class="sa-dot sa-tone--{{ category|category_pastel }}" aria-hidden="true"></span>
+          <a class="sa-cat-name" href="{% url 'super_admin_category_detail' category.pk %}">{{ category.name }}</a>
+          {% include "complaints/categories/_state.html" with active=category.is_active %}
+          <span class="sa-pill sa-tone--neutral">{{ category.subcategory_count }} subcategor{{ category.subcategory_count|pluralize:"y,ies" }}</span>
+          <span class="sa-pill sa-tone--neutral">{{ category.complaint_count }} complaint{{ category.complaint_count|pluralize }}</span>
+        </div>
+        <div class="sa-cat-actions">
+          {% url 'super_admin_category_move' category.pk as move_url %}
+          {% include "complaints/categories/_move.html" with action=move_url label=category.name first=forloop.first last=forloop.last %}
+          <a class="sa-iconbtn" href="{% url 'super_admin_category_detail' category.pk %}" aria-label="Open {{ category.name }}" data-tip="Open"><svg class="sa-i" aria-hidden="true" focusable="false"><use href="#i-open"/></svg></a>
+        </div>
+      </li>
+      {% endfor %}
+    </ol>
+    {% else %}
+      {% include "includes/ui/empty.html" with title="No categories yet" icon="tags" %}
+    {% endif %}
+  </section>
 </div>
+
+<dialog class="sa-dialog" id="dialog-add-category" aria-labelledby="add-category-title"{% if create_form.errors %} data-open-on-load{% endif %}>
+  <div class="sa-dialog-body">
+    {% include "includes/ui/dialog_head.html" with title="Add category" id="add-category-title" icon="tags" tone="amber" %}
+    <form method="post" action="{% url 'super_admin_category_create' %}" novalidate data-once-submit data-form>
+      {% csrf_token %}
+      {% include "includes/form_field.html" with field=create_form.name %}
+      <div class="sa-form-actions"><button type="submit" class="btn btn-sa-primary" data-requires-valid data-submit-label="Adding…">Add category</button><button type="button" class="btn btn-sa-ghost" data-dialog-close>Cancel</button></div>
+    </form>
+  </div>
+</dialog>
 {% endblock %}
 {% block scripts %}<script src="{% versioned 'js/complaints.js' %}" defer></script>{% endblock %}
