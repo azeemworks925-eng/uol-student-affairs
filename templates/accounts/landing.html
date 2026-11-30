@@ -1,58 +1,95 @@
 {% extends "layouts/public.html" %}
-{# Landing page for signed-out visitors at "/". Signed-in users are sent to their role's home instead. #}
+{% comment %}
+  The public home page at "/" for signed-out visitors (DEC-347). Signed-in users are sent to their
+  role's home instead. Every claim here is backed by the code: the Privacy pills follow the
+  permission modules (complaints, voice, meetings, issues) and DEC-341. Section-issue support is a
+  count whose supporters are never shown (DEC-324); the page never calls anything anonymous. Works without
+  JavaScript; the phone menu is a native <details>.
+{% endcomment %}
 {% block title %}UOL Student Affairs · Raise and track student concerns{% endblock %}
-{% block main %}
-<main id="main" class="sa-landing" tabindex="-1">
-  <div class="sa-hero-wrap">
-    <section class="sa-hero" aria-labelledby="hero-title">
-      <div>
-        <span class="sa-eyebrow">The University of Lahore · Software Engineering</span>
-        <h1 class="sa-display" id="hero-title">Raise a concern. Follow it through to resolved.</h1>
-        <p class="sa-lede">Your concern goes straight to your Batch Advisor, <span class="soft">and you see every step until it is settled.</span></p>
-      </div>
-      <div class="sa-hero-action">
-        {% include "includes/google_sign_in.html" %}
-        <p class="note">Use your UOL Google account. Students sign in with their SAP ID address; you are taken straight to your own home.</p>
-      </div>
-    </section>
+{% block header %}
+<header class="sa-pnav">
+  <div class="sa-public-head">
+    <a class="sa-wordmark" href="{% url 'home' %}"><small>UOL</small><span>Student Affairs</span></a>
+    <nav class="sa-pnav-links" aria-label="Sections"><a href="#how">How it works</a><a href="#features">Features</a><a href="#about">About</a></nav>
+    <details class="sa-pnav-menu" data-pnav-menu>
+      <summary aria-label="Sections"><svg class="sa-i" aria-hidden="true" focusable="false"><use href="#i-menu"/></svg></summary>
+      <nav aria-label="Sections menu"><a href="#how">How it works</a><a href="#features">Features</a><a href="#about">About</a></nav>
+    </details>
+    <a class="btn btn-sa-secondary sa-pnav-signin" href="{% url 'account_login' %}">Sign in</a>
   </div>
-
-  <section class="sa-how" aria-labelledby="how-title">
-    <h2 class="sa-label" id="how-title">How it works</h2>
-    <ol class="sa-journey sa-journey--steps">
-      <li class="is-done">
-        <span class="step"><span class="dot" aria-hidden="true"></span><b>Submit</b></span>
-        <span class="desc">Describe the concern. It gets a reference ID and goes to your Batch Advisor.</span>
-      </li>
-      <li class="is-done">
-        <span class="step"><span class="dot" aria-hidden="true"></span><b>Track</b></span>
-        <span class="desc">Every status change and reply appears in My Submissions.</span>
-      </li>
-      <li class="is-current">
-        <span class="step"><span class="dot" aria-hidden="true"></span><b>Resolved</b></span>
-        <span class="desc">You see how it was resolved, and can reopen it if it is not.</span>
-      </li>
-    </ol>
+</header>
+{% endblock %}
+{% block main %}
+<main id="main" class="sa-pub" tabindex="-1">
+  <section class="sa-pub-hero" aria-labelledby="hero-title">
+    <div>
+      <h1 class="sa-pub-h1" id="hero-title">Raise a concern. Follow it through to resolved.</h1>
+      <p class="sa-pub-lead">Complaints, questions, meetings and class issues with your Batch Advisor, in one place.</p>
+      {% include "includes/google_sign_in.html" %}
+      <p class="sa-pub-help">Students: use your @student.uol.edu.pk email.</p>
+    </div>
+    <div class="sa-pub-art">{% include "includes/doodles/launch.html" %}</div>
   </section>
 
-  <section class="sa-features" aria-label="What you can do">
-    <ul class="sa-feature-list">
-      <li class="sa-feature">
-        <span class="ic"><svg class="sa-i" aria-hidden="true" focusable="false"><use href="#i-file"/></svg></span>
-        <h2 class="sa-h2">Complaints</h2>
-        <p>Raise an academic, personal or other concern and follow it to a clear outcome.</p>
-      </li>
-      <li class="sa-feature">
-        <span class="ic"><svg class="sa-i" aria-hidden="true" focusable="false"><use href="#i-voice"/></svg></span>
-        <h2 class="sa-h2">Student Voice</h2>
-        <p>Share an idea, ask a question or give feedback to your Batch Advisor.</p>
-      </li>
-      <li class="sa-feature">
-        <span class="ic"><svg class="sa-i" aria-hidden="true" focusable="false"><use href="#i-calendar"/></svg></span>
-        <h2 class="sa-h2">Meetings</h2>
-        <p>Ask your Batch Advisor for a meeting and see when and where it is.</p>
-      </li>
+  <section class="sa-pub-sec" id="how" aria-labelledby="how-title">
+    <h2 class="sa-pub-h2" id="how-title">How it works</h2>
+    <div class="sa-hw">
+      <div class="sa-hw-track" aria-hidden="true">
+        <span class="sa-hw-fill"></span>
+        <span class="sa-hw-plane"><svg viewBox="0 0 52 48" focusable="false"><path d="M0 24 52 0 22 30Z" style="fill:var(--surface);stroke:var(--primary-ink);stroke-width:3;stroke-linejoin:round"/><path d="M22 30 52 0 32 48Z" style="fill:var(--sky-bg);stroke:var(--primary-ink);stroke-width:3;stroke-linejoin:round"/></svg></span>
+      </div>
+      <ol class="sa-hw-steps">
+        <li><span class="sa-hw-node" aria-hidden="true"></span><h3>Submit</h3><p>Describe the concern. It gets a reference and goes to your class's Batch Advisors.</p></li>
+        <li><span class="sa-hw-node" aria-hidden="true"></span><h3>Track</h3><p>Every status change and reply shows up, with a notification.</p></li>
+        <li><span class="sa-hw-node" aria-hidden="true"><svg class="sa-i" aria-hidden="true" focusable="false"><use href="#i-check"/></svg></span><h3>Resolved</h3><p>Read the resolution note, or mark it still not resolved.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="sa-pub-sec" id="features" aria-labelledby="features-title">
+    <h2 class="sa-pub-h2" id="features-title">Features</h2>
+    <ul class="sa-pub-grid" data-cascade>
+      <li class="sa-pub-card"><span class="sa-pub-ic sa-tone--sky"><svg class="sa-i" aria-hidden="true" focusable="false"><use href="#i-file"/></svg></span><h3>Complaints</h3><p>Raise a concern, get a reference and follow each status to a resolution note.</p></li>
+      <li class="sa-pub-card"><span class="sa-pub-ic sa-tone--lavender"><svg class="sa-i" aria-hidden="true" focusable="false"><use href="#i-voice"/></svg></span><h3>Student Voice</h3><p>Ask a question, share an idea or give feedback to your class's Batch Advisors.</p></li>
+      <li class="sa-pub-card"><span class="sa-pub-ic sa-tone--peach"><svg class="sa-i" aria-hidden="true" focusable="false"><use href="#i-calendar"/></svg></span><h3>Meetings</h3><p>Request a meeting, then add the confirmed time to Google Calendar.</p></li>
+      <li class="sa-pub-card"><span class="sa-pub-ic sa-tone--mint"><svg class="sa-i" aria-hidden="true" focusable="false"><use href="#i-hand"/></svg></span><h3>Section issues</h3><p>Your CR or GR raises an issue for the whole class; classmates add their support.</p></li>
     </ul>
+  </section>
+
+  <section class="sa-pub-sec" id="who" aria-labelledby="who-title">
+    <h2 class="sa-pub-h2" id="who-title">Who it's for</h2>
+    <ul class="sa-pub-grid" data-cascade>
+      <li class="sa-pub-card"><span class="sa-pub-ic sa-tone--sky"><svg class="sa-i" aria-hidden="true" focusable="false"><use href="#i-user"/></svg></span><h3>Students</h3><p>Raise complaints, ask questions, request meetings and support class issues.</p></li>
+      <li class="sa-pub-card"><span class="sa-pub-ic sa-tone--mint"><svg class="sa-i" aria-hidden="true" focusable="false"><use href="#i-badge"/></svg></span><h3>CR and GR</h3><p>Raise section issues for the class and read the advisors' responses.</p></li>
+      <li class="sa-pub-card"><span class="sa-pub-ic sa-tone--amber"><svg class="sa-i" aria-hidden="true" focusable="false"><use href="#i-inbox"/></svg></span><h3>Batch Advisors</h3><p>Work through their classes' complaints, oldest first, answer Voice and confirm meetings.</p></li>
+      <li class="sa-pub-card"><span class="sa-pub-ic sa-tone--lavender"><svg class="sa-i" aria-hidden="true" focusable="false"><use href="#i-chart"/></svg></span><h3>Department head</h3><p>The Super Admin manages people, classes and terms, and sees the term overview.</p></li>
+    </ul>
+  </section>
+
+  <section class="sa-pub-sec" id="privacy" aria-labelledby="privacy-title">
+    <h2 class="sa-pub-h2" id="privacy-title">Privacy</h2>
+    <ul class="sa-pub-priv">
+      <li class="sa-tone--mint"><svg class="sa-i" aria-hidden="true" focusable="false"><use href="#i-lock"/></svg>Your complaints, Voice and meetings: you, your class's Batch Advisors and the Super Admin</li>
+      <li class="sa-tone--sky"><svg class="sa-i" aria-hidden="true" focusable="false"><use href="#i-users"/></svg>Other students, CR and GR included, never see them</li>
+      <li class="sa-tone--lavender"><svg class="sa-i" aria-hidden="true" focusable="false"><use href="#i-hand"/></svg>Section-issue support shows a count; supporters are never named</li>
+      <li class="sa-tone--amber"><svg class="sa-i" aria-hidden="true" focusable="false"><use href="#i-chart"/></svg>The department overview never names a student</li>
+      <li class="sa-tone--peach"><svg class="sa-i" aria-hidden="true" focusable="false"><use href="#i-eye"/></svg>Google sign-in asks only for your basic profile and email; no Google tokens are kept</li>
+    </ul>
+  </section>
+
+  <section class="sa-pub-sec" id="about" aria-labelledby="about-title">
+    <h2 class="sa-pub-h2" id="about-title">About</h2>
+    <p class="sa-pub-about">{% include "includes/disclaimer.html" %}</p>
+  </section>
+
+  <section class="sa-pub-sec" id="faq" aria-labelledby="faq-title">
+    <h2 class="sa-pub-h2" id="faq-title">Questions</h2>
+    <div class="sa-pub-faq">
+      <details><summary>Who can sign in?<svg class="sa-i" aria-hidden="true" focusable="false"><use href="#i-chevron"/></svg></summary><p>Students sign in with their eight-digit @student.uol.edu.pk Google account and register once. Batch Advisor and Super Admin accounts are added by the Super Admin.</p></details>
+      <details><summary>Who can read my complaint?<svg class="sa-i" aria-hidden="true" focusable="false"><use href="#i-chevron"/></svg></summary><p>You, the Batch Advisors of your class and the Super Admin. Other students, including your CR and GR, cannot.</p></details>
+      <details><summary>What happens if I step away?<svg class="sa-i" aria-hidden="true" focusable="false"><use href="#i-chevron"/></svg></summary><p>You are signed out after 30 minutes without activity. Sign in again and you return to the page you were on; text in an unsent form is not kept.</p></details>
+    </div>
   </section>
 </main>
 {% endblock %}

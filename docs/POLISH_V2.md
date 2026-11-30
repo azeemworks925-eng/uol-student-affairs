@@ -76,6 +76,7 @@ Restraint: ≤ 1 doodle per screen region; never in rows/cells/stat cards; sizes
 - One account, two roles (Super Admin who is also a Batch Advisor). First check whether a Super Admin can already hold AdvisorAssignment rows and use advisor views. If yes → sidebar-top "Super Admin | Advisor" switch (own home/nav/permissions, remembered, only for dual-role users, tests). If not → first post-demo task; demo uses two accounts.
 
 ## Auth family — P3
+*Amended by DEC-347 (30 Nov): `/` is now a scrolling public home page; the split screen described under "Home" below moves to the secondary sign-in page. Built in P3a; the doodles themselves are P3b.*
 - Home: split screen (white left: logo, headline, subtext, Sign in with Google, help line, footer; pastel-Forest rounded right panel with doodle). Animated "How it works": paper plane flies along a dashed path Submit → Track → Resolved, nodes fill, ✓ at Resolved, ~6s loop, pauses on hover; feature cards (Complaints / Student Voice / Meetings) as rotating captions with dots. Mobile: panel → short band; stepper vertical. Follow Google sign-in button branding.
 - Secondary sign-in: "Welcome back" / "Sign in with your UOL Google account." / [Sign in with Google] / "Students: use your @student.uol.edu.pk email." / ← Home.
 - Wrong account: "That account can't sign in" / email chip / "Use your UOL student email (@student.uol.edu.pk)." / [Try another account] / ← Home.

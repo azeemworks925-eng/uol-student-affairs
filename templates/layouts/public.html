@@ -1,14 +1,19 @@
 {% extends "base.html" %}
-{# Pages for signed-out visitors: the landing page and the sign-in pages share this header and footer. #}
+{# Pages for signed-out visitors: the public home page, the sign-in pages and the error pages. Needs no request: the error pages render it without one. #}
 {% block body_class %}sa-public-body{% endblock %}
 {% block body %}
 <div class="sa-public">
+  {% block header %}
   <header class="sa-public-head">
     <a class="sa-wordmark" href="{% url 'home' %}"><small>UOL</small><span>Student Affairs</span></a>
   </header>
+  {% endblock %}
   {% block main %}{% endblock %}
+  {% block footer %}
   <footer class="sa-public-foot">
-    <p>An independent student project, not an official University of Lahore system.</p>
+    {# TODO(owner): add a contact address here once one is chosen; none is in the repo yet. #}
+    <p>{% include "includes/disclaimer.html" %} <a href="https://github.com/azeemworks925-eng/uol-student-affairs">Source on GitHub</a></p>
   </footer>
+  {% endblock %}
 </div>
 {% endblock %}

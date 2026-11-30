@@ -1,10 +1,9 @@
 {% extends "layouts/auth.html" %}
-{% block title %}Sign-in failed · UOL Student Affairs{% endblock %}
+{% block title %}Sign-in didn't finish · UOL Student Affairs{% endblock %}
+{% block doodle %}auth-not-finished{% endblock %}
 {% block content %}
-  <span class="sa-eyebrow">Sign in</span>
-  <h1 class="sa-display">Sign-in did not complete.</h1>
-  <div class="panel">
-    <p class="mb-0" role="alert">Google didn't finish signing you in. This is usually temporary, so please try again.</p>
-  </div>
-  <p class="sa-auth-links"><a href="{% url 'account_login' %}">Try again</a>{% include "includes/back_home.html" %}</p>
+  <h1 class="sa-auth-title">Sign-in didn't finish</h1>
+  <p class="sa-auth-line" role="alert">Google didn't finish signing you in. Try again.</p>
+  <a class="btn btn-sa-primary btn-lg" href="{% url 'account_login' %}">Try again</a>
+  {% include "includes/back_home.html" %}
 {% endblock %}

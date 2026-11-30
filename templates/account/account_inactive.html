@@ -1,10 +1,9 @@
 {% extends "layouts/auth.html" %}
 {% block title %}Account inactive · UOL Student Affairs{% endblock %}
+{% block doodle %}auth-wrong-account{% endblock %}
 {% block content %}
-  <span class="sa-eyebrow">Sign in</span>
-  <h1 class="sa-display">This account is inactive.</h1>
-  <div class="panel">
-    <p class="mb-0" role="alert">Your account has been switched off, so you can't sign in with it right now. If you think this is a mistake, please speak to the Super Admin (the Head of Batch Advisors).</p>
-  </div>
-  <p class="sa-auth-links"><a href="{% url 'account_login' %}">Try a different account</a>{% include "includes/back_home.html" %}</p>
+  <h1 class="sa-auth-title">This account is inactive</h1>
+  <p class="sa-auth-line" role="alert">It has been switched off. If you think this is a mistake, contact the Super Admin.</p>
+  <a class="btn btn-sa-primary btn-lg" href="{% url 'account_login' %}">Try another account</a>
+  {% include "includes/back_home.html" %}
 {% endblock %}

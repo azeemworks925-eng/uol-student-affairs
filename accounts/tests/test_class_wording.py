@@ -108,3 +108,48 @@ class NoCohortWordingTests(TestCase):
         reference = Complaint.objects.filter(student=student).first().reference
         html = self.client.get(f"/student/complaints/{reference}/").content.decode()
         self.assertIn('class="sa-cohort" title="DEMO', html)  # a CSS class name, not wording
+
+
+@override_settings(DEBUG=False, DEMO_STAFF_EMAILS=[], STORAGES={
+    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"}})
+class PublicPagesWordingTests(TestCase):
+    """The public home page, the sign-in page, every auth card and the error pages (P3a)."""
+
+    def shown(self, response):
+        parser = ShownText()
+        parser.feed(response.content.decode())
+        return parser.texts
+
+    def test_public_and_auth_pages_never_say_cohort(self):
+        from django.template.loader import get_template
+        from django.urls import reverse
+
+        from accounts.tests.helpers import make_academics, make_student
+
+        pages = {path: self.client.get(path, follow=True) for path in (
+            "/", reverse("account_login"), reverse("account_inactive"), reverse("socialaccount_login_error"),
+            reverse("socialaccount_login_cancelled"), "/no-such-page/")}
+        student = make_student(academics=make_academics())
+        self.client.force_login(student)
+        self.client.get(reverse("student_home"))
+        pages["sign-out"] = self.client.get(reverse("account_logout"))
+        self.client.session.flush()
+        pages["timed out"] = self.client.get(reverse("student_home"), follow=True)
+        self.client.force_login(make_student("23456789@student.uol.edu.pk", full_name=""))
+        pages["registration"] = self.client.get(reverse("home"), follow=True)
+        problems = [f"{name}: {text}" for name, response in pages.items() for text in self.shown(response)
+                    if COHORT.search(text)]
+        from django.template.loader import render_to_string
+        from django.test import RequestFactory
+
+        request = RequestFactory().get("/")
+        request.user = student
+        rendered = {name: get_template(name).render() for name in ("400.html", "403.html", "403_csrf.html", "500.html")}
+        rendered["denied"] = render_to_string("accounts/sign_in_denied.html", {"reason": "x", "email": "a@b.example"}, request)
+        for name, html in rendered.items():
+            parser = ShownText()
+            parser.feed(html)
+            problems += [f"{name}: {text}" for text in parser.texts if COHORT.search(text)]
+        self.assertGreater(len(pages), 8)
+        self.assertEqual(problems, [])

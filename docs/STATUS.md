@@ -29,21 +29,27 @@ Every V1 module is merged into `main`:
 | P1 Foundation | Tokens and dark mode first pass, all Inter, status colour map, shell, motion system, shared components, toasts, theme toggle, `/dev/ui/` gallery (DEBUG only) | Done (DEC-332 to DEC-338) |
 | P2a Pages | Homes for all four roles (Tier 1 hero + bento), every list page, every detail page, page naming, Overview heatmap and small-cohort suppression removed | Done (DEC-339, DEC-340) |
 | P2b Pages | Forms (one pattern, live duplicate check), meetings Month / Week calendar, Google Calendar option A, People, CR/GR management, Configuration, static cache-busting, "class" wording | Done (DEC-341 to DEC-346) |
-| P3 Doodles + auth | Doodle set into the slots P1 and P2 left (including the form tips and success-moment slots), auth page family | Next |
-| P4 Logic | Global search typeahead, role switcher (if safe), gender field, CR/GR picker, demo-data cleanup (suppression removal moved to P2a) | Not started |
+| P3a Public home + auth | Teacher feedback recorded (DEC-347, DEC-348); scrolling public home page at `/`; split-screen sign-in page; one compact card for every other auth page; 400 / 403 / 404 / 500 error pages | Done (DEC-347 to DEC-349) |
+| P4a Staff sign-in | Staff sign-in by university email `<name>@<code>.uol.edu.pk`, Department rows, invite-only staff, display names (DEC-348) | Next |
+| P4b, P4c Logic | Gender field (P4b, with registration and complete-your-profile), GR rule, Swap CR and GR removal, CR/GR picker, global search typeahead, role switcher (if safe), demo-data cleanup; the split between P4b and P4c beyond gender is decided when P4b starts | Not started |
+| P3b Doodles + moments | The doodle set into every empty slot P1, P2 and P3a left (auth, error pages, form tips, banners, detail heroes, empty states), success moments and the loading plane | Not started |
+| CSS consolidation | `static/css/app.css` into one layer (see Known limitations) | Not started |
+| Final QA | Full pass of every page, every role, light and dark, before the final submission | Not started |
 
-Notes for P3 from the P2b visual check: the empty doodle slots (form tips card, banners,
+Order from 30 Nov (teacher feedback after the 26 Nov demo): **P3a → P4a → P4b → P4c → P3b → CSS consolidation → final QA.**
+
+Notes for P3b from the P2b visual check: the empty doodle slots (form tips card, banners,
 detail heroes, success moment) are sized but blank; on phones the status tabs scroll sideways
 when they do not fit, which is intended. Swap CR and GR is still on the CR/GR page (its removal
 is P4).
 
 ## Last verified commit
 
-`76f76a0` on `feat/polish-v2-pages-b` (the last code commit of P2b; later commits change docs
-only). The full suite of 1228 tests was run on it:
+`31f82d5` on `feat/polish-v2-p3a` (the last code commit of P3a; later commits change docs only).
+The full suite of 1249 tests was run on it:
 
-- locally on MySQL 8.0: 1228 passed, 0 skipped;
-- with the CI SQLite settings: 1193 passed, 35 skipped (the MySQL row-lock concurrency tests).
+- locally on MySQL 8.0: 1249 passed, 0 skipped;
+- with the CI SQLite settings: 1214 passed, 35 skipped (the MySQL row-lock concurrency tests).
 
 GitHub Actions runs the SQLite suite again on the pull request.
 
@@ -53,11 +59,12 @@ GitHub Actions runs the SQLite suite again on the pull request.
   responses. Sign-in with real `@uol.edu.pk` and `@student.uol.edu.pk` Google Workspace
   accounts, including the hosted-domain (`hd`) claim, still has to be verified
   ([`technical/AUTHENTICATION.md`](technical/AUTHENTICATION.md), section 8). For the laptop
-  demo, `DEMO_STAFF_EMAILS` (`DEBUG` only) stands in for staff accounts.
+  demo, `DEMO_STAFF_EMAILS` (`DEBUG` only) stands in for staff accounts. Staff sign-in by
+  `<name>@<code>.uol.edu.pk` (DEC-348) is approved and comes in P4a.
 - **The Overview shows small classes.** Small-cohort suppression was removed (DEC-339), so a
   class with one or two students shows its real complaint count. The Overview is Super Admin
   only and never names a student, but the figures are not anonymous (DEC-341).
-- **`static/css/app.css` is about 160 KB.** P2b added about 4.3 KB (159,824 bytes); the file
+- **`static/css/app.css` is about 167 KB.** P3a added about 6.7 KB (166,703 bytes); the file
   still stacks three layers (original, redesign, Polish v2). Consolidating it into one layer is
   known debt for a separate, later task.
 - **Production static files need `collectstatic`.** With `DEBUG` off the portal serves hashed

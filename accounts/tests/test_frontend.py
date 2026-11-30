@@ -17,7 +17,8 @@ from accounts.models import User
 
 from .helpers import GOOGLE_PROVIDERS, cohort, make_academics, make_advisor, make_student, make_super_admin
 
-FOOTER = "An independent student project, not an official University of Lahore system."
+FOOTER = "It is not an official UOL system."  # the disclaimer on every public page (DEC-347)
+HOME_LINK = '<a class="sa-back" href="/">'  # "← Home" on every auth card
 UNBUILT_WORDING = ("Soon", "not available yet", "Available soon", 'aria-disabled="true"')
 
 
@@ -309,20 +310,20 @@ class SignInFlowPageTests(TestCase):
         self.assertNotContains(response, "Menu:", status_code=response.status_code)
 
     def test_login_cancelled(self):
-        self.assert_portal_page(self.client.get(reverse("socialaccount_login_cancelled")), "Sign-in cancelled.")
+        self.assert_portal_page(self.client.get(reverse("socialaccount_login_cancelled")), "Sign-in didn't finish")
 
     def test_login_error(self):
         response = self.client.get(reverse("socialaccount_login_error"))
         self.assertEqual(response.status_code, 401)
-        self.assert_portal_page(response, "Sign-in did not complete.")
+        self.assert_portal_page(response, "Google didn't finish signing you in. Try again.")
 
     def test_account_inactive(self):
-        self.assert_portal_page(self.client.get(reverse("account_inactive")), "This account is inactive.")
+        self.assert_portal_page(self.client.get(reverse("account_inactive")), "This account is inactive")
 
     def test_sign_out_confirmation_posts_and_shows_message(self):
         self.client.force_login(make_super_admin())
         response = self.client.get(reverse("account_logout"))
-        self.assert_portal_page(response, "Sign out of Student Affairs?")
+        self.assert_portal_page(response, "Sign out?")
         self.assertContains(response, 'name="csrfmiddlewaretoken"')
 
         response = self.client.post(reverse("account_logout"), follow=True)
@@ -348,7 +349,7 @@ class SignInFlowPageTests(TestCase):
 
 
 class LandingPageTests(TestCase):
-    """The public landing page at "/" (signed-out visitors only)."""
+    """The public home page at "/" (signed-out visitors only, DEC-347)."""
 
     def test_signed_out_visitors_see_the_landing_page(self):
         response = self.client.get(reverse("home"))
@@ -356,12 +357,58 @@ class LandingPageTests(TestCase):
         self.assertTemplateUsed(response, "accounts/landing.html")
         self.assertTemplateUsed(response, "layouts/public.html")
         for text in ("Raise a concern. Follow it through to resolved.", "How it works", "Submit", "Track",
-                     "Resolved", "Complaints", "Student Voice", "Meetings", FOOTER):
+                     "Resolved", "Complaints", "Student Voice", "Meetings", "Section issues", "Who it's for",
+                     "Privacy", "About", FOOTER, "Students: use your @student.uol.edu.pk email."):
             self.assertContains(response, text)
         html = response.content.decode()
-        self.assertEqual(html.count('class="sa-display"'), 1)  # one display-size moment
-        self.assertIn('class="sa-journey sa-journey--steps"', html)  # the status journey look
+        self.assertEqual(len(re.findall(r"<h1\b", html)), 1)  # one h1
         self.assertNotIn('<aside class="sa-sidebar"', html)
+
+    def test_sections_are_reachable_from_the_top_nav(self):
+        html = self.client.get(reverse("home")).content.decode()
+        for anchor in ("how", "features", "about"):
+            with self.subTest(section=anchor):
+                self.assertIn(f'id="{anchor}"', html)
+                self.assertIn(f'href="#{anchor}"', html)
+        # "Sign in" opens the secondary sign-in page and is outside the phone menu, so it stays visible.
+        nav = html[html.index('<header class="sa-pnav">'):html.index("</header>")]
+        menu = nav[nav.index("<details"):nav.index("</details>")]
+        self.assertIn(f'href="{reverse("account_login")}"', nav)
+        self.assertNotIn(reverse("account_login"), menu)
+
+    def test_disclaimer_is_the_only_official_wording(self):
+        """It says "not an official UOL system", and never "official system" in any other phrasing."""
+        html = self.client.get(reverse("home")).content.decode()
+        text = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", html))
+        self.assertIn("It is not an official UOL system.", text)
+        self.assertIn("An independent BS Software Engineering student project at the University of Lahore.", text)
+        for match in re.finditer(r"official", text, re.IGNORECASE):
+            self.assertEqual(text[match.start() - 7:match.end() + 11], "not an official UOL system", text[match.start() - 40:match.end() + 40])
+        for phrase in ("approved by", "endorsed", "official portal", "university system"):
+            self.assertNotIn(phrase, text.lower())
+
+    def test_the_page_never_says_anonymous(self):
+        """DEC-324 promises supporters are never shown, not that support is anonymous: the database
+        records who supported. So the page states the count and never says "anonymous" anywhere,
+        in text or in markup."""
+        html = self.client.get(reverse("home")).content.decode()
+        self.assertNotRegex(html, re.compile(r"anonym", re.IGNORECASE))
+        text = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", html))
+        self.assertIn("Section-issue support shows a count; supporters are never named", text)
+
+    def test_motion_has_a_resting_state_and_works_without_javascript(self):
+        html = self.client.get(reverse("home")).content.decode()
+        # The phone menu is a native <details>; the FAQ answers too.
+        self.assertIn('<details class="sa-pnav-menu"', html)
+        self.assertGreaterEqual(html.count("<details>"), 3)
+        # The hero doodle has a text alternative; the How it works track is decorative.
+        self.assertRegex(html, r'<svg class="sa-dd"[^>]*role="img"[^>]*aria-labelledby="dd-launch-title"')
+        self.assertIn('<div class="sa-hw-track" aria-hidden="true">', html)
+
+    def test_footer_links_the_repository_and_has_no_invented_contact(self):
+        html = self.client.get(reverse("home")).content.decode()
+        self.assertIn('href="https://github.com/azeemworks925-eng/uol-student-affairs"', html)
+        self.assertNotIn("mailto:", html)
 
     @override_settings(SOCIALACCOUNT_PROVIDERS=GOOGLE_PROVIDERS)
     def test_sign_in_is_one_csrf_protected_post(self):
@@ -373,7 +420,7 @@ class LandingPageTests(TestCase):
         self.assertEqual(action, reverse("google_login"))
         self.assertIn('name="csrfmiddlewaretoken"', body)
         self.assertIn("Sign in with Google", body)
-        self.assertEqual(html.count("btn-sa-primary"), 1)
+        self.assertIn('class="sa-gbtn"', body)  # Google's button branding
         self.assertNotRegex(html, r'<a [^>]*href="{}'.format(re.escape(reverse("google_login"))))
 
     def test_signed_in_users_still_go_to_their_role_home(self):
@@ -386,26 +433,33 @@ class LandingPageTests(TestCase):
 
 
 class PublicAuthPageTests(TestCase):
-    """Sign-in and refusal pages share the landing page's header and footer and link back to it."""
+    """The split sign-in page and the compact auth card share the public header, footer and Home link."""
 
     def assert_public_page(self, response):
         self.assertTemplateUsed(response, "layouts/public.html")
         self.assertContains(response, FOOTER, status_code=response.status_code)
         self.assertContains(response, f'<a class="sa-wordmark" href="{reverse("home")}">', status_code=response.status_code)
 
-    def test_sign_in_page_links_back_to_the_landing_page(self):
+    def test_sign_in_page_is_the_split_screen(self):
         response = self.client.get(reverse("account_login"))
         self.assert_public_page(response)
-        self.assertContains(response, "Back to the home page")
+        for text in ("Welcome back", "Sign in with your UOL Google account.",
+                     "Students: use your @student.uol.edu.pk email.", HOME_LINK,
+                     'class="sa-split"', 'data-doodle-slot="auth-sign-in"'):
+            self.assertContains(response, text)
+        self.assertNotContains(response, 'class="sa-auth-card')
 
     def test_refusal_pages_offer_a_way_back(self):
-        for url_name, status in (("account_inactive", 200), ("socialaccount_login_cancelled", 200),
-                                 ("socialaccount_login_error", 401)):
+        for url_name, status, slot in (("account_inactive", 200, "auth-wrong-account"),
+                                       ("socialaccount_login_cancelled", 200, "auth-not-finished"),
+                                       ("socialaccount_login_error", 401, "auth-not-finished")):
             with self.subTest(page=url_name):
                 response = self.client.get(reverse(url_name))
                 self.assertEqual(response.status_code, status)
                 self.assert_public_page(response)
-                self.assertContains(response, "Back to the home page", status_code=status)
+                self.assertContains(response, 'class="sa-auth-card"', status_code=status)
+                self.assertContains(response, f'data-doodle-slot="{slot}"', status_code=status)
+                self.assertContains(response, HOME_LINK, status_code=status)
                 self.assertContains(response, f'href="{reverse("account_login")}"', status_code=status)
 
     def test_sign_in_denied_page(self):
@@ -414,10 +468,14 @@ class PublicAuthPageTests(TestCase):
 
         request = RequestFactory().get("/")
         request.user = make_student()
-        page = render_to_string("accounts/sign_in_denied.html", {"reason": "Use your UOL Google account."}, request)
-        self.assertIn("We couldn't sign you in.", page)
+        page = render_to_string("accounts/sign_in_denied.html",
+                                {"reason": "Use your UOL Google account.", "email": "someone@gmail.com"}, request)
+        self.assertIn("That account can't sign in", page)
+        self.assertIn('<p class="sa-auth-chip">', page)
+        self.assertIn("someone@gmail.com", page)
         self.assertIn("Use your UOL Google account.", page)
-        self.assertIn("Back to the home page", page)
+        self.assertIn('data-doodle-slot="auth-wrong-account"', page)
+        self.assertIn(HOME_LINK, page)
         self.assertIn(FOOTER, page)
 
 

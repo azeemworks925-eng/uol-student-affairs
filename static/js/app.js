@@ -6,7 +6,7 @@
 
   Contents: helpers · theme · sidebar · search · popovers (<details class="sa-pop">) · dropdown
   (select enhancement) · segmented controls · list/cards toggle · meetings view · dialogs ·
-  toasts · bell · count-up and fill · "not ready" buttons · sticky side panel.
+  toasts · bell · count-up and fill · "not ready" buttons · sticky side panel · public menu.
 */
 (function () {
   "use strict";
@@ -699,4 +699,11 @@
     window.addEventListener("resize", placePanel);
     window.addEventListener("load", placePanel);
   }
+
+  // --- Public home: the phone section menu closes once a section is chosen --------------------
+  each("[data-pnav-menu]", function (menu) {
+    menu.addEventListener("click", function (event) {
+      if (event.target.closest("a")) menu.removeAttribute("open");
+    });
+  });
 })();
