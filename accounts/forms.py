@@ -35,9 +35,10 @@ class AccessibleErrorsMixin:
                 attrs["aria-describedby"] = " ".join(described_by)
 
 
-def gender_field(required=True):
-    """Male | Female, shown as a segmented control (P4b, DEC-351)."""
-    choices = StudentProfile.Gender.choices if required else [("", "Not set"), *StudentProfile.Gender.choices]
+def gender_field(required=True, show_unset=False):
+    """Male | Female, shown as a segmented control (P4b, DEC-351). An optional field treats an
+    empty value as "leave it as it is"; show_unset adds a "Not set" option for a blank one."""
+    choices = [("", "Not set"), *StudentProfile.Gender.choices] if show_unset else StudentProfile.Gender.choices
     return forms.ChoiceField(choices=choices, required=required, widget=forms.RadioSelect,
                              error_messages={"required": "Choose Male or Female."})
 

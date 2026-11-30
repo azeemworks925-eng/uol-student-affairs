@@ -321,9 +321,11 @@ def set_account_name(user, full_name, *, actor, source=None):
 
 
 @transaction.atomic
-def update_student_details(profile, *, full_name, batch, semester, section, actor, replacement=None):
-    """Change a student's name and cohort together: both commit or neither does. The cohort part
-    goes through update_student_profile, so its locks, audit and DEC-323 rules apply."""
+def update_student_details(profile, *, full_name, batch, semester, section, actor, replacement=None, gender=""):
+    """Change a student's name, cohort and gender together: all commit or none does. The cohort
+    part goes through update_student_profile, so its locks, audit and DEC-323 rules apply; the
+    gender goes through set_student_gender (audited; a sitting GR can't become Male). An empty
+    gender leaves it as it is. Order: cohort, gender, then name, which keeps the lock order."""
     name = clean_full_name(full_name)
     wanted = {"batch": batch, "semester": semester, "section": section}
     changes = {field: value for field, value in wanted.items() if getattr(profile, f"{field}_id") != value.pk}
@@ -331,6 +333,8 @@ def update_student_details(profile, *, full_name, batch, semester, section, acto
         profile = update_student_profile(profile, changes, actor=actor, replacement=replacement)
     elif replacement is not None:
         raise ValidationError({"replacement": "A replacement is only needed when a CR or GR moves out of their class."})
+    if gender and gender != profile.gender:
+        set_student_gender(profile, gender, actor=actor)
     set_account_name(profile.user, name, actor=actor)
     return profile
 

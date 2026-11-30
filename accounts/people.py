@@ -23,7 +23,9 @@ from . import identity
 from . import tones
 from .models import AdvisorAssignment, CohortRepresentation, User
 
-STUDENT_SORTS = [("", "Name"), ("sap", "SAP ID"), ("cohort", "Class"), ("newest", "Newest registered")]
+STUDENT_SORTS = [("", "Name"), ("sap", "SAP ID"), ("cohort", "Class"), ("gender", "Gender"), ("newest", "Newest registered")]
+# P4b (DEC-351): "unset" is a registered student who hasn't given a gender yet.
+STUDENT_GENDERS = [("", "All genders"), ("female", "Female"), ("male", "Male"), ("unset", "Gender not set")]
 STUDENT_STATUSES = [("", "All"), ("active", "Active"), ("inactive", "Inactive"), ("rep", "CR/GR"),
                     ("unregistered", "Not registered")]
 STAFF_STATUSES = [("", "All"), ("active", "Active"), ("inactive", "Inactive")]
@@ -50,6 +52,7 @@ class StudentRow:
     post: str
     is_active: bool
     registered: object
+    gender: str = ""
 
     @property
     def cohort_key(self):
@@ -69,7 +72,7 @@ def student_rows():
             user=user, profile=profile, name=user.get_full_name(),
             sap_id=profile.sap_id if profile else (identity.extract_sap_id(user.email) or ""),
             post=posts.get(user.pk, ""), is_active=user.is_active,
-            registered=profile.created_at if profile else None,
+            registered=profile.created_at if profile else None, gender=profile.gender if profile else "",
         ))
     return rows
 
@@ -122,7 +125,7 @@ def search_students(rows, query):
     return [row for row in rows if row.user.pk in found]
 
 
-def filter_students(rows, *, batch="", semester="", section="", status=""):
+def filter_students(rows, *, batch="", semester="", section="", gender="", status=""):
     def keep(row):
         profile = row.profile
         if batch and (profile is None or str(profile.batch_id) != batch):
@@ -130,6 +133,8 @@ def filter_students(rows, *, batch="", semester="", section="", status=""):
         if semester and (profile is None or str(profile.semester_id) != semester):
             return False
         if section and (profile is None or str(profile.section_id) != section):
+            return False
+        if gender and (profile is None or row.gender != ("" if gender == "unset" else gender)):
             return False
         return {"": True, "active": row.is_active, "inactive": not row.is_active,
                 "rep": bool(row.post), "unregistered": profile is None}.get(status, True)
@@ -144,6 +149,8 @@ def sort_students(rows, sort):
         return merge_sort(ordered, key=lambda row: row.sap_id)
     if sort == "cohort":
         return merge_sort(ordered, key=lambda row: row.cohort_key)
+    if sort == "gender":  # Female, Male, then not set
+        return merge_sort(ordered, key=lambda row: {"female": 0, "male": 1}.get(row.gender, 2))
     if sort == "newest":
         return merge_sort(ordered, key=lambda row: row.registered.timestamp() if row.registered else 0, reverse=True)
     return ordered

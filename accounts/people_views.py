@@ -22,9 +22,9 @@ from .permissions import super_admin_or_404
 from .services import create_student_account, set_account_active, set_account_name, update_student_details
 
 PAGE_SIZE = 25
-STUDENT_KEYS = ("q", "batch", "semester", "section", "status", "sort", "page")
+STUDENT_KEYS = ("q", "batch", "semester", "section", "gender", "status", "sort", "page")
 CHANGE_KEYS = ("q", "field", "page")
-FIELD_LABELS = {"full_name": "Full name", "batch": "Batch", "semester": "Semester", "section": "Section"}
+FIELD_LABELS = {"full_name": "Full name", "batch": "Batch", "semester": "Semester", "section": "Section", "gender": "Gender"}
 
 
 def apply_service_error(form, error):
@@ -58,12 +58,13 @@ def _students_page(request, add_form=None, status=200):
         "batch": choice(request, "batch", batches),
         "semester": choice(request, "semester", semesters),
         "section": choice(request, "section", sections),
+        "gender": choice(request, "gender", people.STUDENT_GENDERS),
         "status": choice(request, "status", people.STUDENT_STATUSES),
         "sort": choice(request, "sort", people.STUDENT_SORTS),
     }
     # Every filter but the status: the stat cards count within it (Polish v2 "Filters & reset").
     narrowed = people.filter_students(people.search_students(rows, current["q"]), batch=current["batch"],
-                                      semester=current["semester"], section=current["section"])
+                                      semester=current["semester"], section=current["section"], gender=current["gender"])
     shown = people.sort_students(people.filter_students(narrowed, status=current["status"]), current["sort"])
     page = Paginator(shown, PAGE_SIZE).get_page(request.GET.get("page"))
     people.student_display(page.object_list)
@@ -72,12 +73,13 @@ def _students_page(request, add_form=None, status=200):
         "page": page,
         "total": len(rows),
         "current": current,
-        "batches": batches, "semesters": semesters, "sections": sections,
+        "batches": batches, "semesters": semesters, "sections": sections, "genders": people.STUDENT_GENDERS,
         "statuses": people.STUDENT_STATUSES, "sorts": people.STUDENT_SORTS,
         "list_keys": STUDENT_KEYS,
         "filter_specs": [("q", "Search", None), ("batch", "Batch", batches), ("semester", "Semester", semesters),
-                         ("section", "Section", sections), ("sort", "Sort", people.STUDENT_SORTS)],
-        "search_hidden": [(key, current[key]) for key in ("batch", "semester", "section", "status", "sort") if current[key]],
+                         ("section", "Section", sections), ("gender", "Gender", people.STUDENT_GENDERS),
+                         ("sort", "Sort", people.STUDENT_SORTS)],
+        "search_hidden": [(key, current[key]) for key in ("batch", "semester", "section", "gender", "status", "sort") if current[key]],
         "has_filters": any(current.values()),
         "add_form": add_form or StudentAccountForm(),
         "open_add": add_form is not None,
@@ -175,7 +177,7 @@ def student_edit(request, pk):
         try:
             if profile:
                 update_student_details(profile, full_name=data["full_name"], batch=data["batch"], semester=data["semester"],
-                                       section=data["section"], actor=request.user,
+                                       section=data["section"], actor=request.user, gender=data["gender"],
                                        replacement=data.get("replacement") if form.moving else None)
             else:
                 set_account_name(user, data["full_name"], actor=request.user)

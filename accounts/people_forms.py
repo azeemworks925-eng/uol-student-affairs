@@ -7,7 +7,7 @@ from django.db.models import Q
 from academics.models import Batch, Section, Semester
 from dsa.sorting import merge_sort
 
-from .forms import AccessibleErrorsMixin
+from .forms import AccessibleErrorsMixin, gender_field
 from .models import User
 from .representation import POST_LABELS, POST_NAMES, Cohort, departure_needs_replacement, eligible_candidates
 
@@ -59,7 +59,7 @@ class StudentEditForm(ReplacementMixin, AccessibleErrorsMixin, forms.Form):
     def __init__(self, *args, profile, **kwargs):
         kwargs.setdefault("initial", {
             "full_name": profile.user.full_name, "batch": profile.batch_id,
-            "semester": profile.semester_id, "section": profile.section_id,
+            "semester": profile.semester_id, "section": profile.section_id, "gender": profile.gender,
         })
         super().__init__(*args, **kwargs)
         self.profile = profile
@@ -67,6 +67,9 @@ class StudentEditForm(ReplacementMixin, AccessibleErrorsMixin, forms.Form):
             self.fields[name] = EntryChoiceField(
                 queryset=_entries(model, getattr(profile, f"{name}_id")), empty_label=None,
                 widget=forms.Select(attrs={"class": "form-select"}))
+        # Empty means unchanged. "Not set" shows only while it is still not set: a gender can be
+        # changed, not cleared (set_student_gender refuses clearing).
+        self.fields["gender"] = gender_field(required=False, show_unset=not profile.gender)
         self.setup_replacement(profile.user)
 
     @property
