@@ -36,11 +36,11 @@ class VoiceTestCase(TestCase):
         cls.student = make_student(academics=cls.academics, full_name="Ali Khan")
         cls.classmate = make_student(OTHER_STUDENT_EMAIL, academics=cls.academics, full_name="Sara Classmate")
         cls.advisor = make_advisor(cohorts=[cls.cohort], full_name="First Advisor")
-        cls.co_advisor = make_advisor("co@uol.edu.pk", cohorts=[cls.cohort], full_name="Second Advisor")
-        cls.other_advisor = make_advisor("other@uol.edu.pk", cohorts=[cls.other_cohort], full_name="Other Advisor")
+        cls.co_advisor = make_advisor("co@se.uol.edu.pk", cohorts=[cls.cohort], full_name="Second Advisor")
+        cls.other_advisor = make_advisor("other@se.uol.edu.pk", cohorts=[cls.other_cohort], full_name="Other Advisor")
         # Same batch and semester but another section, and same section in another semester.
         cls.near_advisor = make_advisor(
-            "near@uol.edu.pk", cohorts=[cohort(cls.academics, semester="other_semester")], full_name="Near Advisor"
+            "near@se.uol.edu.pk", cohorts=[cohort(cls.academics, semester="other_semester")], full_name="Near Advisor"
         )
         cls.admin = make_super_admin()
 
@@ -319,7 +319,7 @@ class AdvisorWorkspaceTests(VoiceTestCase):
         self.assertEqual([s.pk for s in self.client.get(self.url, {"sort": "oldest"}).context["page"]], [first.pk, second.pk])
 
     def test_no_assignments(self):
-        self.client.force_login(make_advisor("none@uol.edu.pk"))
+        self.client.force_login(make_advisor("none@se.uol.edu.pk"))
         self.assertContains(self.client.get(self.url), "No classes yet")
 
 

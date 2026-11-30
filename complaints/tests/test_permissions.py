@@ -44,11 +44,11 @@ class ComplaintVisibilityTests(TestCase):
         cls.other_section = submit(cls.other_section_student, category)
 
         cls.advisor = make_advisor(cohorts=[cls.home])
-        cls.co_advisor = make_advisor("coadvisor@uol.edu.pk", cohorts=[cls.home])
-        cls.unassigned = make_advisor("unassigned@uol.edu.pk")
+        cls.co_advisor = make_advisor("coadvisor@se.uol.edu.pk", cohorts=[cls.home])
+        cls.unassigned = make_advisor("unassigned@se.uol.edu.pk")
         # Holds every part of the home cohort, but never all three together.
         cls.partial = make_advisor(
-            "partial@uol.edu.pk",
+            "partial@se.uol.edu.pk",
             cohorts=[cohort(a, batch="other_batch"), cohort(a, semester="other_semester"), cohort(a, section="other_section")],
         )
         cls.admin = make_super_admin()

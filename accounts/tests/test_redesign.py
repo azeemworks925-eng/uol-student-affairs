@@ -49,7 +49,7 @@ class RedesignTestCase(TestCase):
         cls.classmate = make_student("70000001@student.uol.edu.pk", academics=cls.a, cohort=cls.home, full_name="Sara Malik")
         cls.outsider = make_student("70000002@student.uol.edu.pk", academics=cls.a, cohort=cls.other, full_name="Omar Farooq")
         cls.advisor = make_advisor(cohorts=[cls.home], full_name="Dr. Ayesha Rahman")
-        cls.other_advisor = make_advisor("advisor2@uol.edu.pk", cohorts=[cls.other], full_name="Mr. Bilal Shah")
+        cls.other_advisor = make_advisor("advisor2@se.uol.edu.pk", cohorts=[cls.other], full_name="Mr. Bilal Shah")
         cls.admin = make_super_admin()
         cls.category = ComplaintCategory.objects.create(name="Redesign Category", position=90)
         cls.mine = complaint_services.submit_complaint(cls.student, category=cls.category, title="My own lab problem", description=DESCRIPTION)

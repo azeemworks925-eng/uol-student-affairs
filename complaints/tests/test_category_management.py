@@ -176,7 +176,7 @@ class ServicePermissionTests(ServiceTestCase):
     def test_every_operation_requires_an_active_super_admin(self):
         category = cs.create_category(self.admin, "Facilities")
         sub = cs.create_subcategory(self.admin, category, "Lighting")
-        inactive_admin = make_super_admin("old@uol.edu.pk")
+        inactive_admin = make_super_admin("old@se.uol.edu.pk")
         inactive_admin.is_active = False
         inactive_admin.save()
         actors = [None, make_student(academics=make_academics()), make_advisor(), inactive_admin]
@@ -420,7 +420,7 @@ class PagesTestCase(ServiceTestCase):
 
 class PageAccessTests(PagesTestCase):
     def test_anonymous_and_inactive_super_admin_are_sent_to_sign_in(self):
-        inactive = make_super_admin("old@uol.edu.pk")
+        inactive = make_super_admin("old@se.uol.edu.pk")
         inactive.is_active = False
         inactive.save()
         for user in (None, inactive):

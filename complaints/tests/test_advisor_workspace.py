@@ -9,6 +9,7 @@ from django.test import TestCase, TransactionTestCase, skipUnlessDBFeature
 from django.urls import reverse
 
 from accounts.models import AdvisorAssignment
+from accounts.tests.helpers import restore_seed_department
 from complaints import services
 from complaints.advisor_views import PAGE_SIZE, cohort_value
 from complaints.models import Complaint, ComplaintCategory, ComplaintEvent
@@ -58,12 +59,12 @@ class WorkspaceTestCase(TestCase):
         cls.other_batch = submit(cls.other_batch_student, cls.categories["academic"], title="Other batch complaint")
 
         cls.advisor = make_advisor(cohorts=[cls.home], full_name="Dr. Ayesha Rahman")
-        cls.co_advisor = make_advisor("coadvisor@uol.edu.pk", cohorts=[cls.home], full_name="Mr. Bilal Shah")
+        cls.co_advisor = make_advisor("coadvisor@se.uol.edu.pk", cohorts=[cls.home], full_name="Mr. Bilal Shah")
         cls.other_batch_advisor = make_advisor(
-            "otherbatch@uol.edu.pk", cohorts=[cohort(a, batch="other_batch")], full_name="Ms. Other Advisor"
+            "otherbatch@se.uol.edu.pk", cohorts=[cohort(a, batch="other_batch")], full_name="Ms. Other Advisor"
         )
         cls.partial = make_advisor(
-            "partial@uol.edu.pk",
+            "partial@se.uol.edu.pk",
             cohorts=[cohort(a, batch="other_batch"), cohort(a, semester="other_semester"), cohort(a, section="other_section")],
         )
         cls.admin = make_super_admin()
@@ -107,7 +108,7 @@ class AccessTests(WorkspaceTestCase):
         self.assertEqual(self.client.get(LIST).status_code, 302)
 
     def test_advisor_without_assignments_sees_the_empty_state(self):
-        self.client.force_login(make_advisor("new@uol.edu.pk"))
+        self.client.force_login(make_advisor("new@se.uol.edu.pk"))
         response = self.client.get(LIST)
         self.assertContains(response, "No classes yet")
         self.assertEqual(list(response.context["page"].object_list), [])
@@ -237,7 +238,7 @@ class SearchFilterSortTests(WorkspaceTestCase):
 
     def test_no_matches_and_empty_states(self):
         self.assertContains(self.client.get(LIST, {"q": "nothing like this"}), "Nothing matches these filters.")
-        self.client.force_login(make_advisor("quiet@uol.edu.pk", cohorts=[cohort(self.academics, section="other_section")]))
+        self.client.force_login(make_advisor("quiet@se.uol.edu.pk", cohorts=[cohort(self.academics, section="other_section")]))
         self.assertContains(self.client.get(LIST), "No complaints yet")
 
 
@@ -388,7 +389,7 @@ class HistoryAndContextTests(WorkspaceTestCase):
         self.assertEqual(titles, ["You submitted this complaint", "Response from Batch Advisor"])
 
     def test_context_panel(self):
-        retired = make_advisor("retired@uol.edu.pk", cohorts=[self.home], full_name="Retired Advisor")
+        retired = make_advisor("retired@se.uol.edu.pk", cohorts=[self.home], full_name="Retired Advisor")
         retired.is_active = False
         retired.save()
         other_mine = submit(self.student, self.categories["other"], title="My second complaint")
@@ -458,12 +459,15 @@ class NavigationTests(WorkspaceTestCase):
 class ConcurrentStatusUpdateTests(TransactionTestCase):
     """Two advisors of one cohort act on the same page state at once (MySQL)."""
 
+    def setUp(self):
+        restore_seed_department()
+
     def test_only_one_stale_status_change_succeeds(self):
         a = make_academics()
         category = ComplaintCategory.objects.create(name="Race", position=99)
         student = make_student(academics=a)
         complaint = submit(student, category)
-        advisors = [make_advisor(f"race{i}@uol.edu.pk", cohorts=[cohort(a)]) for i in range(2)]
+        advisors = [make_advisor(f"race{i}@se.uol.edu.pk", cohorts=[cohort(a)]) for i in range(2)]
         targets = [(Status.UNDER_REVIEW, ""), (Status.REJECTED, "Not ours.")]
         results, barrier = [], threading.Barrier(2)
 

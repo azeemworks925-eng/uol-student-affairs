@@ -65,12 +65,12 @@ class ListTests(StaffBase):
         return [row.name for row in self.client.get(self.url, query).context["page"]]
 
     def test_tabs_search_and_filters(self):
-        make_advisor("other@uol.edu.pk", full_name="Zainab Ali")
+        make_advisor("other@se.uol.edu.pk", full_name="Zainab Ali")
         self.assertEqual(self.names(), ["Test Advisor", "Zainab Ali"])
         self.assertEqual(self.names(q="zain"), ["Zainab Ali"])
         self.assertEqual(self.names(q="other@"), ["Zainab Ali"])
         self.assertEqual(self.names(tab="admins"), ["Head of Batch Advisors"])
-        User.objects.filter(email="other@uol.edu.pk").update(is_active=False)
+        User.objects.filter(email="other@se.uol.edu.pk").update(is_active=False)
         self.assertEqual(self.names(status="inactive"), ["Zainab Ali"])
 
     def test_stats_show_coverage(self):
@@ -93,8 +93,8 @@ class ListTests(StaffBase):
 
 class AddStaffTests(StaffBase):
     def test_add_advisor_with_cohorts(self):
-        response = self.add("new@uol.edu.pk", cohorts=[self.key(), self.key(section="other_section")])
-        user = User.objects.get(email="new@uol.edu.pk")
+        response = self.add("new@se.uol.edu.pk", cohorts=[self.key(), self.key(section="other_section")])
+        user = User.objects.get(email="new@se.uol.edu.pk")
         self.assertRedirects(response, self.detail(user))
         self.assertEqual(user.role, User.Role.BATCH_ADVISOR)
         self.assertFalse(user.has_usable_password())
@@ -120,12 +120,12 @@ class AddStaffTests(StaffBase):
 
     def test_inactive_cohort_can_not_be_chosen_and_nothing_is_created(self):
         Section.objects.filter(pk=self.a["other_section"].pk).update(is_active=False)
-        self.assertEqual(self.add("new@uol.edu.pk", cohorts=[self.key(section="other_section")]).status_code, 400)
-        self.assertFalse(User.objects.filter(email="new@uol.edu.pk").exists())
+        self.assertEqual(self.add("new@se.uol.edu.pk", cohorts=[self.key(section="other_section")]).status_code, 400)
+        self.assertFalse(User.objects.filter(email="new@se.uol.edu.pk").exists())
 
     def test_add_super_admin(self):
-        self.assertEqual(self.add("second@uol.edu.pk", role=User.Role.SUPER_ADMIN).status_code, 302)
-        user = User.objects.get(email="second@uol.edu.pk")
+        self.assertEqual(self.add("second@se.uol.edu.pk", role=User.Role.SUPER_ADMIN).status_code, 302)
+        user = User.objects.get(email="second@se.uol.edu.pk")
         self.assertTrue(user.is_super_admin and user.is_staff)
         self.assertEqual(user.advisor_assignments.count(), 0)
 
@@ -160,16 +160,16 @@ class AssignmentTests(StaffBase):
         self.assertFalse(AdvisorAssignment.objects.filter(pk=assignment.pk).exists())
 
     def test_removing_a_shared_cohort_does_not_warn(self):
-        make_advisor("other@uol.edu.pk", cohorts=[self.cohort])
+        make_advisor("other@se.uol.edu.pk", cohorts=[self.cohort])
         self.assertNotContains(self.remove(self.advisor.advisor_assignments.get()), "now has no active advisor")
 
     def test_only_active_other_advisors_count_as_cover(self):
-        other = make_advisor("other@uol.edu.pk", cohorts=[self.cohort])
+        other = make_advisor("other@se.uol.edu.pk", cohorts=[self.cohort])
         User.objects.filter(pk=other.pk).update(is_active=False)
         self.assertContains(self.remove(self.advisor.advisor_assignments.get()), "now has no active advisor")
 
     def test_another_advisors_assignment_can_not_be_removed_through_this_url(self):
-        other = make_advisor("other@uol.edu.pk", cohorts=[self.cohort])
+        other = make_advisor("other@se.uol.edu.pk", cohorts=[self.cohort])
         assignment = other.advisor_assignments.get()
         self.remove(assignment)
         self.assertTrue(AdvisorAssignment.objects.filter(pk=assignment.pk).exists())
@@ -195,7 +195,7 @@ class AccountTests(StaffBase):
         self.assertTrue(User.objects.get(pk=self.admin.pk).is_active)
 
     def test_a_super_admin_can_be_deactivated_when_another_is_active(self):
-        second = make_super_admin("second@uol.edu.pk")
+        second = make_super_admin("second@se.uol.edu.pk")
         self.assertEqual(self.set_active(second, False).status_code, 302)
         self.assertFalse(User.objects.get(pk=second.pk).is_active)
 

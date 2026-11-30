@@ -261,7 +261,7 @@ class NextComplaintTests(CompleteTestCase):
         self.assertContains(self.client.get(ADVISOR_LIST), f'href="{reverse("advisor_complaint_next")}"')
         self.client.force_login(self.admin)
         self.assertNotContains(self.client.get(ADMIN_LIST), "Next complaint")
-        self.client.force_login(make_advisor("lonely@uol.edu.pk"))
+        self.client.force_login(make_advisor("lonely@se.uol.edu.pk"))
         self.assertNotContains(self.client.get(ADVISOR_LIST), "Next complaint")
 
 
@@ -330,7 +330,7 @@ class AdvisorOverviewTests(CompleteTestCase):
 
     def test_cohort_without_complaints_and_other_cohorts(self):
         empty = cohort(self.academics, section="other_section")
-        advisor = make_advisor("two@uol.edu.pk", cohorts=[self.home, empty])
+        advisor = make_advisor("two@se.uol.edu.pk", cohorts=[self.home, empty])
         self.client.force_login(advisor)
         cards = {cohort_value(a.batch_id, a.semester_id, a.section_id): a.counts
                  for a in self.client.get(reverse("advisor_home")).context["assignments"]}

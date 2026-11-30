@@ -55,7 +55,7 @@ class RepresentationTestCase(TestCase):
         cls.other_cohort = Cohort(*(e.pk for e in cls.other))
         cls.admin = make_super_admin()
         cls.advisor = make_advisor(cohorts=[cls.home], full_name="Dr. Ayesha Rahman")
-        cls.outsider = make_advisor("otheradvisor@uol.edu.pk", cohorts=[cls.other], full_name="Other Advisor")
+        cls.outsider = make_advisor("otheradvisor@se.uol.edu.pk", cohorts=[cls.other], full_name="Other Advisor")
         cls.s = [student(cls.home, f"Home {i}") for i in range(5)]
         cls.away = student(cls.other, "Away Student")
 
@@ -293,7 +293,7 @@ class DeactivationTests(RepresentationTestCase):
         with self.assertRaises(ValidationError) as ctx:
             services.set_account_active(self.admin, False, actor=self.admin)
         self.assertEqual(ctx.exception.message_dict["is_active"], [services.LAST_SUPER_ADMIN])
-        second = make_super_admin("deputy@uol.edu.pk")
+        second = make_super_admin("deputy@se.uol.edu.pk")
         services.set_account_active(second, False, actor=self.admin)
         self.assertFalse(User.objects.get(pk=second.pk).is_active)
 

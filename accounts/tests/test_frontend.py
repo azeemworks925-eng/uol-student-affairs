@@ -152,7 +152,7 @@ class AdvisorHomeTests(TestCase):
     def setUpTestData(cls):
         cls.academics = make_academics()
         cls.advisor = make_advisor(cohorts=[cohort(cls.academics), cohort(cls.academics, section="other_section")])
-        cls.unassigned = make_advisor("advisor2@uol.edu.pk")
+        cls.unassigned = make_advisor("advisor2@se.uol.edu.pk")
 
     def test_sidebar_and_assigned_cohorts(self):
         self.client.force_login(self.advisor)

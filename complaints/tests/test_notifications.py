@@ -8,6 +8,7 @@ from django.db import IntegrityError, connections, transaction
 from django.test import TestCase, TransactionTestCase, skipUnlessDBFeature
 from django.urls import reverse
 
+from accounts.tests.helpers import restore_seed_department
 from complaints import services
 from complaints.models import Complaint, ComplaintCategory, ComplaintEvent
 from notifications.models import Notification
@@ -35,7 +36,7 @@ class ProducerTestCase(TestCase):
         cls.student = make_student(academics=cls.academics, full_name="Ali Khan")
         cls.classmate = make_student(OTHER_STUDENT_EMAIL, academics=cls.academics, full_name="Zara Ahmed")
         cls.advisor = make_advisor(cohorts=[cohort(cls.academics)], full_name="Dr. Ayesha Rahman")
-        cls.co_advisor = make_advisor("coadvisor@uol.edu.pk", cohorts=[cohort(cls.academics)], full_name="Mr. Bilal Shah")
+        cls.co_advisor = make_advisor("coadvisor@se.uol.edu.pk", cohorts=[cohort(cls.academics)], full_name="Mr. Bilal Shah")
         cls.admin = make_super_admin()
         cls.admin.full_name = "Head of Batch Advisors"
         cls.admin.save()
@@ -198,12 +199,15 @@ class TransactionTests(ProducerTestCase):
 class ConcurrentStatusNotificationTests(TransactionTestCase):
     """Two advisors act on the same stale page at once: one change, one notification (MySQL)."""
 
+    def setUp(self):
+        restore_seed_department()
+
     def test_only_one_notification_for_the_successful_change(self):
         a = make_academics()
         category = ComplaintCategory.objects.create(name="Race notifications", position=70)
         student = make_student(academics=a)
         complaint = submit(student, category)
-        advisors = [make_advisor(f"racer{i}@uol.edu.pk", cohorts=[cohort(a)]) for i in range(2)]
+        advisors = [make_advisor(f"racer{i}@se.uol.edu.pk", cohorts=[cohort(a)]) for i in range(2)]
         targets = [(Status.UNDER_REVIEW, ""), (Status.REJECTED, "Not ours.")]
         results, barrier = [], threading.Barrier(2)
 

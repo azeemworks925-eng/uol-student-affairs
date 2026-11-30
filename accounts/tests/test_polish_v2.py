@@ -188,7 +188,7 @@ class SignInMessageTests(TestCase):
         make_student(STUDENT_EMAIL, academics=a)
         make_advisor(cohorts=[cohort(a)])
         make_super_admin()
-        for email in (STUDENT_EMAIL, "advisor@uol.edu.pk", "head@uol.edu.pk"):
+        for email in (STUDENT_EMAIL, "advisor@se.uol.edu.pk", "head@se.uol.edu.pk"):
             with self.subTest(email=email):
                 self.client.logout()
                 response = google_sign_in(self.client, google_claims(email, sub=f"sub-{email}"))

@@ -32,7 +32,7 @@ class PagesTestCase(TestCase):
         cls.student = make_student(academics=cls.a, full_name="Ali Khan")
         cls.classmate = make_student("87654321@student.uol.edu.pk", academics=cls.a, cohort=cls.other, full_name="Zara Ahmed")
         cls.advisor = make_advisor(cohorts=[cls.home, cls.other], full_name="Dr. Ayesha Rahman")
-        cls.single = make_advisor("single@uol.edu.pk", cohorts=[cls.home], full_name="Mr. Bilal Shah")
+        cls.single = make_advisor("single@se.uol.edu.pk", cohorts=[cls.home], full_name="Mr. Bilal Shah")
         cls.admin = make_super_admin()
         cls.term = make_term()
         cls.mine = submit(cls.student, cls.categories["academic"], title="My complaint")

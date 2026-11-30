@@ -62,11 +62,11 @@ class UserAdminTests(AdminTestCase):
 
 class StaffProvisioningTests(AdminTestCase):
     def test_super_admin_creates_batch_advisor_without_password(self):
-        response = self.add_user(email="Teacher.Name@UOL.EDU.PK", full_name="Teacher Name", role=User.Role.BATCH_ADVISOR)
+        response = self.add_user(email="Teacher.Name@SE.UOL.EDU.PK", full_name="Teacher Name", role=User.Role.BATCH_ADVISOR)
 
         self.assertEqual(response.status_code, 302)
         advisor = User.objects.get(role=User.Role.BATCH_ADVISOR)
-        self.assertEqual(advisor.email, "teacher.name@uol.edu.pk")
+        self.assertEqual(advisor.email, "teacher.name@se.uol.edu.pk")
         self.assertEqual(advisor.full_name, "Teacher Name")
         self.assertFalse(advisor.has_usable_password())
         self.assertEqual((advisor.is_staff, advisor.is_superuser), (False, False))
@@ -89,7 +89,7 @@ class StaffProvisioningTests(AdminTestCase):
         advisor = make_advisor()
         self.client.post(
             reverse("admin:accounts_user_change", args=[advisor.pk]),
-            {"email": "other@uol.edu.pk", "role": User.Role.SUPER_ADMIN, "full_name": "Renamed", "is_active": "on",
+            {"email": "other@se.uol.edu.pk", "role": User.Role.SUPER_ADMIN, "full_name": "Renamed", "is_active": "on",
              **self.empty_inline()},
         )
         advisor.refresh_from_db()
