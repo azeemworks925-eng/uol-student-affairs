@@ -61,19 +61,22 @@ def _students_page(request, add_form=None, status=200):
         "status": choice(request, "status", people.STUDENT_STATUSES),
         "sort": choice(request, "sort", people.STUDENT_SORTS),
     }
-    shown = people.search_students(rows, current["q"])
-    shown = people.filter_students(shown, batch=current["batch"], semester=current["semester"],
-                                   section=current["section"], status=current["status"])
-    shown = people.sort_students(shown, current["sort"])
+    # Every filter but the status: the stat cards count within it (Polish v2 "Filters & reset").
+    narrowed = people.filter_students(people.search_students(rows, current["q"]), batch=current["batch"],
+                                      semester=current["semester"], section=current["section"])
+    shown = people.sort_students(people.filter_students(narrowed, status=current["status"]), current["sort"])
     page = Paginator(shown, PAGE_SIZE).get_page(request.GET.get("page"))
+    people.student_display(page.object_list)
     return render(request, "accounts/people/students.html", {
-        "stats": people.student_stats(rows),
+        "stats": people.student_stats(narrowed),
         "page": page,
         "total": len(rows),
         "current": current,
         "batches": batches, "semesters": semesters, "sections": sections,
         "statuses": people.STUDENT_STATUSES, "sorts": people.STUDENT_SORTS,
         "list_keys": STUDENT_KEYS,
+        "filter_specs": [("q", "Search", None), ("batch", "Batch", batches), ("semester", "Semester", semesters),
+                         ("section", "Section", sections), ("sort", "Sort", people.STUDENT_SORTS)],
         "search_hidden": [(key, current[key]) for key in ("batch", "semester", "section", "status", "sort") if current[key]],
         "has_filters": any(current.values()),
         "add_form": add_form or StudentAccountForm(),
@@ -115,6 +118,7 @@ def student_changes(request):
     return render(request, "accounts/people/student_changes.html", {
         "page": page, "current": current, "fields": fields, "list_keys": CHANGE_KEYS,
         "search_hidden": [("field", current["field"])] if current["field"] else [],
+        "filter_specs": [("q", "Search", None), ("field", "Field", fields)],
         "has_filters": any(current.values()),
     })
 

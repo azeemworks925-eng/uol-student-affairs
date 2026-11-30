@@ -1,0 +1,13 @@
+{% load ui %}{% comment %}
+  Profile history as a timeline (Polish v2 "People"): each audited change, newest first, with the
+  old value → the new value as pills. changes; show_student (the all-students page names the student).
+{% endcomment %}
+<ol class="sa-timeline">
+  {% for change in changes %}
+  <li class="sa-timeline-item sa-tl--status sa-tone--received">
+    <div class="sa-timeline-head"><span class="sa-timeline-title">{% if show_student %}<a href="{% url 'super_admin_student_detail' change.profile.user_id %}">{{ change.profile.user.get_full_name }}</a> · {% endif %}{{ change.field_label }}</span></div>
+    <p class="sa-timeline-meta"><time datetime="{{ change.changed_at|date:'c' }}" title="{{ change.changed_at|date:'j M Y, H:i' }}">{{ change.changed_at|ago }}</time> · {{ change.changed_by.get_full_name|default:"System" }}</p>
+    <p class="sa-citem-chips sa-change-values"><span class="sa-pill sa-tone--neutral"><s>{{ change.old_value|default:"(empty)" }}</s></span><span aria-hidden="true">→</span><span class="visually-hidden">changed to</span><span class="sa-pill sa-tone--resolved">{{ change.new_value|default:"(empty)" }}</span></p>
+  </li>
+  {% endfor %}
+</ol>

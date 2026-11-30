@@ -1,6 +1,6 @@
 {% load ui %}{% comment %}
   Content card (Pillio anatomy). Equal height in a grid; no coloured left border.
-  url: where the card and its ↗ go; icon; pastel (optional, default from the status tone);
+  url: where the card and its ↗ go; icon (or avatar: a person's name, shown as their pastel avatar); pastel (optional, default from the status tone);
   title (clamped to two lines); sub (optional sub line);
   status + status_label (+ optional domain), or tone + status_label: the status pill;
   progress (optional, 0..1): an animated progress bar;
@@ -9,7 +9,7 @@
 {% endcomment %}{% tone_for status domain tone as t %}
 <li class="sa-citem">
   <header class="sa-citem-head">
-    <span class="sa-icon-chip sa-tone--{{ pastel|default:t }}" aria-hidden="true"><svg class="sa-i" aria-hidden="true" focusable="false"><use href="#i-{{ icon|default:'file' }}"/></svg></span>
+    {% if avatar %}{% include "includes/ui/avatar.html" with name=avatar %}{% else %}<span class="sa-icon-chip sa-tone--{{ pastel|default:t }}" aria-hidden="true"><svg class="sa-i" aria-hidden="true" focusable="false"><use href="#i-{{ icon|default:'file' }}"/></svg></span>{% endif %}
     <h3 class="sa-citem-title"><a href="{{ url }}" class="sa-stretch">{{ title }}</a></h3>
     {% if status_label %}<span class="sa-status sa-tone--{{ t }}">{{ status_label }}</span>{% endif %}
   </header>

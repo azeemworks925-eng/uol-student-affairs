@@ -103,8 +103,10 @@ class AccountActiveForm(ReplacementMixin, AccessibleErrorsMixin, forms.Form):
 
 class StudentAccountForm(AccessibleErrorsMixin, forms.Form):
     full_name = forms.CharField(max_length=150, widget=forms.TextInput(attrs={"class": "form-control", "autocomplete": "off"}))
-    email = forms.EmailField(label="Student email", help_text="The eight-digit SAP ID at @student.uol.edu.pk.",
-                             widget=forms.EmailInput(attrs={"class": "form-control", "autocomplete": "off"}))
+    # The format is checked live in the dialog (static/js/app.js); the service checks it again.
+    email = forms.EmailField(label="Student email", widget=forms.EmailInput(attrs={
+        "class": "form-control", "autocomplete": "off", "placeholder": "12345678@student.uol.edu.pk",
+        "pattern": r"[0-9]{8}@student\.uol\.edu\.pk", "data-pattern-message": "Use the 8-digit SAP ID @student.uol.edu.pk."}))
 
 
 def active_cohort_choices():

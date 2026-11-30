@@ -56,8 +56,9 @@ def _staff_page(request, tab, add_form=None, status=200):
     }
     shown = people.sort_staff(people.filter_staff(rows, query=current["q"], status=current["status"]), current["sort"])
     page = Paginator(shown, PAGE_SIZE).get_page(request.GET.get("page"))
+    people.staff_display(page.object_list)
     return render(request, "accounts/people/staff.html", {
-        "tab": tab,
+        "tab": tab, "tabs": [("advisors", "Batch Advisors"), ("admins", "Super Admins")],
         "stats": [
             {"value": len(advisors), "label": "Batch Advisors", "icon": "users"},
             {"value": sum(1 for row in advisors if row.is_active), "label": "Active", "icon": "check", "tone": "resolved"},
@@ -73,6 +74,8 @@ def _staff_page(request, tab, add_form=None, status=200):
         "list_keys": STAFF_KEYS,
         "search_hidden": [("tab", tab)] + [(key, current[key]) for key in ("status", "sort") if current[key]],
         "has_filters": any(current.values()),
+        "filter_specs": [("q", "Search", None), ("status", "Status", people.STAFF_STATUSES),
+                         ("sort", "Sort", people.STAFF_SORTS)],
         "add_form": add_form or StaffCreateForm(initial={"role": role}),
         "open_add": add_form is not None or request.GET.get("new") == "1",
     }, status=status)

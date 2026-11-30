@@ -24,20 +24,9 @@
       </section>
 
       <section class="sa-card" aria-labelledby="history-title">
-        {% include "includes/ui/card_head.html" with title="Profile history" id="history-title" takeaway="Every change to this student's details, newest first." %}
-        {% if history %}
-        <ul class="sa-change-list">
-          {% for change in history %}
-          <li>
-            <span class="sa-change-field">{{ change.field_label }}</span>
-            <span class="sa-change-values"><span class="sa-muted">{{ change.old_value|default:"(empty)" }}</span> <span aria-hidden="true">→</span><span class="visually-hidden">changed to</span> {{ change.new_value|default:"(empty)" }}</span>
-            <span class="sa-change-meta">{{ change.changed_by.get_full_name|default:"System" }} · <time datetime="{{ change.changed_at|date:'c' }}">{{ change.changed_at|date:"j M Y, H:i" }}</time></span>
-          </li>
-          {% endfor %}
-        </ul>
-        {% else %}
-          {% include "includes/ui/empty.html" with title="No changes recorded." text="Edits to this student's details will appear here." icon="clock" %}
-        {% endif %}
+        {% include "includes/ui/card_head.html" with title="Profile history" id="history-title" %}
+        {% if history %}{% include "accounts/people/_change_timeline.html" with changes=history %}
+        {% else %}{% include "includes/ui/empty.html" with title="No changes yet" icon="clock" size="sm" %}{% endif %}
       </section>
     </div>
 

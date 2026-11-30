@@ -20,6 +20,7 @@ from meetings.models import Meeting, MeetingEvent
 from voice.models import Submission
 
 from . import identity
+from . import tones
 from .models import AdvisorAssignment, CohortRepresentation, User
 
 STUDENT_SORTS = [("", "Name"), ("sap", "SAP ID"), ("cohort", "Cohort"), ("newest", "Newest registered")]
@@ -74,13 +75,33 @@ def student_rows():
 
 
 def student_stats(rows):
+    """The stat cards, counted within the page's other filters; each sets the status filter."""
     active = sum(1 for row in rows if row.is_active)
     return [
         {"value": len(rows), "label": "Total", "icon": "users"},
-        {"value": active, "label": "Active", "icon": "check", "tone": "resolved"},
-        {"value": sum(1 for row in rows if row.post), "label": "CR/GR", "icon": "badge"},
-        {"value": len(rows) - active, "label": "Inactive", "icon": "clock"},
+        {"value": active, "label": "Active", "icon": "check", "tone": "resolved", "param": "status", "filter": "active"},
+        {"value": sum(1 for row in rows if row.post), "label": "CR/GR", "icon": "badge", "tone": "lavender",
+         "param": "status", "filter": "rep"},
+        {"value": len(rows) - active, "label": "Inactive", "icon": "clock", "tone": "neutral",
+         "param": "status", "filter": "inactive"},
     ]
+
+
+def student_display(rows):
+    """What a student row or card shows: SAP ID and class, the account state as a toned pill and
+    the CR/GR badge."""
+    for row in rows:
+        parts = [row.sap_id or "No SAP ID"]
+        if row.profile:
+            parts.append(f"{row.profile.section.name} · S{row.profile.semester.number}")
+        row.secondary = " · ".join(parts)
+        if row.profile is None:
+            row.state_label, row.tone = "Not registered", tones.REVIEW
+        else:
+            row.state_label = "Active" if row.is_active else "Inactive"
+            row.tone = tones.tone("active" if row.is_active else "inactive", "account")
+        row.chips = [{"label": row.post, "tone": "lavender", "icon": "badge"}] if row.post else []
+    return rows
 
 
 def search_students(rows, query):
@@ -170,6 +191,23 @@ def staff_rows(role):
     linked = set(SocialAccount.objects.filter(user__role=role).values_list("user_id", flat=True))
     return [StaffRow(user=user, name=user.get_full_name(), email=user.email, is_active=user.is_active,
                      cohorts=user.cohort_total, linked=user.pk in linked) for user in users]
+
+
+def staff_display(rows):
+    """What a staff row or card shows: the account state, a Google linked / Not linked pill and, for
+    Batch Advisors, one pill per assigned class ("DEMO-A · S4")."""
+    labels = {}
+    assignments = (AdvisorAssignment.objects.filter(advisor__in=[row.user for row in rows])
+                   .select_related("semester", "section").order_by())
+    for assignment in merge_sort(list(assignments), key=lambda a: (a.section.name, a.semester.number)):
+        labels.setdefault(assignment.advisor_id, []).append(f"{assignment.section.name} · S{assignment.semester.number}")
+    for row in rows:
+        row.state_label = "Active" if row.is_active else "Inactive"
+        row.tone = tones.tone("active" if row.is_active else "inactive", "account")
+        google = ({"label": "Google linked", "tone": "resolved", "icon": "google"} if row.linked
+                  else {"label": "Not linked", "tone": "neutral"})
+        row.chips = [google, *({"label": label, "tone": "sky"} for label in labels.get(row.user.pk, []))]
+    return rows
 
 
 def filter_staff(rows, *, query="", status=""):
