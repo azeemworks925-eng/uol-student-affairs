@@ -1,58 +1,53 @@
 {% extends "layouts/app.html" %}
-{# Month view: server-rendered from Python's calendar module, no JavaScript (DEC-328). #}
+{% load ui %}
+{% comment %}
+  Month view (Polish v2 "Meetings"), server-rendered from Python's calendar module: status-coloured
+  chips (dashed while not agreed), at most three a day then "+N more", today circled, and a day
+  popover that grows from the cell. Phones: a compact grid with dots, and the month's agenda.
+{% endcomment %}
 {% block title %}{{ month.title|date:"F Y" }} · Meetings · UOL Student Affairs{% endblock %}
 {% block crumb %}<li>{{ month.title|date:"F Y" }}</li>{% endblock %}
 {% block content %}
-<div class="sa-flow">
-  <header class="sa-page-header">
-    <div>
-      <h1 class="sa-page-title">{{ month.title|date:"F Y" }}</h1>
-      <p class="sa-page-subtitle">Confirmed meetings</p>
-    </div>
-    <div class="sa-page-actions">{% include "meetings/_view_switch.html" with active="month" %}</div>
-  </header>
-
-  <div class="sa-grid-2">
-    <section class="sa-card" aria-label="Month calendar">
-      <nav class="sa-cal-nav" aria-label="Change month">
-        <a class="btn btn-sa-secondary btn-sm" href="?month={{ month.previous }}" rel="prev">Previous</a>
-        <a class="btn btn-sa-secondary btn-sm" href="?month={{ month.next }}" rel="next">Next</a>
-      </nav>
-      <table class="sa-cal">
-        <thead><tr>{% for name in month.weekdays %}<th scope="col">{{ name }}</th>{% endfor %}</tr></thead>
-        <tbody>
-          {% for week in month.weeks %}
-          <tr>
-            {% for cell in week %}
-            <td class="{% if not cell.in_month %}is-muted{% endif %}{% if cell.is_today %} is-today{% endif %}{% if cell.is_selected %} is-selected{% endif %}">
-              {% if cell.in_month %}
-              <a href="?{{ cell.query }}"{% if cell.is_selected %} aria-current="date"{% endif %} aria-label="{{ cell.date|date:'j F' }}, {{ cell.count }} meeting{{ cell.count|pluralize }}">
-                <span class="num">{{ cell.date.day }}</span>
-                {% if cell.count %}<span class="sa-cal-count"><i aria-hidden="true"></i>{{ cell.count }}</span>{% endif %}
-              </a>
-              {% else %}
-              <span class="sa-cal-out"><span class="num">{{ cell.date.day }}</span></span>
-              {% endif %}
-            </td>
-            {% endfor %}
-          </tr>
+<div class="sa-page-flow">
+  {% if is_student %}{% include "includes/ui/banner.html" with title="Meetings" icon="calendar" pastel="mint" action_template="meetings/_request_action.html" %}{% else %}{% include "includes/ui/banner.html" with title="Meetings" icon="calendar" pastel="mint" %}{% endif %}
+  <section class="sa-card sa-cal-card" aria-labelledby="cal-title">
+    {% include "meetings/_cal_bar.html" with cal=month title=month.title|date:"F Y" unit="month" active="month" %}
+    <table class="sa-month">
+      <thead><tr>{% for name in month.weekdays %}<th scope="col">{{ name }}</th>{% endfor %}</tr></thead>
+      <tbody>
+        {% for week in month.weeks %}
+        <tr>
+          {% for cell in week %}
+          <td class="{% if not cell.in_month %}is-out{% endif %}{% if cell.is_today %} is-today{% endif %}">
+            {% if cell.meetings %}
+            <details class="sa-pop sa-month-day">
+              <summary class="sa-month-num" aria-label="{{ cell.date|date:'l j F' }}, {{ cell.meetings|length }} meeting{{ cell.meetings|pluralize }}">{{ cell.date.day }}</summary>
+              <div class="sa-pop-panel">
+                <p class="sa-label">{{ cell.date|date:"l j F" }}</p>
+                <ul class="sa-meeting-list">{% for meeting in cell.meetings %}{% include "includes/ui/meeting_row.html" with url_name=detail_url_name show_calendar=True %}{% endfor %}</ul>
+              </div>
+            </details>
+            <ul class="sa-month-chips" aria-hidden="true">
+              {% for meeting in cell.chips %}<li><a class="sa-chipm sa-tone--{{ meeting.tone }}{% if meeting.is_pending %} is-pending{% endif %}" href="{% url detail_url_name meeting.pk %}" tabindex="-1" title="{{ meeting.local_when|date:'H:i' }} · {{ meeting.with_name }} · {{ meeting.get_status_display }}"><b>{{ meeting.local_when|date:"H:i" }}</b> {{ meeting.with_name }}</a></li>{% endfor %}
+              {% if cell.more %}<li><button type="button" class="sa-month-more" data-open-day tabindex="-1">+{{ cell.more }} more</button></li>{% endif %}
+            </ul>
+            {% else %}<span class="sa-month-num">{{ cell.date.day }}</span>{% endif %}
+          </td>
           {% endfor %}
-        </tbody>
-      </table>
-    </section>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
 
-    <section class="sa-card" aria-labelledby="day-title">
-      <h2 class="sa-card-title mb-2" id="day-title">{% if month.selected %}{{ month.selected|date:"l j F" }}{% else %}Choose a day{% endif %}</h2>
-      {% if month.day_meetings %}
-      <ul class="sa-meeting-list">
-        {% for meeting in month.day_meetings %}{% include "includes/ui/meeting_row.html" with url_name=detail_url_name show_calendar=True %}{% endfor %}
-      </ul>
-      {% elif month.selected %}
-        {% include "includes/ui/empty.html" with title="No meetings on this day." icon="calendar" %}
-      {% else %}
-        {% include "includes/ui/empty.html" with title="Choose a day to see its meetings." icon="calendar" %}
-      {% endif %}
-    </section>
-  </div>
+  <section class="sa-card sa-agenda" aria-labelledby="agenda-title">
+    <h2 class="sa-card-title" id="agenda-title">{{ month.title|date:"F" }}</h2>
+    {% for day in month.agenda %}
+    <h3 class="sa-list-group-title">{{ day.date|date:"l j F" }}</h3>
+    <ul class="sa-meeting-list">{% for meeting in day.meetings %}{% include "includes/ui/meeting_row.html" with url_name=detail_url_name show_calendar=True %}{% endfor %}</ul>
+    {% empty %}
+    {% include "includes/ui/empty.html" with title="No meetings this month" icon="calendar" size="sm" %}
+    {% endfor %}
+  </section>
 </div>
 {% endblock %}

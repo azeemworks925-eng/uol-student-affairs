@@ -20,9 +20,17 @@ overlaps_with answers the question the portal needs: "which intervals overlap th
 the sweep, keeps the pairs containing the target, removes those intervals and sweeps again, until
 a sweep finds nothing new.
 
-Complexity (n = number of intervals, k = intervals overlapping the target):
+assign_lanes places a day's meetings side by side in the week view. It uses the same sort and
+sweep: walking in start order, it remembers the latest end of the current group of overlapping
+intervals. An interval starting at or after that end cannot overlap anything before it, so it
+starts a new group. Inside a group each interval takes the first lane that is free again (the
+lane's last interval has ended), or opens a new lane; every interval of the group is then drawn
+as one of that many columns.
+
+Complexity (n = number of intervals, k = intervals overlapping the target, L = lanes, L <= n):
 - find_overlaps: time O(n log n) (sort O(n log n) + sweep O(n)); space O(n).
 - overlaps_with: time O((k + 1) * n log n); space O(n).
+- assign_lanes: time O(n log n + n * L); space O(n).
 """
 
 from .sorting import merge_sort
@@ -70,3 +78,35 @@ def overlaps_with(target, intervals):
             return merge_sort(found, key=_start)
         found.extend(hits)
         remaining = [interval for interval in remaining if not _contains(hits, interval)]
+
+
+def assign_lanes(intervals):
+    """Side-by-side columns for overlapping intervals: [(interval, lane, lanes)] in start order.
+    `lane` is the interval's 1-based column and `lanes` the number of columns its overlapping
+    group needs (1 when it overlaps nothing). Raises ValueError if an interval does not end after
+    it starts."""
+    placed = []
+    group, lane_ends, group_end = [], [], None
+
+    def close_group():
+        for interval, lane in group:
+            placed.append((interval, lane, len(lane_ends)))
+
+    for current in merge_sort(intervals, key=_start):
+        if current[1] <= current[0]:
+            raise ValueError("An interval must end after it starts.")
+        if group and current[0] >= group_end:  # nothing earlier overlaps it: a new group
+            close_group()
+            group, lane_ends = [], []
+        free = [index for index, end in enumerate(lane_ends) if end <= current[0]]
+        if free:
+            lane = free[0]
+            lane_ends[lane] = current[1]
+        else:
+            lane = len(lane_ends)
+            lane_ends.append(current[1])
+        group.append((current, lane + 1))
+        group_end = current[1] if len(group) == 1 else max(group_end, current[1])
+    if group:
+        close_group()
+    return placed

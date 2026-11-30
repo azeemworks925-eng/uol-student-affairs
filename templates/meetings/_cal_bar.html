@@ -1,0 +1,14 @@
+{# The calendar's one view-control row: title, Today, ‹ ›, status pills (+ Reset) and Month · Week · List. cal: the month or week; active; title; unit ("month" or "week"). #}
+<div class="sa-cal-bar">
+  <h2 class="sa-card-title" id="cal-title">{{ title }}</h2>
+  <div class="sa-cal-move">
+    <a class="btn btn-sa-secondary btn-sm" href="{{ cal.today }}"{% if cal.is_current %} aria-current="date"{% endif %}>Today</a>
+    <a class="sa-iconbtn" href="{{ cal.previous }}" rel="prev" aria-label="Previous {{ unit }}"><svg class="sa-i sa-i--left" aria-hidden="true" focusable="false"><use href="#i-chevron"/></svg></a>
+    <a class="sa-iconbtn" href="{{ cal.next }}" rel="next" aria-label="Next {{ unit }}"><svg class="sa-i sa-i--right" aria-hidden="true" focusable="false"><use href="#i-chevron"/></svg></a>
+  </div>
+  <nav class="sa-cal-status" aria-label="Statuses shown">
+    {% for pill in cal.status.pills %}<a class="sa-pill sa-tone--{% if pill.on %}{{ pill.tone }}{% else %}neutral is-off{% endif %}" href="{{ pill.url }}" aria-pressed="{% if pill.on %}true{% else %}false{% endif %}">{{ pill.label }}</a>{% endfor %}
+    {% if cal.status.reset_url %}<a class="sa-pill sa-pill--reset sa-tone--accent" href="{{ cal.status.reset_url }}" data-reset-pill><svg class="sa-i" aria-hidden="true" focusable="false"><use href="#i-reset"/></svg>Reset · {{ cal.status.reset_count }}</a>{% endif %}
+  </nav>
+  {% include "meetings/_view_switch.html" %}
+</div>

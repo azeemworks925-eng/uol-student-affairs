@@ -428,12 +428,12 @@
     });
   });
 
-  // --- Meetings: List | Month | Week, remembered -----------------------------------------------
+  // --- Meetings: Month | Week | List, remembered; Month by default -----------------------------
   var switcher = document.querySelector("[data-meeting-views]");
   if (switcher) {
     var activeView = switcher.getAttribute("data-meeting-views");
-    var explicit = /[?&]view=list\b/.test(window.location.search);
-    var savedView = read("sa-meetings-view");
+    var explicit = /[?&]view=list/.test(window.location.search);
+    var savedView = read("sa-meetings-view") || "month";
     if (activeView === "list" && !explicit && !window.location.search && (savedView === "month" || savedView === "week")) {
       var target = switcher.querySelector('[data-view-name="' + savedView + '"]');
       if (target) window.location.replace(target.href);
@@ -441,6 +441,27 @@
       write("sa-meetings-view", activeView);
     }
   }
+  // Month: "+N more" opens the day's popover.
+  document.addEventListener("click", function (event) {
+    var more = event.target.closest("[data-open-day]");
+    if (!more) return;
+    event.stopPropagation();
+    var day = more.closest("td").querySelector("details");
+    if (day) { day.open = true; day.querySelector("summary").focus(); }
+  });
+  // Week: the "now" line in today's column, moved every minute.
+  each("[data-now]", function (line) {
+    var first = Number(line.getAttribute("data-first")), last = Number(line.getAttribute("data-last"));
+    function place() {
+      var now = new Date();
+      // The portal's times are Pakistan time (UTC+5, no daylight saving).
+      var minutes = ((now.getUTCHours() + 5) % 24) * 60 + now.getUTCMinutes();
+      line.hidden = minutes < first || minutes > last;
+      line.style.top = ((minutes - first) / (last - first)) * 100 + "%";
+    }
+    place();
+    window.setInterval(place, 60000);
+  });
 
   // --- Dialogs: native <dialog>; Esc and the backdrop close; focus moves in and back -----------
   var dialogOpener = null;

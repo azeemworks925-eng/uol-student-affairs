@@ -35,7 +35,7 @@
         {% elif viewer_is_advisor and meeting.is_confirmed and not meeting.has_started %}
         <div class="sa-daction-buttons"><button type="button" class="btn btn-sa-secondary" data-dialog-open="dialog-cancel">Cancel this meeting</button></div>
         {% endif %}
-        {% if meeting.calendar_url %}<a class="btn btn-sa-secondary" href="{{ meeting.calendar_url }}" target="_blank" rel="noopener noreferrer"><svg class="sa-i" aria-hidden="true" focusable="false"><use href="#i-calendar"/></svg>Add to Google Calendar</a>{% endif %}
+        {% if meeting.calendar_url %}<div class="sa-daction-buttons"><a class="btn btn-sa-secondary" href="{{ meeting.calendar_url }}" target="_blank" rel="noopener noreferrer"><svg class="sa-i" aria-hidden="true" focusable="false"><use href="#i-calendar"/></svg>Add to Google Calendar</a><a class="btn btn-sa-ghost" href="{{ meeting.ics_url }}" download><svg class="sa-i" aria-hidden="true" focusable="false"><use href="#i-calendar"/></svg>Download .ics</a></div>{% endif %}
       </section>
 
       <section class="sa-card sa-ddetails" aria-labelledby="details-title">

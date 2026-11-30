@@ -7,6 +7,7 @@ from datetime import date, datetime, time, timedelta
 from datetime import timezone as dt_timezone
 from urllib.parse import urlencode
 
+from django.db.models import Q
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.text import Truncator
@@ -14,7 +15,7 @@ from django.utils.text import Truncator
 from accounts import tones
 
 from complaints.presentation import HOME_UPDATE_LIMIT, StudentUpdate
-from dsa.intervals import overlaps_with
+from dsa.intervals import assign_lanes, overlaps_with
 from dsa.sorting import merge_sort
 from notifications.models import Notification
 from voice.presentation import student_home_updates as complaint_and_voice_updates
@@ -42,18 +43,53 @@ def _day_start(day):
 
 # --- Lists -----------------------------------------------------------------------------------
 
-def google_calendar_url(meeting, viewer):
-    """A prefilled "new event" link. The private reason is left out because the link goes to Google."""
+CALENDAR_DETAILS = "UOL Student Affairs meeting. The portal has the latest status."
+
+
+def calendar_title(meeting, viewer):
+    """"Meeting with <the other person>": the advisor for the student, the student for staff."""
     other = meeting.advisor if viewer.pk == meeting.student_id else meeting.student
-    start = meeting.starts_at.astimezone(dt_timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-    end = meeting.ends_at.astimezone(dt_timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    return f"Meeting with {other.get_full_name()}"
+
+
+def _utc(moment):
+    return moment.astimezone(dt_timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+
+
+def google_calendar_url(meeting, viewer):
+    """A prefilled Google Calendar "new event" link (option A: no Calendar API). The private
+    reason is left out because the link goes to Google."""
     return f"{GOOGLE_CALENDAR_URL}?" + urlencode({
         "action": "TEMPLATE",
-        "text": f"Meeting with {other.get_full_name()}",
-        "dates": f"{start}/{end}",
-        "details": "UOL Student Affairs meeting. The portal has the latest status.",
+        "text": calendar_title(meeting, viewer),
+        "dates": f"{_utc(meeting.starts_at)}/{_utc(meeting.ends_at)}",
+        "details": CALENDAR_DETAILS,
         "location": meeting.location,
     })
+
+
+def _ics_text(value):
+    """Escape a text value for an iCalendar file (RFC 5545, 3.3.11)."""
+    value = value.replace("\\", "\\\\").replace(";", "\\;").replace(",", "\\,")
+    return value.replace("\r\n", "\\n").replace("\n", "\\n")
+
+
+def ics_calendar(meeting, viewer, now=None):
+    """The meeting as a one-event .ics file, for any calendar app. Like the Google link, it leaves
+    the private reason out."""
+    lines = [
+        "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//UOL Student Affairs//Meetings//EN", "CALSCALE:GREGORIAN",
+        "METHOD:PUBLISH", "BEGIN:VEVENT",
+        f"UID:meeting-{meeting.pk}@uol-student-affairs",
+        f"DTSTAMP:{_utc(now or timezone.now())}",
+        f"DTSTART:{_utc(meeting.starts_at)}",
+        f"DTEND:{_utc(meeting.ends_at)}",
+        f"SUMMARY:{_ics_text(calendar_title(meeting, viewer))}",
+        f"LOCATION:{_ics_text(meeting.location)}",
+        f"DESCRIPTION:{_ics_text(CALENDAR_DETAILS)}",
+        "END:VEVENT", "END:VCALENDAR",
+    ]
+    return "\r\n".join(lines) + "\r\n"
 
 
 def decorate(meetings, viewer=None, now=None):
@@ -62,9 +98,11 @@ def decorate(meetings, viewer=None, now=None):
     for meeting in meetings:
         meeting.tone = STATUS_TONES[meeting.status]
         meeting.has_started = meeting.starts_at is not None and meeting.starts_at <= now
-        meeting.calendar_url = (
-            google_calendar_url(meeting, viewer) if viewer is not None and meeting.is_confirmed else ""
-        )
+        # Option A: both links go through permission-checked views (meetings.views.meeting_google_calendar
+        # and meeting_ics), which 404 for anyone who may not see the meeting.
+        has_links = viewer is not None and meeting.is_confirmed
+        meeting.calendar_url = reverse("meeting_google_calendar", args=[meeting.pk]) if has_links else ""
+        meeting.ics_url = reverse("meeting_ics", args=[meeting.pk]) if has_links else ""
     return meetings
 
 
@@ -137,7 +175,54 @@ def overlap_token(starts_at, duration):
     return f"{starts_at:%Y%m%d%H%M}-{duration}"
 
 
-# --- Month view ------------------------------------------------------------------------------
+# --- Calendar: month and week (Polish v2 "Meetings") ------------------------------------------
+
+# The status pills above the calendar. Declined and Cancelled are hidden until switched on.
+CALENDAR_STATUSES = (Status.REQUESTED, Status.TIME_SUGGESTED, Status.CONFIRMED, Status.DECLINED, Status.CANCELLED)
+DEFAULT_SHOWN = (Status.REQUESTED, Status.TIME_SUGGESTED, Status.CONFIRMED)
+PENDING = (Status.REQUESTED, Status.TIME_SUGGESTED)  # drawn dashed: not agreed yet
+CHIP_LIMIT = 3  # chips in one month cell; the rest are "+N more"
+
+
+def parse_shown(value):
+    """The statuses shown, from "?show=requested,confirmed". Missing or invalid: the default."""
+    chosen = [status for status in CALENDAR_STATUSES if status in (value or "").split(",")]
+    return tuple(chosen) or DEFAULT_SHOWN
+
+
+def _calendar_query(position, shown):
+    """The query of a calendar link, for example "?month=2026-12&show=confirmed,declined".
+    `show` is left out when it is the default."""
+    params = dict(position)
+    if set(shown) != set(DEFAULT_SHOWN):
+        params["show"] = ",".join(shown)
+    return f"?{urlencode(params)}" if params else "?"
+
+
+def status_pills(position, shown):
+    """One toggle pill per status (on: in its colour), each a link that switches it on or off,
+    and the Reset link when the choice is not the default."""
+    pills = []
+    for status in CALENDAR_STATUSES:
+        toggled = tuple(s for s in CALENDAR_STATUSES if (s in shown) != (s == status))
+        pills.append({"label": Status(status).label, "tone": STATUS_TONES[status], "on": status in shown,
+                      "url": _calendar_query(position, toggled or DEFAULT_SHOWN)})
+    changed = len(set(shown) ^ set(DEFAULT_SHOWN))  # statuses switched away from the default
+    return {"pills": pills, "reset_url": _calendar_query(position, DEFAULT_SHOWN) if changed else "", "reset_count": changed}
+
+
+def _in_range(visible, first, end, shown):
+    """Shown meetings whose agreed time (or, for a request, the preferred time) is in [first, end)."""
+    agreed = Q(starts_at__gte=_day_start(first), starts_at__lt=_day_start(end))
+    preferred = Q(starts_at__isnull=True, preferred_at__gte=_day_start(first), preferred_at__lt=_day_start(end))
+    return list(visible.filter(agreed | preferred, status__in=shown).select_related("student", "advisor").order_by())
+
+
+def _chip(meeting):
+    meeting.is_pending = meeting.status in PENDING
+    meeting.local_when = timezone.localtime(meeting.when)
+    return meeting
+
 
 def parse_month(value, today):
     """(year, month) from "YYYY-MM". Anything invalid means the current month."""
@@ -154,67 +239,46 @@ def _shift(year, month, step):
     return index // 12, index % 12 + 1
 
 
-def _selected_day(value, year, month, today):
-    try:
-        day = date.fromisoformat(value or "")
-    except ValueError:
-        day = today
-    if (day.year, day.month) != (year, month):
-        return today if (today.year, today.month) == (year, month) else None
-    return day
-
-
-def build_month(visible, month_value, day_value, viewer=None):
-    """The month grid: Confirmed meetings only, one row per week, Monday first."""
+def build_month(visible, month_value, show_value, viewer=None, *, for_student=False):
+    """The month grid (Python's calendar module, Monday first): status-coloured chips per day,
+    at most CHIP_LIMIT then "+N more", today circled, and the month's agenda for phones."""
     today = timezone.localdate()
     year, month = parse_month(month_value, today)
+    shown = parse_shown(show_value)
     weeks = calendar.Calendar(firstweekday=0).monthdatescalendar(year, month)
     first, last = weeks[0][0], weeks[-1][-1]
-    rows = list(visible.filter(
-        status=Status.CONFIRMED, starts_at__gte=_day_start(first), starts_at__lt=_day_start(last + timedelta(days=1)),
-    ).order_by())
+    meetings = by_start(_in_range(visible, first, last + timedelta(days=1), shown))
+    decorate(meetings, viewer)
+    list_display(meetings, for_student=for_student)
     by_day = {}
-    for meeting in by_start(rows):
-        by_day.setdefault(timezone.localtime(meeting.starts_at).date(), []).append(meeting)
+    for meeting in meetings:
+        by_day.setdefault(timezone.localtime(meeting.when).date(), []).append(_chip(meeting))
 
+    grid = [[{
+        "date": day, "in_month": day.month == month, "is_today": day == today,
+        "meetings": by_day.get(day, []), "chips": by_day.get(day, [])[:CHIP_LIMIT],
+        "more": max(0, len(by_day.get(day, [])) - CHIP_LIMIT),
+    } for day in week] for week in weeks]
     current = f"{year:04d}-{month:02d}"
-    selected = _selected_day(day_value, year, month, today)
-    grid = []
-    for week in weeks:
-        cells = []
-        for day in week:
-            count = len(by_day.get(day, ()))
-            cells.append({
-                "date": day,
-                "in_month": day.month == month,
-                "is_today": day == today,
-                "is_selected": day == selected,
-                "count": count,
-                "query": urlencode({"month": current, "day": day.isoformat()}),
-            })
-        grid.append(cells)
-    day_meetings = by_day.get(selected, []) if selected else []
-    decorate(day_meetings, viewer)
-    previous_year, previous_month = _shift(year, month, -1)
-    next_year, next_month = _shift(year, month, 1)
+    previous, following = _shift(year, month, -1), _shift(year, month, 1)
     return {
         "title": date(year, month, 1),
         "weekdays": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
         "weeks": grid,
-        "selected": selected,
-        "day_meetings": day_meetings,
-        "previous": f"{previous_year:04d}-{previous_month:02d}",
-        "next": f"{next_year:04d}-{next_month:02d}",
+        "agenda": [{"date": day, "meetings": items} for day, items in sorted(by_day.items()) if day.month == month],
+        "previous": _calendar_query({"month": f"{previous[0]:04d}-{previous[1]:02d}"}, shown),
+        "next": _calendar_query({"month": f"{following[0]:04d}-{following[1]:02d}"}, shown),
+        "today": _calendar_query({}, shown),
+        "is_current": (year, month) == (today.year, today.month),
+        "status": status_pills({"month": current}, shown),
     }
 
-
-# --- Week view -------------------------------------------------------------------------------
 
 WEEK_PATTERN = re.compile(r"(\d{4})-W(\d{2})")
 DAY_START, DAY_END = 8 * 60, 18 * 60  # 08:00 to 18:00, extended to fit
 GRID_MINUTES = 5  # one CSS grid row
 SLOT_MINUTES = 30  # one labelled time row
-WEEK_STATUSES = (Status.CONFIRMED, Status.TIME_SUGGESTED)  # the meetings that hold a time
+REQUEST_MINUTES = 30  # a request has no length yet: drawn as half an hour at the preferred time
 
 
 def iso_week(day):
@@ -238,59 +302,25 @@ def _minutes(moment):
     return local.hour * 60 + local.minute
 
 
-def _place_in_lanes(items):
-    """Side-by-side lanes for meetings that overlap on one day (first free lane, by start)."""
-    cluster, cluster_end, lane_ends = [], -1, []
-
-    def close():
-        for item in cluster:
-            item["lanes"] = len(lane_ends)
-
-    for item in items:
-        if cluster and item["start"] >= cluster_end:
-            close()
-            cluster, lane_ends = [], []
-        lane = next((i for i, end in enumerate(lane_ends) if end <= item["start"]), None)
-        if lane is None:
-            lane = len(lane_ends)
-            lane_ends.append(item["end"])
-        else:
-            lane_ends[lane] = item["end"]
-        item["lane"] = lane + 1
-        cluster.append(item)
-        cluster_end = max(cluster_end, item["end"]) if len(cluster) > 1 else item["end"]
-    if cluster:
-        close()
-
-
-def build_week(visible, week_value, day_value, viewer=None):
-    """Monday to Sunday with half-hour rows. Each meeting is placed by start time and sized by duration."""
+def build_week(visible, week_value, day_value, show_value, viewer=None, *, for_student=False):
+    """Monday to Sunday with half-hour rows. Each meeting is placed by its start and sized by its
+    length; overlapping meetings sit side by side (dsa.intervals.assign_lanes)."""
     today = timezone.localdate()
     monday = parse_week(week_value, today)
+    shown = parse_shown(show_value)
     days = [monday + timedelta(days=offset) for offset in range(7)]
-    rows = list(visible.filter(
-        status__in=WEEK_STATUSES, starts_at__gte=_day_start(days[0]), starts_at__lt=_day_start(days[-1] + timedelta(days=1)),
-    ).order_by())
-    meetings = by_start(rows)
+    meetings = by_start(_in_range(visible, days[0], days[-1] + timedelta(days=1), shown))
     decorate(meetings, viewer)
+    list_display(meetings, for_student=for_student)
 
     first, last = DAY_START, DAY_END
-    for meeting in meetings:
-        start = _minutes(meeting.starts_at)
-        first = min(first, start - start % SLOT_MINUTES)
-        end = min(start + meeting.duration_minutes, 24 * 60)
-        last = max(last, end + (-end % SLOT_MINUTES))
-
     by_day = {day: [] for day in days}
     for meeting in meetings:
-        start = _minutes(meeting.starts_at)
-        end = min(start + meeting.duration_minutes, 24 * 60)
-        by_day[timezone.localtime(meeting.starts_at).date()].append({
-            "meeting": meeting, "start": start, "end": end,
-            "row": (start - first) // GRID_MINUTES + 1,
-            "span": max(1, -((start - end) // GRID_MINUTES)),
-            "lane": 1, "lanes": 1,
-        })
+        start = _minutes(meeting.when)
+        end = min(start + (meeting.duration_minutes or REQUEST_MINUTES), 24 * 60)
+        first = min(first, start - start % SLOT_MINUTES)
+        last = max(last, end + (-end % SLOT_MINUTES))
+        by_day[timezone.localtime(meeting.when).date()].append((start, end, _chip(meeting)))
     try:
         selected = date.fromisoformat(day_value or "")
     except ValueError:
@@ -301,26 +331,28 @@ def build_week(visible, week_value, day_value, viewer=None):
     current = iso_week(monday)
     columns = []
     for day in days:
-        items = by_day[day]
-        _place_in_lanes(items)
-        for item in items:
-            item["compact"] = item["lanes"] > 1 or item["span"] < SLOT_MINUTES // GRID_MINUTES
+        items = []
+        for (start, end, meeting), lane, lanes in assign_lanes(by_day[day]):
+            span = max(1, -((start - end) // GRID_MINUTES))
+            items.append({"meeting": meeting, "row": (start - first) // GRID_MINUTES + 1, "span": span,
+                          "lane": lane, "lanes": lanes, "compact": lanes > 1 or span < SLOT_MINUTES // GRID_MINUTES})
         columns.append({
             "date": day, "items": items, "is_today": day == today, "is_selected": day == selected,
             "lanes": max((item["lanes"] for item in items), default=1),
-            "query": urlencode({"week": current, "day": day.isoformat()}),
+            "query": _calendar_query({"week": current, "day": day.isoformat()}, shown),
         })
-    slot_rows = (SLOT_MINUTES // GRID_MINUTES)
-    slots = [{"label": f"{minute // 60:02d}:{minute % 60:02d}", "row": (minute - first) // GRID_MINUTES + 1, "span": slot_rows}
-             for minute in range(first, last, SLOT_MINUTES)]
+    slots = [{"label": f"{minute // 60:02d}:{minute % 60:02d}", "row": (minute - first) // GRID_MINUTES + 1,
+              "span": SLOT_MINUTES // GRID_MINUTES} for minute in range(first, last, SLOT_MINUTES)]
     return {
         "monday": monday, "sunday": days[-1], "days": columns, "slots": slots,
-        "rows": (last - first) // GRID_MINUTES,
-        "week": current,
-        "previous": iso_week(monday - timedelta(days=7)),
-        "next": iso_week(monday + timedelta(days=7)),
-        "this_week": iso_week(today),
+        "title": f"{monday.day} {monday:%b} – {days[-1].day} {days[-1]:%b %Y}",
+        "rows": (last - first) // GRID_MINUTES, "first_minute": first, "last_minute": last,
+        "previous": _calendar_query({"week": iso_week(monday - timedelta(days=7))}, shown),
+        "next": _calendar_query({"week": iso_week(monday + timedelta(days=7))}, shown),
+        "today": _calendar_query({}, shown),
+        "is_current": monday <= today <= days[-1],
         "has_meetings": bool(meetings),
+        "status": status_pills({"week": current}, shown),
     }
 
 
