@@ -29,10 +29,16 @@ Every V1 module is merged into `main`:
 | P1 Foundation | Tokens and dark mode first pass, all Inter, status colour map, shell, motion system, shared components, toasts, theme toggle, `/dev/ui/` gallery (DEBUG only) | Done (DEC-332 to DEC-338) |
 | P2a Pages | Homes for all four roles (Tier 1 hero + bento), every list page, every detail page, page naming, Overview heatmap and small-cohort suppression removed | Done (DEC-339, DEC-340) |
 | P2b Pages | Forms (one pattern, live duplicate check), meetings Month / Week calendar, Google Calendar option A, People, CR/GR management, Configuration, static cache-busting, "class" wording | Done (DEC-341 to DEC-346) |
-| P3 Doodles + auth | Doodle set into the slots P1 and P2 left (including the form tips and success-moment slots), auth page family | Next |
-| P4 Logic | Global search typeahead, role switcher (if safe), gender field, CR/GR picker, demo-data cleanup (suppression removal moved to P2a) | Not started |
+| P3a Public home + auth | Teacher feedback recorded (DEC-347, DEC-348); scrolling public home page at `/`; split-screen sign-in page; one compact card for every other auth page; 400 / 403 / 404 / 500 error pages | In progress |
+| P4a Staff sign-in | Staff sign-in by university email `<name>@<code>.uol.edu.pk`, Department rows, invite-only staff, display names (DEC-348) | Next |
+| P4b, P4c Logic | Gender field (P4b, with registration and complete-your-profile), GR rule, Swap CR and GR removal, CR/GR picker, global search typeahead, role switcher (if safe), demo-data cleanup; the split between P4b and P4c beyond gender is decided when P4b starts | Not started |
+| P3b Doodles + moments | The doodle set into every empty slot P1, P2 and P3a left (auth, error pages, form tips, banners, detail heroes, empty states), success moments and the loading plane | Not started |
+| CSS consolidation | `static/css/app.css` into one layer (see Known limitations) | Not started |
+| Final QA | Full pass of every page, every role, light and dark, before the final submission | Not started |
 
-Notes for P3 from the P2b visual check: the empty doodle slots (form tips card, banners,
+Order from 30 Nov (teacher feedback after the 26 Nov demo): **P3a → P4a → P4b → P4c → P3b → CSS consolidation → final QA.**
+
+Notes for P3b from the P2b visual check: the empty doodle slots (form tips card, banners,
 detail heroes, success moment) are sized but blank; on phones the status tabs scroll sideways
 when they do not fit, which is intended. Swap CR and GR is still on the CR/GR page (its removal
 is P4).
