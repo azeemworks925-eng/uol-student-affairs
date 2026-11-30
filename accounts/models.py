@@ -136,6 +136,10 @@ class StudentProfile(models.Model):
 
     DEFAULT_DEPARTMENT = "Software Engineering"
 
+    class Gender(models.TextChoices):
+        MALE = "male", "Male"
+        FEMALE = "female", "Female"
+
     user = models.OneToOneField(
         settings.AUTH_USER_MODEL,
         on_delete=models.PROTECT,
@@ -148,6 +152,10 @@ class StudentProfile(models.Model):
     batch = models.ForeignKey("academics.Batch", on_delete=models.PROTECT, related_name="students")
     semester = models.ForeignKey("academics.Semester", on_delete=models.PROTECT, related_name="students")
     section = models.ForeignKey("academics.Section", on_delete=models.PROTECT, related_name="students")
+    # Polish v2 P4b (DEC-351): blank only for students registered before it existed; they are
+    # asked for it at their next sign-in. Seen only by the student, the Super Admin and the
+    # Batch Advisors of the student's exact class. A GR must be Female.
+    gender = models.CharField(max_length=6, choices=Gender.choices, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
