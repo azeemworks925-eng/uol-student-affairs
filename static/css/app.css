@@ -1796,6 +1796,7 @@ summary.sa-month-num:hover { background: var(--surface); }
 .sa-agenda .sa-list-group-title { margin: var(--s-2) 0 0; }
 .sa-week-day { position: relative; }
 .sa-week-item.is-pending { color: var(--t-ink); }
+.sa-week-item .sa-wk-name { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .sa-week-now { position: absolute; left: 0; right: 0; z-index: 2; border-top: 2px solid var(--rose-solid); pointer-events: none; }
 .sa-week-now::before { content: ""; position: absolute; left: -4px; top: -5px; width: 8px; height: 8px; border-radius: 50%; background: var(--rose-solid); }
 @media (max-width: 767.98px) {
