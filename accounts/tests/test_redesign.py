@@ -79,7 +79,8 @@ class ShellTests(RedesignTestCase):
             self.student: ["Home", "Complaints", "Student Voice", "Meetings"],
             self.advisor: ["Overview", "Complaints", "Collective Issues", "Student Voice", "Meetings", "Representatives"],
             self.admin: ["Overview", "Complaints", "Collective Issues", "Student Voice", "Meetings", "Students", "Staff",
-                         "CR/GR Management", "Academic Structure", "Academic Terms", "Complaint Categories"],
+                         "CR/GR Management", "Academic Structure", "Academic Terms", "Complaint Categories",
+                         "Departments"],
         }
         for user, home in self.users():
             with self.subTest(role=user.role):

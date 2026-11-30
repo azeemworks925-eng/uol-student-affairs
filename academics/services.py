@@ -20,7 +20,7 @@ the IntegrityError is caught here, and CurrentTermConflict is raised for the cal
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
 
-from .models import AcademicTerm, Batch, Section, Semester
+from .models import AcademicTerm, Batch, Department, Section, Semester
 
 
 class CurrentTermConflict(Exception):
@@ -190,4 +190,64 @@ def update_term(term, *, name, start_date, end_date):
             fresh.save()
     except IntegrityError as error:
         raise ValidationError({"name": TERM_EXISTS}) from error
+    return fresh
+
+
+# ---------------------------------------------------------------------------------------------
+# Departments (DEC-348). Created, renamed and (de)activated by the Super Admin; never deleted,
+# and the code never changes. A department with active staff accounts can't be deactivated.
+# ---------------------------------------------------------------------------------------------
+
+CODE_TAKEN_MESSAGE = "A department with this code already exists."
+
+
+def active_staff_count(department):
+    """Active staff accounts whose email is in this department (<name>@<code>.uol.edu.pk)."""
+    from accounts.models import User  # accounts imports academics, so not at the top
+
+    return User.objects.filter(role__in=User.STAFF_ROLES, is_active=True,
+                               email__endswith=f"@{department.email_domain}").count()
+
+
+def staff_lockout_message(department, count):
+    noun = "account" if count == 1 else "accounts"
+    return (f"{department.name} has {count} active staff {noun} signing in with @{department.email_domain}. "
+            "Deactivate them first, so nobody is locked out.")
+
+
+@transaction.atomic
+def create_department(code, name):
+    department = Department(code=(code or "").strip().lower(), name=" ".join((name or "").split()))
+    department.full_clean()
+    try:
+        with transaction.atomic():
+            department.save()
+    except IntegrityError as error:  # the same code saved at the same moment
+        raise ValidationError({"code": CODE_TAKEN_MESSAGE}) from error
+    return department
+
+
+@transaction.atomic
+def rename_department(department, name):
+    fresh = Department.objects.select_for_update().get(pk=department.pk)
+    fresh.name = " ".join((name or "").split())
+    fresh.full_clean()
+    fresh.save(update_fields=["name"])
+    department.name = fresh.name
+    return fresh
+
+
+@transaction.atomic
+def set_department_active(department, active):
+    """Deactivating is refused while the department has active staff accounts: they could no
+    longer sign in, and that may include the Super Admin doing it."""
+    fresh = Department.objects.select_for_update().get(pk=department.pk)
+    if not active and fresh.is_active:
+        count = active_staff_count(fresh)
+        if count:
+            raise ValidationError(staff_lockout_message(fresh, count))
+    if fresh.is_active != active:
+        fresh.is_active = active
+        fresh.save(update_fields=["is_active"])
+    department.is_active = fresh.is_active
     return fresh

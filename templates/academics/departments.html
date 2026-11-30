@@ -1,0 +1,67 @@
+{% extends "layouts/app.html" %}
+{% load ui assets %}
+{# Departments (DEC-348), built like Complaint Categories: one card of rows, an Add dialog (code + name), Edit (name only) and an active toggle. Staff sign in as name@<code>.uol.edu.pk. No delete control by design. #}
+{% block title %}Departments · UOL Student Affairs{% endblock %}
+{% block content %}
+<div class="sa-page-flow">
+  {% include "includes/ui/banner.html" with title="Departments" subtitle="Staff sign in with their department email." icon="building" pastel="sky" action_template="academics/_department_add_action.html" %}
+
+  <section class="sa-card" aria-labelledby="departments-title">
+    <header class="sa-card-head">
+      <div class="sa-card-titles"><h2 class="sa-card-title" id="departments-title">Departments</h2></div>
+      {% include "includes/ui/pill.html" with label=active_total|stringformat:"s"|add:" active" tone="accent" tip="Only active departments' emails can sign in as staff" %}
+    </header>
+    {% if rows %}
+    <ul class="sa-cat-list">
+      {% for row in rows %}{% with department=row.department %}
+      <li class="sa-cat-row{% if not department.is_active %} is-inactive{% endif %}" id="department-{{ department.pk }}">
+        <div class="sa-cat-main">
+          <span class="sa-cat-name">{{ department.name }}</span>
+          {% include "complaints/categories/_state.html" with active=department.is_active %}
+          <span class="sa-pill sa-tone--neutral">{{ row.staff }} active staff</span>
+          <span class="sa-cat-meta">name@{{ department.email_domain }}</span>
+        </div>
+        <div class="sa-cat-actions">
+          <button type="button" class="sa-iconbtn" data-dialog-open="dialog-edit-department-{{ department.pk }}" data-tip="Edit" aria-label="Edit {{ department.name }}"><svg class="sa-i" aria-hidden="true" focusable="false"><use href="#i-edit"/></svg></button>
+          <form method="post" action="{% url 'super_admin_department_active' department.pk %}">{% csrf_token %}
+            <input type="hidden" name="active" value="{% if department.is_active %}0{% else %}1{% endif %}">
+            <button type="submit" class="btn btn-sa-secondary btn-sm" aria-label="{% if department.is_active %}Deactivate{% else %}Activate{% endif %} {{ department.name }}">{% if department.is_active %}Deactivate{% else %}Activate{% endif %}</button>
+          </form>
+        </div>
+
+        <dialog class="sa-dialog" id="dialog-edit-department-{{ department.pk }}" aria-labelledby="edit-department-{{ department.pk }}"{% if row.open %} data-open-on-load{% endif %}>
+          <div class="sa-dialog-body">
+            {% include "includes/ui/dialog_head.html" with title="Edit department" id="edit-department-"|add:department.code icon="building" tone="sky" %}
+            <form method="post" action="{% url 'super_admin_department_edit' department.pk %}" novalidate data-form>
+              {% csrf_token %}
+              {% if row.form.non_field_errors %}<div class="sa-message sa-message--error mb-3" role="alert">{{ row.form.non_field_errors|join:" " }}</div>{% endif %}
+              <p class="sa-small sa-muted">Code <b>{{ department.code }}</b> · name@{{ department.email_domain }}. The code can't be changed.</p>
+              {% include "includes/form_field.html" with field=row.form.name %}
+              <div class="sa-form-actions"><button type="submit" class="btn btn-sa-primary" data-requires-valid>Save</button><button type="button" class="btn btn-sa-ghost" data-dialog-close>Cancel</button></div>
+            </form>
+          </div>
+        </dialog>
+      </li>
+      {% endwith %}{% endfor %}
+    </ul>
+    <p class="sa-small sa-muted mb-0 mt-3">A department with active staff can't be deactivated. Deactivate its staff first.</p>
+    {% else %}
+      {% include "includes/ui/empty.html" with title="No departments yet" icon="building" %}
+    {% endif %}
+  </section>
+</div>
+
+<dialog class="sa-dialog" id="dialog-add-department" aria-labelledby="add-department-title"{% if add_open %} data-open-on-load{% endif %}>
+  <div class="sa-dialog-body">
+    {% include "includes/ui/dialog_head.html" with title="Add department" id="add-department-title" icon="building" tone="sky" %}
+    <form method="post" action="{% url 'super_admin_department_add' %}" novalidate data-once-submit data-form>
+      {% csrf_token %}
+      {% if add_form.non_field_errors %}<div class="sa-message sa-message--error mb-3" role="alert">{{ add_form.non_field_errors|join:" " }}</div>{% endif %}
+      {% include "includes/form_field.html" with field=add_form.code %}
+      {% include "includes/form_field.html" with field=add_form.name %}
+      <div class="sa-form-actions"><button type="submit" class="btn btn-sa-primary" data-requires-valid data-submit-label="Adding…">Add department</button><button type="button" class="btn btn-sa-ghost" data-dialog-close>Cancel</button></div>
+    </form>
+  </div>
+</dialog>
+{% endblock %}
+{% block scripts %}<script src="{% versioned 'js/complaints.js' %}" defer></script>{% endblock %}
