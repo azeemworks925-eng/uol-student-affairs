@@ -32,6 +32,7 @@ def registration_data(academics):
         "batch": academics["batch"].pk,
         "semester": academics["semester"].pk,
         "section": academics["section"].pk,
+        "gender": "female",
     }
 
 

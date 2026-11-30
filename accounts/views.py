@@ -18,7 +18,7 @@ from issues.presentation import section_board
 from meetings.presentation import student_home_updates
 
 from .dashboards import advisor_dashboard, student_dashboard, super_admin_dashboard
-from .forms import StudentRegistrationForm
+from .forms import GenderForm, StudentRegistrationForm
 from .identity import department_for_email, extract_sap_id, inactive_department_for_email
 from .models import StudentProfile, User
 from .people_forms import NameForm
@@ -26,7 +26,7 @@ from .people_views import apply_service_error
 from .permissions import batch_advisor_required, student_required, super_admin_required
 from .presentation import hello, personal_summary
 from .search import quick_search
-from .services import AlreadyRegistered, register_student, set_account_name
+from .services import AlreadyRegistered, register_student, set_account_name, set_student_gender
 
 ROLE_HOME_URL_NAMES = {
     User.Role.STUDENT: "student_home",
@@ -67,6 +67,27 @@ def student_register(request):
                           {"form": form, "sap_id": extract_sap_id(request.user.email)}, status=400)
         return redirect("home")
     return render(request, "accounts/register.html", {"form": form, "sap_id": extract_sap_id(request.user.email)})
+
+
+@student_required
+@require_http_methods(["GET", "POST"])
+def student_complete_profile(request):
+    """Complete your profile (P4b, DEC-351): the gender a student registered before P4b still
+    owes. The middleware sends them here before any other student page; once set, it's gone."""
+    profile = StudentProfile.objects.filter(user=request.user).first()
+    if profile is None:
+        return redirect("student_register")
+    if profile.gender:
+        return redirect("home")
+    form = GenderForm(request.POST if request.method == "POST" else None)
+    if request.method == "POST" and form.is_valid():
+        try:
+            set_student_gender(profile, form.cleaned_data["gender"], actor=request.user)
+        except ValidationError as error:
+            apply_service_error(form, error)
+        else:
+            return redirect("home")
+    return render(request, "accounts/complete_profile.html", {"form": form}, status=400 if form.errors else 200)
 
 
 @student_required

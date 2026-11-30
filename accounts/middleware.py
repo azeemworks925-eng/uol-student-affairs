@@ -6,8 +6,8 @@ from django.urls import reverse
 
 from .models import StudentProfile
 
-# Views a signed-in student may use before completing registration.
-REGISTRATION_EXEMPT_URL_NAMES = {"student_register", "account_logout", "account_inactive"}
+# Views a signed-in student may use before completing registration or their profile.
+REGISTRATION_EXEMPT_URL_NAMES = {"student_register", "student_complete_profile", "account_logout", "account_inactive"}
 
 # A small marker meaning "this browser had a session" (DEC-327). Its value is always "1": it
 # holds no personal data and grants no access.
@@ -69,7 +69,9 @@ class SessionMarkerMiddleware:
 class StudentRegistrationMiddleware:
     """
     Send signed-in students who have not completed registration (DEC-201) to the
-    registration page, whatever URL they request.
+    registration page, and registered students with no gender (registered before P4b, DEC-351)
+    to the one-field Complete your profile page, whatever URL they request. Staff are never
+    affected.
     """
 
     def __init__(self, get_response):
@@ -85,6 +87,9 @@ class StudentRegistrationMiddleware:
         match = request.resolver_match
         if match is not None and match.url_name in REGISTRATION_EXEMPT_URL_NAMES:
             return None
-        if StudentProfile.objects.filter(user=user).exists():
-            return None
-        return redirect("student_register")
+        gender = StudentProfile.objects.filter(user=user).values_list("gender", flat=True).first()
+        if gender is None:
+            return redirect("student_register")
+        if gender == "":
+            return redirect("student_complete_profile")
+        return None

@@ -22,6 +22,7 @@ class StudentRegistrationTests(TestCase):
             "batch": self.academics["batch"].pk,
             "semester": self.academics["semester"].pk,
             "section": self.academics["section"].pk,
+            "gender": "female",
         }
         data.update(overrides)
         return data
@@ -51,13 +52,13 @@ class StudentRegistrationTests(TestCase):
         form = response.context["form"]
         self.assertTrue(form.is_bound)
         self.assertFalse(form.is_valid())
-        self.assertEqual(set(form.errors), {"full_name", "batch", "semester", "section"})
-        for field in ("full_name", "batch", "semester", "section"):
+        self.assertEqual(set(form.errors), {"full_name", "batch", "semester", "section", "gender"})
+        for field in ("full_name", "batch", "semester", "section", "gender"):
             self.assertContains(response, f'id="id_{field}-error"')
         self.assertFalse(StudentProfile.objects.exists())
 
     def test_full_name_and_all_academic_fields_are_required(self):
-        for field in ("full_name", "batch", "semester", "section"):
+        for field in ("full_name", "batch", "semester", "section", "gender"):
             with self.subTest(field=field):
                 response = self.client.post(reverse("student_register"), self.registration_data(**{field: ""}))
                 self.assertEqual(response.status_code, 200)

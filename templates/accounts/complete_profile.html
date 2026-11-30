@@ -1,0 +1,19 @@
+{% extends "layouts/auth.html" %}
+{# Complete your profile (P4b, DEC-351): one field for a student registered before gender was asked. #}
+{% block title %}Complete your profile · UOL Student Affairs{% endblock %}
+{% block doodle %}auth-registration{% endblock %}
+{% block content %}
+  <h1 class="sa-auth-title">Complete your profile</h1>
+  <p class="sa-auth-chip"><svg class="sa-i" aria-hidden="true" focusable="false"><use href="#i-user"/></svg>{{ user.email }}</p>
+  <p class="sa-auth-line">One more detail before you continue.</p>
+  <form method="post" novalidate data-once-submit>
+    {% csrf_token %}
+    {% if form.non_field_errors %}<div class="invalid-feedback d-block mb-3" role="alert">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+    {% include "accounts/_gender_field.html" with field=form.gender %}
+    <button type="submit" class="btn btn-sa-primary btn-lg" data-submit-label="Saving…">Continue</button>
+  </form>
+  <form method="post" action="{% url 'account_logout' %}" class="sa-auth-note">
+    {% csrf_token %}
+    Not you? <button type="submit" class="btn btn-link align-baseline">Sign out</button>
+  </form>
+{% endblock %}

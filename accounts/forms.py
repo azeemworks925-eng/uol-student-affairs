@@ -2,6 +2,8 @@ from django import forms
 
 from academics.models import Batch, Section, Semester
 
+from .models import StudentProfile
+
 
 class AccessibleErrorsMixin:
     """Mark invalid fields for styling and assistive technology. Templates render each
@@ -33,8 +35,22 @@ class AccessibleErrorsMixin:
                 attrs["aria-describedby"] = " ".join(described_by)
 
 
+def gender_field(required=True):
+    """Male | Female, shown as a segmented control (P4b, DEC-351)."""
+    choices = StudentProfile.Gender.choices if required else [("", "Not set"), *StudentProfile.Gender.choices]
+    return forms.ChoiceField(choices=choices, required=required, widget=forms.RadioSelect,
+                             error_messages={"required": "Choose Male or Female."})
+
+
+class GenderForm(AccessibleErrorsMixin, forms.Form):
+    """Complete your profile: the one field a student registered before P4b still owes."""
+
+    gender = gender_field()
+
+
 class StudentRegistrationForm(AccessibleErrorsMixin, forms.Form):
-    """DEC-201: full name, batch, semester and section. No department or shift field."""
+    """DEC-201: full name, batch, semester and section, plus gender (P4b, DEC-351). No department
+    or shift field."""
 
     full_name = forms.CharField(
         max_length=150,
@@ -56,3 +72,4 @@ class StudentRegistrationForm(AccessibleErrorsMixin, forms.Form):
         empty_label="Choose your section",
         widget=forms.Select(attrs={"class": "form-select"}),
     )
+    gender = gender_field()
