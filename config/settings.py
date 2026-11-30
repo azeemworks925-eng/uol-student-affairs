@@ -193,5 +193,15 @@ STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 # Application CSS, self-hosted fonts and vendored Bootstrap 5.3.3 (DEC-100).
 STATICFILES_DIRS = [BASE_DIR / "static"]
+# Cache-busting: in production (DEBUG off) collectstatic writes hashed file names, so a changed
+# app.css or app.js always has a new URL. In DEBUG the `versioned` template tag
+# (accounts/templatetags/assets.py) appends the file's modification time instead.
+STORAGES = {
+    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    "staticfiles": {
+        "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage" if DEBUG
+        else "config.storage.HashedStaticFilesStorage",
+    },
+}
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"

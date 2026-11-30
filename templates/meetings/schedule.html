@@ -1,5 +1,5 @@
 {% extends "layouts/app.html" %}
-{% load static %}
+{% load static assets %}
 {# An advisor books a confirmed meeting with a student of an assigned cohort (DEC-260, DEC-328). #}
 {% block title %}Schedule a meeting · UOL Student Affairs{% endblock %}
 {% block crumb %}<li>Schedule</li>{% endblock %}
@@ -24,4 +24,4 @@
 </form>
 </div>
 {% endblock %}
-{% block scripts %}<script src="{% static 'js/complaints.js' %}" defer></script>{% endblock %}
+{% block scripts %}<script src="{% versioned 'js/complaints.js' %}" defer></script>{% endblock %}

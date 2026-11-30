@@ -1,5 +1,5 @@
 {% extends "layouts/app.html" %}
-{% load static ui %}
+{% load static ui assets %}
 {# One meeting: for its student, an advisor of its cohort, or the Super Admin (read-only). Actions depend on status (DEC-328). #}
 {% block title %}Meeting · UOL Student Affairs{% endblock %}
 {% block crumb %}<li>Meeting</li>{% endblock %}
@@ -103,4 +103,4 @@
 </dialog>
 {% endif %}
 {% endblock %}
-{% block scripts %}<script src="{% static 'js/complaints.js' %}" defer></script>{% endblock %}
+{% block scripts %}<script src="{% versioned 'js/complaints.js' %}" defer></script>{% endblock %}

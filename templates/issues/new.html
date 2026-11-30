@@ -1,5 +1,5 @@
 {% extends "layouts/app.html" %}
-{% load static %}
+{% load static assets %}
 {# Step 1 of 2: write the issue. Nothing is stored until it is published from the review screen (DEC-324). #}
 {% block title %}Raise a section issue · UOL Student Affairs{% endblock %}
 {% block crumb %}<li>Raise an issue</li>{% endblock %}
@@ -23,4 +23,4 @@
   </form>
 </div>
 {% endblock %}
-{% block scripts %}<script src="{% static 'js/complaints.js' %}" defer></script>{% endblock %}
+{% block scripts %}<script src="{% versioned 'js/complaints.js' %}" defer></script>{% endblock %}

@@ -1,5 +1,5 @@
 {% extends "layouts/app.html" %}
-{% load static ui %}
+{% load static ui assets %}
 {# Student Voice: the student's own submissions, and a short form in a dialog (DEC-050, DEC-051, DEC-253). #}
 {% block title %}Student Voice · UOL Student Affairs{% endblock %}
 {% block content %}
@@ -57,4 +57,4 @@
   </div>
 </dialog>
 {% endblock %}
-{% block scripts %}<script src="{% static 'js/complaints.js' %}" defer></script>{% endblock %}
+{% block scripts %}<script src="{% versioned 'js/complaints.js' %}" defer></script>{% endblock %}

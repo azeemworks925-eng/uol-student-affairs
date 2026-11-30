@@ -1,5 +1,5 @@
 {% extends "layouts/app.html" %}
-{% load static %}
+{% load static assets %}
 {# Staff Student Voice: Batch Advisor (acts) and Super Admin (read-only). The URL selects the list or one submission. #}
 {% block title %}{% if submission %}{{ submission.get_type_display }} · {% endif %}Student Voice · UOL Student Affairs{% endblock %}
 {% block crumb_root %}<li><a href="{% url urls.list %}{% if list_state %}?{{ list_state }}{% endif %}">Student Voice</a></li>{% endblock %}
@@ -7,4 +7,4 @@
 {% block content %}
 {% if submission %}{% include "voice/_staff_detail.html" %}{% else %}{% include "voice/_staff_list.html" %}{% endif %}
 {% endblock %}
-{% block scripts %}<script src="{% static 'js/complaints.js' %}" defer></script>{% endblock %}
+{% block scripts %}<script src="{% versioned 'js/complaints.js' %}" defer></script>{% endblock %}

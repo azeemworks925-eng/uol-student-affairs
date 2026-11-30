@@ -1,4 +1,4 @@
-{% load static %}<!DOCTYPE html>
+{% load static assets %}<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
@@ -10,7 +10,7 @@
   <meta name="color-scheme" content="light dark">
   <link rel="preload" href="{% static 'fonts/Inter-latin-variable.woff2' %}" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{% static 'vendor/bootstrap-5.3.3/bootstrap.min.css' %}">
-  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  <link rel="stylesheet" href="{% versioned 'css/app.css' %}">
   {% block head %}{% endblock %}
 </head>
 <body class="{% block body_class %}{% endblock %}">
@@ -19,7 +19,7 @@
   {% block body %}{% endblock %}
   {% include "includes/messages.html" %}
   <script src="{% static 'vendor/bootstrap-5.3.3/bootstrap.bundle.min.js' %}" defer></script>
-  <script src="{% static 'js/app.js' %}" defer></script>
+  <script src="{% versioned 'js/app.js' %}" defer></script>
   {% block scripts %}{% endblock %}
 </body>
 </html>

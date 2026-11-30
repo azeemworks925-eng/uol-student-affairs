@@ -1,5 +1,5 @@
 {% extends "layouts/app.html" %}
-{% load static ui %}
+{% load static ui assets %}
 {% comment %}
   One section issue: the detail model (status-tinted hero with the stepper, responses timeline,
   sticky action and details cards). Non-representative students never receive the status or the
@@ -73,4 +73,4 @@
 </div>
 {% block after_detail %}{% endblock %}
 {% endblock %}
-{% block scripts %}<script src="{% static 'js/complaints.js' %}" defer></script>{% endblock %}
+{% block scripts %}<script src="{% versioned 'js/complaints.js' %}" defer></script>{% endblock %}

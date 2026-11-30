@@ -1,5 +1,5 @@
 {% extends "layouts/app.html" %}
-{% load static ui %}
+{% load static ui assets %}
 {# Step 2 of 2: review, a non-blocking duplicate warning, then an explicit confirmation (DEC-324). #}
 {% block title %}Review your issue · UOL Student Affairs{% endblock %}
 {% block crumb %}<li>Review</li>{% endblock %}
@@ -61,4 +61,4 @@
   </div>
 </dialog>
 {% endblock %}
-{% block scripts %}<script src="{% static 'js/complaints.js' %}" defer></script>{% endblock %}
+{% block scripts %}<script src="{% versioned 'js/complaints.js' %}" defer></script>{% endblock %}

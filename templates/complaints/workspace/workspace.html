@@ -1,5 +1,5 @@
 {% extends "layouts/app.html" %}
-{% load static %}
+{% load static assets %}
 {% comment %}
   Staff complaints: Batch Advisor and Super Admin (workspace.department_wide). The URL decides:
   the full-width list, or one complaint with its sticky side panel.
@@ -10,4 +10,4 @@
 {% block content %}
 {% if complaint %}{% include "complaints/workspace/_case.html" %}{% else %}{% include "complaints/workspace/_list.html" %}{% endif %}
 {% endblock %}
-{% block scripts %}<script src="{% static 'js/complaints.js' %}" defer></script>{% endblock %}
+{% block scripts %}<script src="{% versioned 'js/complaints.js' %}" defer></script>{% endblock %}

@@ -1,5 +1,5 @@
 {% extends "layouts/app.html" %}
-{% load static ui %}
+{% load static ui assets %}
 {% comment %}
   Student Home (and CR/GR): Tier 1 hero and the bento (docs/POLISH_V2.md "CR/GR + Student").
   The student's own records only. No charts.
@@ -66,4 +66,4 @@
 </div>
 {% endwith %}
 {% endblock %}
-{% block scripts %}<script src="{% static 'js/complaints.js' %}" defer></script>{% endblock %}
+{% block scripts %}<script src="{% versioned 'js/complaints.js' %}" defer></script>{% endblock %}

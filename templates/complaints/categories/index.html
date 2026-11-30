@@ -1,5 +1,5 @@
 {% extends "layouts/app.html" %}
-{% load static %}
+{% load static assets %}
 {# Complaint category management (Complaints Part 4 Stage 2). No delete control by design. #}
 {% block title %}Complaint categories · UOL Student Affairs{% endblock %}
 {% block content %}
@@ -48,4 +48,4 @@
 </section>
 </div>
 {% endblock %}
-{% block scripts %}<script src="{% static 'js/complaints.js' %}" defer></script>{% endblock %}
+{% block scripts %}<script src="{% versioned 'js/complaints.js' %}" defer></script>{% endblock %}

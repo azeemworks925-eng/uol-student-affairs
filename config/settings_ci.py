@@ -13,3 +13,7 @@ DATABASES = {
         "NAME": ":memory:",
     }
 }
+
+# CI runs with DEBUG off but never runs collectstatic, so it serves static files without the
+# production manifest (config/settings.py, STORAGES).
+STORAGES = {**STORAGES, "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"}}  # noqa: F405

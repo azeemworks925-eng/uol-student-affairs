@@ -1,5 +1,5 @@
 {% extends "layouts/app.html" %}
-{% load static %}
+{% load static assets %}
 {# Submit a complaint (DEC-030, DEC-220, DEC-225). The cohort comes from the student's registration, never from this form. #}
 {% block title %}Submit a complaint · UOL Student Affairs{% endblock %}
 {% block crumb %}<li>New complaint</li>{% endblock %}
@@ -32,4 +32,4 @@
   </form>
 </div>
 {% endblock %}
-{% block scripts %}<script src="{% static 'js/complaints.js' %}" defer></script>{% endblock %}
+{% block scripts %}<script src="{% versioned 'js/complaints.js' %}" defer></script>{% endblock %}

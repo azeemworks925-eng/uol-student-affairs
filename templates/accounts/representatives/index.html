@@ -1,5 +1,5 @@
 {% extends "layouts/app.html" %}
-{% load static %}
+{% load static assets %}
 {% comment %}
   Representatives (Batch Advisor) and CR/GR Management (Super Admin): Collective Issues CI-1
   (COLLECTIVE_ISSUES_SPEC.md sections 5.5, 9.2, 9.3; DEC-016, DEC-245, DEC-323).
@@ -71,4 +71,4 @@
 {% endif %}
 </div>
 {% endblock %}
-{% block scripts %}<script src="{% static 'js/complaints.js' %}" defer></script>{% endblock %}
+{% block scripts %}<script src="{% versioned 'js/complaints.js' %}" defer></script>{% endblock %}

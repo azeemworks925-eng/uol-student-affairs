@@ -1,5 +1,5 @@
 {% extends "layouts/app.html" %}
-{% load static %}
+{% load static assets %}
 {# Complaint details for the student who submitted it (DEC-031, DEC-221 to DEC-224). #}
 {% block title %}{{ complaint.reference }} · UOL Student Affairs{% endblock %}
 {% block crumb_root %}<li><a href="{{ back_url }}">Complaints</a></li>{% endblock %}
@@ -76,4 +76,4 @@
 </dialog>
 {% endif %}
 {% endblock %}
-{% block scripts %}<script src="{% static 'js/complaints.js' %}" defer></script>{% endblock %}
+{% block scripts %}<script src="{% versioned 'js/complaints.js' %}" defer></script>{% endblock %}
