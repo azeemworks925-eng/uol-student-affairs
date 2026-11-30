@@ -12,6 +12,25 @@ Rules:
 
 ---
 
+## 2026-11-30 — Polish v2, Prompt 3a: public home page, auth family, error pages
+
+Branch `feat/polish-v2-p3a`, created from `main` at `35e8fce`. No new dependencies and no migrations. Decisions DEC-347 (public home page; amends POLISH_V2 "Auth family"), DEC-348 (staff sign-in by university email; approved, built in P4a, nothing built here) and DEC-349 (P3a implementation choices).
+
+**What was done**
+
+- Teacher feedback after the 26 Nov demo recorded first (DEC-347, DEC-348) with the new session order: P3a → P4a → P4b → P4c → P3b → CSS consolidation → final QA.
+- Public home page at `/` for signed-out visitors: sticky nav (phone menu is a native `<details>`; Sign in stays visible), hero with the Google-branded button and the first doodle (a student launching a paper plane, inline SVG, pastel tokens, idle motion), an animated How it works (plane along a dashed path, nodes fill, ✓ at Resolved, 6s loop, paused on hover, vertical on phones, resting at Resolved under reduced motion), Features, Who it's for, Privacy pills (each backed by `complaints/voice/meetings/issues` permissions, DEC-324 and DEC-341), About, FAQ and footer with the disclaimer and the GitHub link (contact left as a TODO for the owner).
+- Sign-in page is the split screen (white form panel, pastel-Forest panel with the empty `auth-sign-in` slot, a short band on phones). Every other auth page uses one compact card with its empty doodle slot: wrong account, sign-in didn't finish (error and cancelled), account inactive, session timed out, sign-out and registration. Reasons, URLs, redirects and allauth hooks are unchanged; no gender field (P4b).
+- Error pages 400, 403, 403 CSRF, 404 and 500 on the same card with "Go home"; `500.html` stands alone.
+- `static/css/app.css`: 159,824 → 166,703 bytes (+6,879 bytes, of the 8 KB allowance); the old landing and auth rules and three unused display tokens are removed.
+
+**Verified**
+
+- Full test suite at `31f82d5`: MySQL 8.0, 1249 passed, 0 skipped; CI SQLite settings, 1214 passed and 35 skipped.
+- Visual check in light at 1280: the public home page (also with reduced motion), the sign-in page, the account-inactive card and the 404 (with `DEBUG` off after `collectstatic`). Fixes: the plane now flies above the line so the ✓ at Resolved stays visible, and the progress line is animated with the plane. Phones: headless Chrome would not go below a CSS width of about 500px, so the phone layout was checked at that width only; 360 is still to be checked by hand.
+
+---
+
 ## 2026-11-30 — Polish v2, Prompt 2b: pages (forms, meetings calendar, people, configuration)
 
 Branch `feat/polish-v2-pages-b`, created from `main` at `62c1cbf`. No new dependencies. One labels-only migration (`accounts` 0005, no SQL). Decisions DEC-341 (analytics privacy after DEC-339; amends DEC-320 and DEC-322), DEC-342 (forms), DEC-343 (meetings calendar and Google Calendar option A), DEC-344 (People, CR/GR management and Configuration pages), DEC-345 (static cache-busting) and DEC-346 ("class" instead of "cohort").
