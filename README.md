@@ -139,7 +139,9 @@ PowerShell; on macOS or Linux, activate the venv with `source .venv/bin/activate
    Open <http://127.0.0.1:8000>.
 
 `python manage.py bootstrap_super_admin` creates the first Super Admin when you are not
-using the demo data.
+using the demo data. Run it after `migrate`, with `--email name@se.uol.edu.pk` or
+`UOL_FIRST_SUPER_ADMIN_EMAIL` in `.env`; staff emails must belong to an active department
+(Configuration → Departments).
 
 ## Running the tests
 
