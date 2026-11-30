@@ -62,6 +62,20 @@
         <p class="mb-0 sa-small">This account can see and manage the whole portal. At least one Super Admin must stay active.</p>
       </section>
       {% endif %}
+
+      {% if name_changes %}
+      <section class="sa-card" aria-labelledby="name-history-title">
+        {% include "includes/ui/card_head.html" with title="Name history" id="name-history-title" takeaway="Every change to this name, newest first." %}
+        <ol class="sa-timeline">
+          {% for change in name_changes %}
+          <li class="sa-timeline-item sa-tl--status sa-tone--received">
+            <p class="sa-timeline-meta"><time datetime="{{ change.changed_at|date:'c' }}" title="{{ change.changed_at|date:'j M Y, H:i' }}">{{ change.changed_at|ago }}</time> · {% if change.changed_by %}{{ change.changed_by.get_full_name }}{% else %}Google sign-in{% endif %}</p>
+            <p class="sa-citem-chips sa-change-values"><span class="sa-pill sa-tone--neutral"><s>{{ change.old_value|default:"(empty)" }}</s></span><span aria-hidden="true">→</span><span class="visually-hidden">changed to</span><span class="sa-pill sa-tone--resolved">{{ change.new_value|default:"(empty)" }}</span></p>
+          </li>
+          {% endfor %}
+        </ol>
+      </section>
+      {% endif %}
     </div>
 
     <aside class="sa-detail-side" data-sticky-panel aria-label="Staff details">

@@ -1,0 +1,21 @@
+{% extends "layouts/form.html" %}
+{% load ui %}
+{# Edit name (DEC-348): every user, only their own account. Email, role and department are locked; the change is audited. #}
+{% block title %}Edit name · UOL Student Affairs{% endblock %}
+{% block crumb %}<li>Edit name</li>{% endblock %}
+{% block banner %}{% include "includes/ui/banner.html" with title="Edit name" subtitle="How your name appears across the portal." icon="user" pastel="lavender" %}{% endblock %}
+{% block form %}
+<h2 class="visually-hidden" id="form-card-title">Your name</h2>
+<form method="post" novalidate data-once-submit data-form>
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="sa-message sa-message--error mb-3" role="alert">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+  {% include "includes/form_field.html" with field=form.full_name %}
+  <p class="sa-label mb-1">Account {% include "includes/ui/lock_pill.html" with kind="locked" tip="Email, role and department can't be changed here" %}</p>
+  <dl class="sa-facts-list mb-3">
+    <div><dt>Email</dt><dd>{{ user.email }}</dd></div>
+    <div><dt>Role</dt><dd>{{ user.get_role_display }}</dd></div>
+    {% if department %}<div><dt>Department</dt><dd>{{ department }}</dd></div>{% endif %}
+  </dl>
+  {% include "includes/ui/form_actions.html" with label="Save name" busy_label="Saving…" cancel_url="/" %}
+</form>
+{% endblock %}

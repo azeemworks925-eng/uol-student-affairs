@@ -163,6 +163,9 @@ class PortalSocialAccountAdapter(DefaultSocialAccountAdapter):
             # Also an active department's own domain (DEC-348). Which hd a real department
             # account sends is not verified yet (docs/technical/AUTHENTICATION.md, section 8).
             if not hosted_domain or not (hosted_domain in allowed or identity.department_for_domain(hosted_domain)):
+                inactive = identity.inactive_department_for_email(email)
+                if inactive is not None and hosted_domain == inactive.email_domain:
+                    deny_sign_in(request, sociallogin, "department_inactive", email)
                 looks_like_uol = identity.is_student_email(email) or identity.looks_like_staff_email(email)
                 deny_sign_in(request, sociallogin, "not_uol_google" if looks_like_uol else "wrong_email", email)
         return email
