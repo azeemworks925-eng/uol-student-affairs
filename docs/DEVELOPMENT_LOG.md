@@ -12,6 +12,34 @@ Rules:
 
 ---
 
+## 2026-12-01 — Polish v2, Prompt 4b: gender, the GR rule, Swap removal and the CR/GR picker
+
+Branch `feat/polish-v2-p4b`, created from `main` at `1cfcd3e`. No new dependencies. Migration `accounts` 0007 (`StudentProfile.gender`, blank for existing rows). Decision DEC-351 (amends DEC-016 and DEC-245); O26 closed (resolved by DEC-350).
+
+**What was done**
+
+- Gender: `StudentProfile.gender` (Male or Female). Registration asks it as a required Male | Female segmented control. A registered student with no gender is sent by `StudentRegistrationMiddleware` to a one-field Complete your profile card before any other student page; staff are never affected. The student sees their own gender read-only on Edit name.
+- Owner's choice at the start of the session: Add student has no gender field, because it creates no profile; the student declares it at registration and the Super Admin can change it on Edit student.
+- People: Gender on Edit student and on the student page, a Gender filter pill (Female, Male, Gender not set) and a Gender sort on Students. Every change goes through `services.set_student_gender` into `StudentProfileChange` and shows in Profile history; a gender can be changed but not cleared.
+- GR rule in `accounts.representation`: any new GR must be female (appoint, replace, and the replacement when a GR is deactivated or moved); a CR can be anyone. Sitting GRs are not ended; a GR whose gender is blank or Male shows a "Check GR" pill. A Super Admin can't make a sitting GR Male ("Replace the GR first."); a student's own first answer is always recorded.
+- Swap CR and GR removed: form, view branch, button, `swap_representatives` and the `swap=` path. History rows are kept and still read "CR and GR replaced". Deleted tests (the removed action): `test_representation` `ReplacementTests.test_replace_cr_gr_both_and_swap_keep_history` and `ManagementPageTests.test_appoint_replace_and_swap_through_the_pages`, and `test_polish_v2_p2b_pages` `test_cards_have_a_short_title_tiles_and_swap_is_kept`; swap-free versions of what else they covered are in `test_p4b_gender_picker.py`.
+- CR/GR picker at `<cohort>/pick/<cr|gr>/` replaces the card's Appoint and Replace forms: the current holder, a search on the People trie (shared as `people.matching_students`; instant with JavaScript, a GET form without), selectable student cards, a "Current → New" strip and Confirm. The GR picker lists only female students and greys out "Gender not set". An empty class picks the CR, then the GR, and confirms both in one POST. It POSTs to the existing appoint and replace URLs, so services, locks and `expected_period` are unchanged.
+- `seed_demo` gives every demo student a gender; demo GRs are female. It never makes a sitting GR Male: on the local database the DEMO-A GR is the demo account 12345678 (Male in the seed), so its gender is left unset and the card shows "Check GR".
+- Test helper `make_student` now makes female students by default (pass `gender=""` for a pre-P4b student); older registration tests post a gender.
+- `static/css/app.css`: 166,874 → 169,365 bytes (+2,491).
+
+**Verified**
+
+- Full test suite at `708d240`: MySQL 8.0, 1335 passed, 0 skipped; CI SQLite settings, 1300 passed, 35 skipped (run at `52160a1`; `708d240` changes only a MySQL-only test). `makemigrations --check` clean.
+- Visual check in light at 1280 and 360 (headless Chrome on a throwaway SQLite copy of the seeded data, reduced motion, no horizontal overflow on any page): registration, Complete your profile, the picker (an empty class, steps 1 and 2; Replace GR; a search with no results), the CR/GR cards with the "Check GR" pill, and the Students page gender filter. Fixed from it: the card's Replace links and the picker's "Change CR" link were below 44px on phones, and Confirm looked ready when a search left no cards.
+- Local database: migrated; `seed_demo` set the demo genders as above.
+
+**Not verified**
+
+- Dark mode and the full 360px pass are still postponed (the owner will send them).
+
+---
+
 ## 2026-11-30 — Polish v2, Prompt 4a: staff sign-in by university email
 
 Branch `feat/polish-v2-p4a`, created from `main` at `5c5820b`. No new dependencies. Migrations `academics` 0004 (Department, seeds `se` = Software Engineering) and `accounts` 0006 (`User.name_source`, `AccountNameChange`; existing students marked `self`). Decision DEC-350 (P4a choices under DEC-348); DEC-348 and O2 amended to say it is built.
