@@ -174,7 +174,7 @@ class AdvisorHomeTests(TestCase):
         self.client.force_login(self.advisor)
         html = self.client.get(reverse("advisor_home")).content.decode()
         sidebar = html[html.index('<aside class="sa-sidebar"'):html.index("</aside>")]
-        self.assertEqual(re.findall(r'class="sa-nav-link" href="[^"]+" data-tip="([^"]+)"', sidebar), ["Overview", "Complaints", "Collective Issues", "Student Voice", "Meetings", "Representatives"])
+        self.assertEqual(re.findall(r'class="sa-nav-link" href="[^"]+" data-tip="([^"]+)"', sidebar), ["Overview", "Complaints", "Section issues", "Student Voice", "Meetings", "CR/GR"])
         for text in ("Statistics", *UNBUILT_WORDING):
             self.assertNotIn(text, html)
 
@@ -203,8 +203,8 @@ class SuperAdminHomeTests(TestCase):
     def test_sidebar_hides_unbuilt_destinations(self):
         sidebar = self.html[self.html.index('<aside class="sa-sidebar"'):self.html.index("</aside>")]
         labels = re.findall(r'<a class="sa-nav-link" href="[^"]+"[^>]*>.*?</svg><span class="sa-nav-text">([^<]+)</span></a>', sidebar)
-        self.assertEqual(labels, ["Overview", "Complaints", "Collective Issues", "Student Voice", "Meetings", "Students", "Staff",
-                                  "CR/GR Management", "Academic Structure", "Academic Terms", "Complaint Categories",
+        self.assertEqual(labels, ["Overview", "Complaints", "Section issues", "Student Voice", "Meetings", "Students", "Staff",
+                                  "CR/GR", "Academic Structure", "Academic Terms", "Complaint Categories",
                                   "Departments"])
         for text in ("Calendar", *UNBUILT_WORDING):
             self.assertNotIn(text, self.html)
@@ -270,12 +270,17 @@ class RoleNavigationScopeTests(TestCase):
         self.assertNotIn("/admin/", html)
         for label in ("Collective Issues", "Representatives", "Statistics", "Batch Advisors", "CR/GR Management"):
             self.assertNotIn(label, html)
+        # DEC-353 renamed the staff items to "Section issues" and "CR/GR": check their links too.
+        for name in ("advisor_issues", "advisor_representatives", "super_admin_issues", "super_admin_representatives"):
+            self.assertNotIn(f'href="{reverse(name)}"', html)
 
     def test_advisor_shell_has_no_super_admin_destinations(self):
         html = self.page(self.advisor, "advisor_home")
         self.assertNotIn("/admin/", html)
         for label in ("Oversight", "Configuration", "Batch Advisors", "CR/GR Management", "Complaint Categories"):
             self.assertNotIn(label, html)
+        for name in ("super_admin_issues", "super_admin_representatives"):
+            self.assertNotIn(f'href="{reverse(name)}"', html)
 
     def test_hidden_navigation_is_not_the_only_barrier(self):
         self.client.force_login(self.student)

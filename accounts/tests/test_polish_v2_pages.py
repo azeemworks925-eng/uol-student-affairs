@@ -95,11 +95,11 @@ class NamingTests(PagesTestCase):
         ("student", "student_voice", "Student Voice"),
         ("student", "student_meetings", "Meetings"),
         ("advisor", "advisor_complaints", "Complaints"),
-        ("advisor", "advisor_issues", "Collective Issues"),
+        ("advisor", "advisor_issues", "Section issues"),
         ("advisor", "advisor_voice", "Student Voice"),
         ("advisor", "advisor_meetings", "Meetings"),
         ("admin", "super_admin_complaints", "Complaints"),
-        ("admin", "super_admin_issues", "Collective Issues"),
+        ("admin", "super_admin_issues", "Section issues"),
         ("admin", "super_admin_voice", "Student Voice"),
         ("admin", "super_admin_meetings", "Meetings"),
     )

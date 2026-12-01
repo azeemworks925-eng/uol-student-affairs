@@ -77,9 +77,9 @@ class ShellTests(RedesignTestCase):
     def test_sidebar_items_per_role(self):
         expected = {
             self.student: ["Home", "Complaints", "Student Voice", "Meetings"],
-            self.advisor: ["Overview", "Complaints", "Collective Issues", "Student Voice", "Meetings", "Representatives"],
-            self.admin: ["Overview", "Complaints", "Collective Issues", "Student Voice", "Meetings", "Students", "Staff",
-                         "CR/GR Management", "Academic Structure", "Academic Terms", "Complaint Categories",
+            self.advisor: ["Overview", "Complaints", "Section issues", "Student Voice", "Meetings", "CR/GR"],
+            self.admin: ["Overview", "Complaints", "Section issues", "Student Voice", "Meetings", "Students", "Staff",
+                         "CR/GR", "Academic Structure", "Academic Terms", "Complaint Categories",
                          "Departments"],
         }
         for user, home in self.users():

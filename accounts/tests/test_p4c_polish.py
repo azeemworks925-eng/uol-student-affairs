@@ -16,12 +16,12 @@ from accounts.models import AccountNameChange, CohortRepresentation, StudentProf
 from accounts.presentation import hello, is_placeholder_name
 from accounts.representation import Cohort
 from complaints import services as complaint_services
-from complaints.models import Complaint, ComplaintEvent
+from complaints.models import OWNER_KINDS, Complaint, ComplaintEvent
 from complaints.presentation import list_display, time_line
 from complaints.tests.helpers import make_categories, submit
 from issues import services as issue_services
 from issues.permissions import visible_issues
-from issues.presentation import add_display, classmates, support_share
+from issues.presentation import add_display, class_sizes, support_share
 
 from .helpers import make_academics, make_advisor, make_student, make_super_admin
 
@@ -144,34 +144,34 @@ class ShareOfClassTests(P4cTestCase):
         [row] = add_display([visible_issues(self.advisor).get(pk=issue.pk)], share=True)
         return row
 
-    def test_the_denominator_is_active_classmates_without_the_raiser(self):
+    def test_the_denominator_is_the_active_class_with_the_raiser(self):
         for name in ("One", "Two", "Three"):
             self.student(name)
         self.student("Left", active=False)  # inactive: not counted
         self.student("Elsewhere", where=self.there)  # another section: not counted
         issue = self.publish()
-        # Active in the class: CR, GR, One, Two, Three = 5; without the raiser (the CR) = 4.
-        self.assertEqual(classmates([issue])[issue.pk], 4)
+        # DEC-353: active in the class, the raiser included: CR, GR, One, Two, Three = 5.
+        self.assertEqual(class_sizes([issue])[issue.pk], 5)
         issue_services.support_issue(self.gr, issue)
-        self.assertEqual(self.shown(issue).share["label"], "1 of 4 classmates")
-        self.assertEqual(self.shown(issue).share["fill"], "0.250")
+        self.assertEqual(self.shown(issue).share["label"], "1 of 5 in the class")
+        self.assertEqual(self.shown(issue).share["fill"], "0.200")
 
-    def test_a_raiser_who_left_the_class_is_not_subtracted(self):
+    def test_a_raiser_who_left_is_no_longer_counted(self):
         issue = self.publish()
-        self.assertEqual(classmates([issue])[issue.pk], 1)  # the GR only
+        self.assertEqual(class_sizes([issue])[issue.pk], 2)  # the CR (the raiser) and the GR
         User.objects.filter(pk=self.cr.pk).update(is_active=False)
-        self.assertEqual(classmates([issue])[issue.pk], 1)
+        self.assertEqual(class_sizes([issue])[issue.pk], 1)
 
     def test_no_classmates_shows_only_the_supporter_count_with_no_bar(self):
         self.assertEqual(support_share(1, 0), {"label": "1 supporter", "fill": None})
         self.assertEqual(support_share(3, 0), {"label": "3 supporters", "fill": None})
         issue = self.publish()
-        User.objects.filter(pk=self.gr.pk).update(is_active=False)
+        User.objects.filter(pk__in=(self.cr.pk, self.gr.pk)).update(is_active=False)
         self.assertEqual(self.shown(issue).share, {"label": "0 supporters", "fill": None})
 
     def test_more_supporters_than_classmates_shows_only_the_count(self):
         self.assertEqual(support_share(5, 4), {"label": "5 supporters", "fill": None})
-        self.assertEqual(support_share(1, 1)["label"], "1 of 1 classmate")
+        self.assertEqual(support_share(1, 1)["label"], "1 of 1 in the class")
 
     def test_the_card_shows_counts_only_and_no_status_bar(self):
         for name in ("One", "Two"):
@@ -181,8 +181,8 @@ class ShareOfClassTests(P4cTestCase):
         self.client.force_login(self.gr)
         response = self.client.get(reverse("student_section_issues"))
         cards = response.content.decode().split('<ul class="sa-cgrid"')[1].split("</ul>")[0]
-        self.assertIn('<p class="sa-citem-note">1 of 3 classmates</p>', cards)
-        self.assertIn('role="progressbar" aria-label="1 of 3 classmates" aria-valuemin="0" aria-valuemax="3" aria-valuenow="1"', cards)
+        self.assertIn('<p class="sa-citem-note">1 of 4 in the class</p>', cards)
+        self.assertIn('role="progressbar" aria-label="1 of 4 in the class" aria-valuemin="0" aria-valuemax="4" aria-valuenow="1"', cards)
         for name in ("Bilal Ahmad", "Sana Iqbal", "One", "Two"):
             if name != "Bilal Ahmad":  # the raiser's name is on the card, never a supporter's
                 self.assertNotIn(name, cards)
@@ -277,11 +277,11 @@ class PickerHiddenSelectionTests(P4cTestCase):
 
     def test_the_picker_highlights_its_nav_item_and_titles_the_top_bar(self):
         page = self.client.get(self.url)
-        self.assertEqual(page.context["sa_nav_current"]["label"], "Representatives")
+        self.assertEqual(page.context["sa_nav_current"]["label"], "CR/GR")  # was "Representatives" (DEC-353)
         self.assertContains(page, "<li>Replace GR · A · S4</li>", html=True)
         self.client.force_login(self.admin)
         page = self.client.get(reverse("super_admin_representatives_pick", args=[self.cohort.key, "gr"]))
-        self.assertEqual(page.context["sa_nav_current"]["label"], "CR/GR Management")
+        self.assertEqual(page.context["sa_nav_current"]["label"], "CR/GR")  # was "CR/GR Management" (DEC-353)
 
 
 # ---------------------------------------------------------------------------------------------
@@ -387,12 +387,13 @@ class SeedCleanUpTests(TestCase):
                 self.assertFalse(is_placeholder_name(user.full_name))
         for period in CohortRepresentation.objects.current():
             self.assertEqual(period.gr.student_profile.gender, FEMALE)
-        # The owner is set before the complaint closes, so the history reads in order.
+        # DEC-353 (replaces "the owner is set before the complaint closes"): the owner is the
+        # advisor who closed it, and the history records how they became the owner.
         for complaint in closed:
-            owner_at = complaint.events.filter(kind=ComplaintEvent.Kind.RESPONSIBLE_CHANGED).earliest("created_at").created_at
-            closed_at = (complaint.events.filter(kind=ComplaintEvent.Kind.STATUS_CHANGED, to_status=complaint.status)
-                         .latest("created_at").created_at)
-            self.assertLess(owner_at, closed_at)
+            closing = (complaint.events.filter(kind=ComplaintEvent.Kind.STATUS_CHANGED, to_status=complaint.status)
+                       .latest("created_at", "pk"))
+            self.assertEqual(complaint.responsible_id, closing.actor_id)
+            self.assertTrue(complaint.events.filter(kind__in=OWNER_KINDS, responsible=closing.actor).exists())
 
     def test_older_demo_data_is_cleaned_up_once(self):
         self.seed()
@@ -406,7 +407,7 @@ class SeedCleanUpTests(TestCase):
         StudentProfile.objects.filter(user=ali).update(gender="")
         User.objects.filter(pk=ali.pk).update(full_name="Demo Student")
         User.objects.filter(pk=admin.pk).update(full_name="Demo Super Admin")
-        # A complaint closed with no owner, which the services allow (DEC-310; see the P4c report).
+        # A closed complaint; since DEC-353 the advisor who closes it becomes its owner.
         unowned = submit(ali, Complaint.objects.first().category, title="Closed without an owner")
         complaint_services.change_status(User.objects.get(email="demo.advisor@se.uol.edu.pk"), unowned,
                                          Status.RESOLVED, "Done.")
