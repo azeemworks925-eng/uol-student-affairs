@@ -1806,7 +1806,7 @@ html:has(.sa-pub) { scroll-behavior: smooth; scroll-padding-top: 80px; }
 .sa-pub-lead { max-width: 44ch; margin: 0 0 var(--s-5); font-size: clamp(1rem, 1.4vw, 1.1875rem); color: var(--text-2); }
 .sa-pub-help { margin: var(--s-3) 0 0; font-size: var(--fs-small); color: var(--text-2); }
 .sa-pub-art { display: grid; place-items: center; min-height: 300px; border-radius: var(--r-xl); background: linear-gradient(160deg, var(--primary-soft), var(--mint-bg)); }
-.sa-dd { width: min(80%, 264px); height: auto; }
+svg.sa-dd { width: min(80%, 264px); height: auto; }
 .sa-dd-plane, .sa-dd-spark { transform-box: fill-box; transform-origin: center; animation: sa-dd-bob var(--dur-idle) ease-in-out infinite; }
 .sa-dd-spark { animation: sa-dd-twinkle calc(var(--dur-idle) * .75) ease-in-out infinite; }
 .sa-dd-spark--late { animation-delay: calc(var(--dur-idle) * -.4); }
