@@ -2,8 +2,10 @@
 
 Run: python docs/design/campus_scenes.py templates/includes/doodles
 
-viewBox 0 0 480 300, preserveAspectRatio xMinYMax slice; the ground's top is GY and the ground
-runs far past both edges (the hero's own edges crop it).
+viewBox 0 0 480 300, preserveAspectRatio xMaxYMax meet (r9): the whole drawing always shows, anchored
+to the hero's bottom-right corner; the ground's top is GY and the ground runs far past both edges
+(the svg overflows, the hero's own edges crop it). Anything left of x = 0 shows under the greeting,
+so only the ground goes there.
 """
 import math
 import sys
@@ -152,7 +154,7 @@ def svg(name, comment, body):
             '<path class="wm" d="M0 8h16M8 0v4M0 4h16M0 4v4M16 4v4"/></pattern></defs>')
     text = (f"{{# {comment} #}}\n"
             f'<svg data-doodle="{name}" class="sa-art sa-art--{{{{ size|default:\'hero\' }}}}" viewBox="0 0 480 300" '
-            f'preserveAspectRatio="xMinYMax slice" aria-hidden="true" focusable="false">\n  {head}\n'
+            f'preserveAspectRatio="xMaxYMax meet" aria-hidden="true" focusable="false">\n  {head}\n'
             + "".join(f"  {line}\n" for line in body) + "</svg>\n")
     (OUT / f"{name}.html").write_text(text, encoding="utf-8")
     print(name, len(text.encode()))

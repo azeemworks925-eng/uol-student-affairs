@@ -92,9 +92,10 @@ class PlacementTests(SimpleTestCase):
             with self.subTest(home=name):
                 self.assertIn(f'hero.html" with doodle="{doodle}"', text)
                 html = render_to_string("includes/ui/hero.html", {"greeting": "Hello", "doodle": doodle})
-                # One set in the climbing-wall style: the same box, covered from the bottom left, a drawn ground.
+                # One set in the climbing-wall style: the same box, the whole scene fitted and anchored
+                # bottom-right at every width (r9), a drawn ground.
                 self.assertIn(f'<svg data-doodle="{doodle}" class="sa-art sa-art--hero" viewBox="0 0 480 300" '
-                              'preserveAspectRatio="xMinYMax slice"', html)
+                              'preserveAspectRatio="xMaxYMax meet"', html)
                 # The ground runs far past both edges of the hero (r8): nothing floats, no rounded lawn bar.
                 self.assertIn('<rect class="wl wn" x="-1600" y="276" width="3600" height="60"/>'
                               if doodle != "campus-curved" else 'class="wl wpv" d="M-1600 ', html)
@@ -110,10 +111,12 @@ class PlacementTests(SimpleTestCase):
         rule = re.search(r"(?m)^\.sa-hero-art \{([^}]*)\}", css).group(1)
         self.assertNotIn("border-radius", rule)
         self.assertNotIn("background", rule)
-        # About 55% of the width at the hero's full height (r8); the hero's own edges crop the drawing.
-        for part in ("top: 0;", "right: 0;", "bottom: 0;", "width: 55%;"):
+        # About 48% of the width at the hero's full height (r9), so the greeting keeps one line at 1280.
+        for part in ("top: 0;", "right: 0;", "bottom: 0;", "width: 48%;"):
             self.assertIn(part, rule)
-        self.assertIn(".sa-hero-card--art { min-height: 340px;", css)
+        # The height scales with the viewport through one token: never a fixed pixel height.
+        self.assertIn(".sa-hero-card--art { min-height: var(--hero-h);", css)
+        self.assertRegex(css, r"--hero-h: clamp\(\d+px, [\d.]+vw, \d+px\);")
         self.assertIn(".sa-hero-card--art > .sa-hero-body { position: relative; z-index: 1; }", css)  # text above the ground
 
     def test_no_blurs_or_fades_anywhere(self):
@@ -317,6 +320,14 @@ class CampusPanelTests(SimpleTestCase):
         svg = render_to_string("includes/doodles/campus.html", {})
         # The front-left palm's crown sits above the left wing's parapet (y 174), so no frond crosses the arches.
         self.assertIn('<circle class="wl wtr" cx="113" cy="132" r="3"/>', svg)
+
+    def test_the_climbing_wall_fits_whole_and_anchors_bottom_right(self):
+        svg = render_to_string("includes/doodles/climbing-wall.html", {})
+        self.assertIn('viewBox="0 0 640 480" preserveAspectRatio="xMaxYMax meet"', svg)
+        css = (Path(settings.BASE_DIR) / "static/css/app.css").read_text(encoding="utf-8")
+        # On the public home its height scales with the viewport; it no longer grows with the panel's width.
+        self.assertRegex(css, r"\.sa-pub-hero > \.sa-campus > \.sa-art--campus \{[^}]*height: clamp\(")
+        self.assertNotIn("aspect-ratio: 640 / 480", css)
 
     def test_the_climbing_wall_pavement_is_a_flat_strip_past_both_edges(self):
         svg = render_to_string("includes/doodles/climbing-wall.html", {})
