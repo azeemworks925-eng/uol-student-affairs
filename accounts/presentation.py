@@ -27,8 +27,26 @@ def greeting(now=None):
     return "Good evening"
 
 
+# Names that are a role or a placeholder, not a person's name (P4c): "Super Admin", "Demo
+# Student", "Test Advisor". The greeting then says just "Good morning".
+ROLE_LIKE_NAMES = {"super admin", "admin", "administrator", "batch advisor", "advisor", "student", "staff",
+                   "staff admin", "staff advisor", "head of batch advisors", "user"}
+PLACEHOLDER_PREFIXES = ("demo", "test")
+
+
+def is_placeholder_name(name):
+    """True for an empty name or one that only names a role, with or without "Demo" / "Test"."""
+    words = " ".join((name or "").split()).lower().split(" ")
+    if words and words[0] in PLACEHOLDER_PREFIXES:
+        words = words[1:]
+    rest = " ".join(word for word in words if word)
+    return not rest or rest in ROLE_LIKE_NAMES
+
+
 def first_name(user):
-    """The first name, skipping a title such as "Dr."."""
+    """The first name, skipping a title such as "Dr.". Empty for a role-like placeholder name."""
+    if is_placeholder_name(user.full_name):
+        return ""
     words = (user.full_name or "").split()
     names = [word for word in words if not word.endswith(".")]
     return (names or words or [""])[0]

@@ -4,6 +4,7 @@ from urllib.parse import urlencode
 
 from django import template
 from django.utils import timezone
+from django.utils.html import format_html
 
 register = template.Library()
 
@@ -16,6 +17,15 @@ def initials(name):
         return "?"
     picked = [words[0], words[-1]] if len(words) > 1 else words
     return "".join(word[0] for word in picked).upper()
+
+
+@register.filter
+def email_break(email):
+    """An email that wraps only before the "@" and keeps the domain on one line (P4c)."""
+    local, at, domain = str(email or "").rpartition("@")
+    if not at:
+        return email
+    return format_html('{}<wbr>@<span class="text-nowrap">{}</span>', local, domain)
 
 
 @register.filter
