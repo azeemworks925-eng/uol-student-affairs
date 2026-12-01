@@ -2,7 +2,7 @@
 
 **As of:** 2026-12-02 · **Course demo:** held on 2026-11-26 · **Now:** building toward the final submission
 
-**P3b merged and its art closed; next: CSS consolidation**
+**Daytime campus scene for the public home and sign-in (DEC-361); next: product fixes, then CSS consolidation**
 
 An independent BS Software Engineering student project. It is not an official University of
 Lahore system. For the full history, see [`DEVELOPMENT_LOG.md`](DEVELOPMENT_LOG.md); for every
@@ -37,10 +37,14 @@ Every V1 module is merged into `main`:
 | P4c Logic + polish | Card time line and share of class (no unlabelled bars), filter bars packed left, CR/GR picker fixes, search typeahead, demo-data clean-up; role switcher not built (needs permission changes) | Done (DEC-352) |
 | P4d Logic + naming fixes | Owner on closing, share of class with the raiser, current-only CR/GR badges and "Raised as", one name per feature ("Section issues", "CR/GR"), Voice time line, "Student · CR", typeahead names for staff, detail-page gap | Done (DEC-353) |
 | P3b Doodles + moments | The doodle set into every empty slot P1, P2 and P3a left (auth, error pages, form tips, banners, detail heroes, empty states), success moments and the loading plane; the campus art (home heroes, sign-in and public home), the official logo, and a density pass | Done (PR #41, 1 Dec; DEC-354 to DEC-360). The owner accepted the r11 EE building and the flag on 1 Dec; P3b art is closed |
-| CSS consolidation | `static/css/app.css` into one layer (see Known limitations) | Not started |
+| Landing v2 | The daytime campus scene on the public home and sign-in page: sky, sun, clouds and grass; the building larger; the logo thickened with a flat brick highlight; bigger headline and Google button; outlined cards with hard shadows; tinted bands; About rebuilt; sign-in wording for first-timers and one pitch on both pages (QA #9, #10) | Done (DEC-361) |
+| Product fixes | From the 2 Dec browser review and `QA_REPORT.md`: demo data, privacy wording, one name-display rule, advisor queue order, disabled actions on locked items, no past meeting dates, a custom 404. Check each against DECISIONS first: cancellation requests are record-only (DEC-311) and there is no "waiting for you" queue (DEC-312) | Not started |
+| CSS consolidation | `static/css/app.css` into one layer (see Known limitations); with it the grey-text contrast token (QA #1, #3, #4), 44px phone targets (QA #2) and the Meetings phone layout (QA #5, #6) | Not started |
 | Final QA | Full pass of every page, every role, light and dark, before the final submission | Not started |
 
-Order from 30 Nov (teacher feedback after the 26 Nov demo): **P3a → P4a → P4b → P4c → P4d → P3b → CSS consolidation → final QA.**
+Order from 30 Nov (teacher feedback after the 26 Nov demo): **P3a → P4a → P4b → P4c → P4d → P3b → CSS consolidation → final QA.** Updated 2 Dec: **Landing v2 → product fixes → CSS consolidation → final QA.**
+
+Open P3b points settled on 2 Dec (delegated by the owner; note under DEC-360): DEC-354 and DEC-355 approved as built; the loading plane, dialog-header doodles and sidebar plane are cut; the first campus-art round is approved as a whole.
 
 Art round r9 (1 Dec, DEC-358): the Batch Advisor scene became the courtyard, the Pakistan flag
 was redrawn, the mosque palm moved, the new gold logo file was copied in at about 15% larger, and
@@ -68,13 +72,7 @@ and "AC is dead" are real records on the owner's own student account and are kep
 
 ## Last verified commit
 
-`2a1354a` on `p3b-doodles`, merged into `main` as `2ff9f93` (PR #41). On MySQL before the merge:
-1436 tests, all passed, none skipped. GitHub Actions (SQLite) passed on the pull request.
-Earlier, on `f331fc6`:
-The full suite was run on it with the CI SQLite settings: 1436 tests, 1401 passed, 35 skipped
-(the MySQL row-lock concurrency tests). It was also run on MySQL: 1436 passed, none skipped.
-
-GitHub Actions runs the SQLite suite again on the pull request.
+`feat/landing-hero-v2` (DEC-361), merged into `main` by pull request. The full suite with the CI SQLite settings: 1437 tests, all passed, 35 skipped (the MySQL row-lock concurrency tests). Not yet run on the owner's MySQL. The public home and sign-in page were checked in Chrome at 1920, 1366 and 390 wide, light and dark, on a throwaway SQLite copy. GitHub Actions runs the SQLite suite on the pull request.
 
 ## Known limitations
 

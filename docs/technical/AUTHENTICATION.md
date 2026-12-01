@@ -135,7 +135,7 @@ Staff email domains are not a setting: they come from the active Department rows
 
 ## 8. External verification required
 
-**Real sign-in with UOL accounts is still to be verified.** None of the following has been verified. No real UOL Google account has signed in. The automated tests prove the portal's logic against simulated Google responses only. Before claiming that UOL accounts work, confirm each item and record the outcome in `DEVELOPMENT_LOG.md`:
+**Student sign-in has worked once; staff sign-in is still to be verified.** The owner reports that a real `@student.uol.edu.pk` Google sign-in worked locally on 2026-11-23 (so, for students, items 1, 2 and 4 held on that day for a test user). Nothing below has been verified for staff: no real `<name>@<code>.uol.edu.pk` account has signed in. The automated tests prove the portal's logic against simulated Google responses only. Before claiming that UOL accounts work, confirm each item and record the outcome in `DEVELOPMENT_LOG.md`:
 
 1. **UOL uses Google Workspace for students and staff.** `@student.uol.edu.pk` and the department staff addresses (`@se.uol.edu.pk`, DEC-348) must be Google Workspace accounts, not Microsoft 365 or another provider. If students are not on Google Workspace, Google sign-in with those addresses is not possible as designed.
 2. **UOL permits the app.**

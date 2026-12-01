@@ -12,6 +12,36 @@ Rules:
 
 ---
 
+## 2026-12-02 — Landing v2: the daytime campus scene (public home and sign-in)
+
+Branch `feat/landing-hero-v2`, created from `main` at `0b434d5`. No new dependencies, no migrations. Decision DEC-361; note under DEC-360 for the delegated P3b points.
+
+**Why:** the owner showed the public home to someone whose feedback was that it looked too simple and white, the text, building and Google button were small, About was weak, and the Minar-e-Pakistan lines were too thin. The owner chose the "daytime campus" direction from three offered.
+
+**What was done**
+
+- `includes/ui/day_sky.html` (new): an outlined sun and three outlined clouds, plus the grass band. Used by the home hero and the sign-in page.
+- Home hero: full width, sky background, the building larger on the grass and bleeding off the right edge, a bigger headline with "resolved." marked, a bigger lead.
+- Logo: the official vector is not redrawn; its shapes are traced in their own colour (0.55 units) and a flat dark-brick copy sits behind as a highlight (`<use>`). Checked at 4x: the Minar's lines stay separate.
+- Google button in the scene: 56px, 16px text, 24px G, still Google's light button, on a hard shadow.
+- Public cards, the How it works box and privacy pills: dark outline and hard offset shadow. Tinted full-width bands for How it works, Who it's for and About.
+- About rebuilt: a short story, the disclaimer, three outlined facts.
+- Sign-in: the same scene, the home pitch, an outlined "Sign in" card with wording for first-time students (QA #9), one pitch on both pages (QA #10). The campus panel's `text` option and its CSS are removed.
+- Tokens added: `--day-sky`, `--day-sun`, `--day-cloud`, `--day-grass`, `--ink-line`, `--band-mist`, `--band-cream`, `--logo-shade` (dark-mode values for each); the logo golds are slightly brighter.
+- Changed existing tests to the new markup and wording (`test_frontend`, `test_p3b_doodles`, `test_public_pages`); the doodle test now allows exactly one internal `href` (the logo highlight). New test: the logo highlight is a `<use>` painted underneath, with the trace in the CSS.
+- Docs: DEC-361; the delegated P3b decisions; STATUS; student sign-in recorded as working (owner report, 2026-11-23) in AUTHENTICATION.md section 8 and O2.
+
+**Verified**
+
+- Full suite, CI SQLite settings: 1437 tests, OK, 35 skipped (MySQL row-lock tests).
+- Screenshots in Chrome at 1920, 1366 and 390, light and dark, home and sign-in.
+
+**Not verified**
+
+- Not run against the owner's MySQL database. Not checked on a real phone.
+
+---
+
 ## 2026-12-01 — Polish v2, Prompt 4d: owner on closing, share maths, current badges, one name per feature
 
 Branch `p4d-fixes`, created from `main` at `2852731`. No new dependencies. Migration `complaints` 0003 (history kind `owner_on_close`). Decision DEC-353 (amends DEC-310 and DEC-352). From the owner and Claude's review as Super Admin, Batch Advisor and Student/CR on 1 Dec.
