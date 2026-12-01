@@ -19,11 +19,11 @@ STATUS_CORNERS = {"status-sent", "status-review", "status-done", "status-closed"
 # Tier 2 banners that deliberately have no doodle (DEC-354): Complaint Categories and Edit name
 # are not in the set; the gallery shows the set itself below its banner.
 BANNERS_WITHOUT_DOODLE = {"complaints/categories/index.html", "accounts/account_name.html", "dev/gallery.html"}
-HOME_DOODLES = {
-    "accounts/super_admin_home.html": ["banner-overview"],
-    "accounts/advisor_home.html": ["banner-advisor"],
-    "accounts/student_home.html": ["banner-crgr-home", "banner-student"],
-}
+# DEC-356: one set of campus scenes for the home heroes.
+HOME_HEROES = {"accounts/super_admin_home.html": "campus", "accounts/advisor_home.html": "campus-curved",
+               "accounts/student_home.html": "campus-blocks"}
+# DEC-357: the official UOL logo files appear only inside these drawings (on the buildings' own signs).
+LOGO_DOODLES = {"climbing-wall": "img/uol-logo-gold.png", "campus-curved": "img/uol-logo.png"}
 
 
 def templates():
@@ -86,20 +86,34 @@ class PlacementTests(SimpleTestCase):
         html = render_to_string("includes/ui/banner.html", {"title": "Meetings", "doodle": "meetings"})
         self.assertRegex(html, r'<div class="sa-banner-art" aria-hidden="true">\s*<svg data-doodle="banner-meetings" class="sa-art sa-art--s"')
 
-    def test_each_home_hero_has_its_b_scene(self):
-        for name, doodles in HOME_DOODLES.items():
+    def test_each_home_hero_has_its_campus_scene(self):
+        for name, doodle in HOME_HEROES.items():
             text = (TEMPLATES / name).read_text(encoding="utf-8")
-            for doodle in doodles:
-                with self.subTest(home=name, doodle=doodle):
-                    self.assertIn(f'hero.html" with doodle="{doodle}"', text)
-                    html = render_to_string("includes/ui/hero.html", {"greeting": "Hello", "doodle": doodle})
-                    self.assertIn(f'<svg data-doodle="{doodle}" class="sa-art sa-art--b"', html)
+            with self.subTest(home=name):
+                self.assertIn(f'hero.html" with doodle="{doodle}"', text)
+                html = render_to_string("includes/ui/hero.html", {"greeting": "Hello", "doodle": doodle})
+                # One set in the climbing-wall style: the same box, covered from the bottom left, a drawn ground.
+                self.assertIn(f'<svg data-doodle="{doodle}" class="sa-art sa-art--hero" viewBox="0 0 480 300" '
+                              'preserveAspectRatio="xMinYMax slice"', html)
+                self.assertIn('<path class="wl" d="M4 299h520"/>', html)
+                self.assertIn('class="wq"', html)  # brick texture
+        # The student home keeps its three buttons on one row: a narrower art slot.
+        self.assertIn('doodle="campus-blocks" narrow=True', (TEMPLATES / "accounts/student_home.html").read_text(encoding="utf-8"))
         self.assertNotIn("sa-hero-art", render_to_string("includes/ui/hero.html", {"greeting": "Hello"}))
         # Straight on the green: the old translucent circle (radius + background) is gone.
         css = (Path(settings.BASE_DIR) / "static/css/app.css").read_text(encoding="utf-8")
         rule = re.search(r"(?m)^\.sa-hero-art \{([^}]*)\}", css).group(1)
         self.assertNotIn("border-radius", rule)
         self.assertNotIn("background", rule)
+        # The right half at the hero's full height; the hero's own edges crop the drawing.
+        for part in ("top: 0;", "right: 0;", "bottom: 0;", "width: 50%;"):
+            self.assertIn(part, rule)
+        self.assertIn(".sa-hero-card--art { min-height: 300px;", css)
+
+    def test_no_blurs_or_fades_anywhere(self):
+        css = (Path(settings.BASE_DIR) / "static/css/app.css").read_text(encoding="utf-8")
+        for effect in ("blur(", "mask-image", "backdrop-filter"):
+            self.assertNotIn(effect, css)
 
     def test_empty_states_draw_the_doodle_for_their_variant(self):
         for variant, doodle in (("no-results", "empty-search"), ("nothing-yet", "empty-nothing"),
@@ -120,15 +134,21 @@ class DoodleFileTests(SimpleTestCase):
         return sorted(DOODLES.glob("*.html"))
 
     def test_every_doodle_is_decorative_with_no_text_and_no_people(self):
-        self.assertEqual(len(self.files()), 29)  # the set without #1 (21) + 4 home-hero B scenes + 4 Student Voice
+        self.assertEqual(len(self.files()), 29)  # the set without #1 (21) + 4 Student Voice + 3 hero scenes + climbing wall
         for path in self.files():
             with self.subTest(doodle=path.name):
                 svg = render_to_string(f"includes/doodles/{path.name}", {})
                 self.assertEqual(svg.count("<svg"), 1)
                 self.assertIn(f'<svg data-doodle="{path.stem}" class="sa-art sa-art--', svg)
                 self.assertIn('aria-hidden="true" focusable="false"', svg)
-                for tag in ("<text", "<title", "<image", "href=", "{% include"):
-                    self.assertNotIn(tag, svg)  # no text, no external images, no figures pulled in
+                for tag in ("<text", "<title", "{% include"):
+                    self.assertNotIn(tag, svg)  # no text, no figures pulled in
+                if path.stem in LOGO_DOODLES:
+                    self.assertEqual(svg.count("<image "), 1)  # the official logo file, on the building's sign
+                    self.assertRegex(svg, r'<image href="[^"]*' + LOGO_DOODLES[path.stem].replace(".", r"\.") + '"')
+                else:
+                    self.assertNotIn("<image", svg)
+                    self.assertNotIn("href=", svg)
                 self.assertNotIn("hair", svg)  # people were dropped (DEC-354)
 
     def test_only_l_doodles_float(self):
@@ -155,7 +175,7 @@ def contrast(a, b):
 
 
 class HomeHeroArtTests(SimpleTestCase):
-    """The B scenes use fixed art colours in both themes, each at least 3:1 on the hero (WCAG 1.4.11)."""
+    """The home-hero scenes use the climbing-wall colours, fixed in both themes (DEC-356)."""
 
     def setUp(self):
         self.css = (Path(settings.BASE_DIR) / "static/css/app.css").read_text(encoding="utf-8")
@@ -166,38 +186,66 @@ class HomeHeroArtTests(SimpleTestCase):
         return re.search(rf"--{name}: (#[0-9A-Fa-f]{{6}})", block or self.css).group(1)
 
     def test_the_art_colours_are_the_same_in_both_themes(self):
-        self.assertNotIn("--art-", self.dark)
+        self.assertNotIn("--wall-", self.dark)
 
-    def test_every_art_colour_is_3_to_1_on_the_lightest_part_of_the_hero_in_both_themes(self):
+    def test_the_light_frames_read_on_the_lightest_part_of_the_hero_in_both_themes(self):
         # The hero runs from --primary (dark) to --sage, its lightest stop, in both themes (the dark
         # theme's hero takes the Forest --forest-2 as its --primary).
         backgrounds = {"light": self.token("sage"), "dark": self.token("sage", self.dark)}
         self.assertEqual(self.token("primary"), self.token("forest-2"))
         self.assertIn('[data-theme="dark"] .sa-hero-card { --primary: var(--forest-2);', self.css)
         for theme, background in backgrounds.items():
-            for name in ("art-butter", "art-lavender", "art-sky", "art-mint", "art-line"):
+            # The art is decorative (aria-hidden); its white and cream frames set the buildings off the green.
+            for name in ("wall-white", "wall-cream"):
                 with self.subTest(theme=theme, colour=name):
                     self.assertGreaterEqual(contrast(self.token(name), background), 3)
+                    self.assertGreaterEqual(contrast(self.token(name), self.token("forest-2")), 3)
 
 
-class ShowcaseTests(SimpleTestCase):
-    def test_the_showcase_panel_is_decorative_demo_content_from_real_components(self):
-        html = render_to_string("includes/ui/showcase.html", {"caption": True})
-        self.assertIn('<div class="sa-show" aria-hidden="true">', html)
-        for text in ("CMP-2026-00002", "Projector not working in Room 204", "Resolved in 6 days",
-                     "Your question was answered", "Meeting confirmed · Thu 2:00 pm",
-                     "Raise it. Track it. See it resolved."):
-            self.assertIn(text, html)
-        self.assertIn('<span class="sa-status sa-tone--resolved">Resolved</span>', html)  # the real status pill
-        self.assertIn('class="sa-avatar', html)  # the real avatar
-        self.assertEqual(html.count('class="sa-card sa-show-card'), 3)
-        self.assertIn('<svg class="sa-arcs sa-arcs--draw"', html)
-        # The public home's panel has no caption (its hero says it); the dots stay.
-        bare = render_to_string("includes/ui/showcase.html", {})
-        self.assertNotIn("Raise it. Track it.", bare)
-        self.assertIn('<span class="sa-show-dots">', bare)
+class CampusPanelTests(SimpleTestCase):
+    """DEC-356: the campus skyline panel on the sign-in page (with its own two lines) and the public home."""
 
-    def test_the_motion_plays_once(self):
+    def test_the_sign_in_panel_has_the_skyline_and_its_two_lines(self):
+        html = render_to_string("includes/ui/campus_panel.html", {"text": True})
+        self.assertIn('<div class="sa-campus sa-campus--text">', html)
+        self.assertIn("Raise it. Track it. See it resolved.", html)
+        self.assertIn("Complaints, questions and meetings with your Batch Advisor, in one place.", html)
+        self.assertIn('<svg data-doodle="climbing-wall" class="sa-art sa-art--campus"', html)
+        for gone in ("sa-show", "sa-arcs", "sa-card", "sa-avatar", "dots"):
+            self.assertNotIn(gone, html)  # no cards, no carousel dots, no testimonial
+
+    def test_the_public_home_panel_is_the_skyline_alone(self):
+        html = render_to_string("includes/ui/campus_panel.html", {})
+        self.assertIn('<div class="sa-campus">', html)
+        self.assertNotIn("Raise it. Track it.", html)
+        self.assertIn('data-doodle="climbing-wall"', html)
+
+    def test_the_climbing_wall_carries_the_official_gold_logo_file(self):
+        svg = render_to_string("includes/doodles/climbing-wall.html", {})
+        self.assertLess(len(svg.encode()), 25_000)
+        self.assertRegex(svg, r'<image href="[^"]*img/uol-logo-gold\.png" x="109" y="78"')  # on the brick band (ref 07)
+        self.assertNotIn("<text", svg)  # never redrawn or retyped
+        self.assertNotIn("var(--", svg)  # fixed colours come from classes, the same in both themes
+
+    def test_the_logo_files_appear_only_inside_the_art(self):
+        for name, text in templates():
+            if "uol-logo" in text:
+                with self.subTest(template=name):
+                    self.assertIn(name, {f"includes/doodles/{stem}.html" for stem in LOGO_DOODLES})
+        for path in LOGO_DOODLES.values():
+            self.assertTrue((Path(settings.BASE_DIR) / "static" / path).exists())
+
+    def test_the_mosque_scene_is_small_and_has_no_logo_or_image(self):
+        svg = render_to_string("includes/doodles/campus.html", {})
+        self.assertLess(len(svg.encode()), 25_000)
+        for tag in ("<text", "<image", "<img", "logo"):
+            self.assertNotIn(tag, svg)
+        for part in ('class="wl wd"', 'class="wl wa"', 'class="wx"'):
+            self.assertIn(part, svg)  # the sky dome, the blue arches, the dome's lattice
+
+    def test_the_skyline_uses_tokens_only_and_moves_at_most_once(self):
         css = (Path(settings.BASE_DIR) / "static/css/app.css").read_text(encoding="utf-8")
-        for rule in re.findall(r"\.sa-(?:show|arcs)[^{]*\{[^}]*animation[^}]*\}", css):
-            self.assertNotIn("infinite", rule)
+        rules = "".join(re.findall(r"\.sa-(?:campus|art \.c[a-z]|art \.cl)[^{]*\{[^}]*\}", css))
+        self.assertNotRegex(rules, r"#[0-9A-Fa-f]{3,6}\b")  # colours come from tokens
+        self.assertIn("animation: sa-campus-in calc(var(--dur) * 1.6)", css)  # one 400ms fade-in
+        self.assertNotRegex(rules, r"infinite")

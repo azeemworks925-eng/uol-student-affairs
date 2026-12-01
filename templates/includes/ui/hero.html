@@ -2,11 +2,11 @@
   Tier 1 hero: only on each role's home. A rounded Forest card with a soft Forest -> sage gradient.
   greeting (the big line), date (a date; shown as "Tuesday, 24 November"), lead (optional line);
   Slots: chips_template (class, role, term pills) and actions_template (buttons) name templates
-  that are included with the page's context. doodle (optional): the role's B scene from
-  includes/doodles/, drawn on the right at about 85% of the hero's height in fixed art colours
-  (the same in both themes, 3:1 against the green; DEC-354), hidden under 576px.
+  that are included with the page's context. doodle (optional): the campus skyline (DEC-356), white
+  outlines and green tones on the right ~40% (narrow: ~30%, for a row of three buttons), cropped
+  cleanly off the bottom right by the hero's edge; hidden under 576px.
 {% endcomment %}
-<header class="sa-hero-card{% if doodle %} sa-hero-card--art{% endif %}">
+<header class="sa-hero-card{% if doodle %} sa-hero-card--art{% if narrow %} sa-hero-card--narrow{% endif %}{% endif %}">
   <div class="sa-hero-body">
     {% if date %}<p class="sa-hero-date">{{ date|date:"l, j F" }}</p>{% endif %}
     <h1 class="sa-hero-title">{{ greeting }}</h1>
@@ -14,5 +14,5 @@
     {% if chips_template %}<div class="sa-hero-chips">{% include chips_template %}</div>{% endif %}
     {% if actions_template %}<div class="sa-hero-actions">{% include actions_template %}</div>{% endif %}
   </div>
-  {% if doodle %}<div class="sa-hero-art" aria-hidden="true">{% include "includes/ui/doodle.html" with name=doodle size="b" %}</div>{% endif %}
+  {% if doodle %}<div class="sa-hero-art" aria-hidden="true">{% include "includes/ui/doodle.html" with name=doodle size="hero" %}</div>{% endif %}
 </header>

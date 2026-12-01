@@ -9,7 +9,6 @@
   <ul class="sa-voice-tiles" aria-label="Start a submission">
     {% for tile in type_tiles %}
     <li class="sa-voice-tile sa-tone--{{ tile.type|voice_type_pastel }}">
-      <span class="sa-icon-chip sa-tone--{{ tile.type|voice_type_pastel }}" aria-hidden="true"><svg class="sa-i" aria-hidden="true" focusable="false"><use href="#i-{{ tile.icon }}"/></svg></span>
       <a class="sa-stretch" href="{% url 'student_voice_new' %}?type={{ tile.type }}"><b>{{ tile.label }}</b></a>
       <p class="sa-voice-tile-line">{{ tile.line }}</p>
       {% include "includes/ui/doodle.html" with name=tile.doodle %}

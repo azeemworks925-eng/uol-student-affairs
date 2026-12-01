@@ -8,7 +8,7 @@
 {% block content %}
 {% with d=dashboard %}
 <div class="sa-bento">
-  <div class="sa-col-12">{% if post %}{% include "includes/ui/hero.html" with doodle="banner-crgr-home" greeting=hello date=today lead=summary.lead chips_template="accounts/home/_student_chips.html" actions_template="accounts/home/_student_actions.html" %}{% else %}{% include "includes/ui/hero.html" with doodle="banner-student" greeting=hello date=today lead=summary.lead chips_template="accounts/home/_student_chips.html" actions_template="accounts/home/_student_actions.html" %}{% endif %}</div>
+  <div class="sa-col-12">{% include "includes/ui/hero.html" with doodle="campus-blocks" narrow=True greeting=hello date=today lead=summary.lead chips_template="accounts/home/_student_chips.html" actions_template="accounts/home/_student_actions.html" %}</div>
 
   {% for s in d.stats %}<div class="sa-col-3">{% include "includes/ui/stat.html" with value=s.value label=s.label icon=s.icon tone=s.tone url=s.url %}</div>{% endfor %}
 

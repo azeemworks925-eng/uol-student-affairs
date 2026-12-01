@@ -407,8 +407,9 @@ class LandingPageTests(TestCase):
         # The phone menu is a native <details>; the FAQ answers too.
         self.assertIn('<details class="sa-pnav-menu"', html)
         self.assertGreaterEqual(html.count("<details>"), 3)
-        # The hero is the decorative showcase panel (DEC-354); the How it works track is decorative.
-        self.assertIn('<div class="sa-show" aria-hidden="true">', html)
+        # The hero's panel is the campus skyline alone (DEC-356); the How it works track is decorative.
+        self.assertIn('<div class="sa-campus">', html)
+        self.assertIn('<svg data-doodle="climbing-wall"', html)
         self.assertIn('<div class="sa-hw-track" aria-hidden="true">', html)
         # How it works: no plane; a document, a clock and a check; it plays once, from JavaScript.
         self.assertNotIn("sa-hw-plane", html)
@@ -456,7 +457,7 @@ class PublicAuthPageTests(TestCase):
         self.assert_public_page(response)
         for text in ("Welcome back", "Sign in with your UOL Google account.",
                      "Students: use your @student.uol.edu.pk email.", HOME_LINK,
-                     'class="sa-split"', '<div class="sa-show" aria-hidden="true">'):
+                     'class="sa-split"', '<div class="sa-campus sa-campus--text">', "Raise it. Track it. See it resolved."):
             self.assertContains(response, text)
         self.assertNotContains(response, 'class="sa-auth-card')
 

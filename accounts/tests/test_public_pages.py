@@ -100,7 +100,7 @@ class AuthCardTriggerTests(TestCase):
 
     def test_sign_in_page_is_not_a_card(self):
         response = self.client.get(reverse("account_login"))
-        self.assertRegex(response.content.decode(), r'<div class="sa-split-panel">\s*<div class="sa-show" aria-hidden="true">')
+        self.assertRegex(response.content.decode(), r'<div class="sa-split-panel">\s*<div class="sa-campus sa-campus--text">')
         self.assertNotContains(response, "data-doodle-slot")
         self.assertNotContains(response, 'class="sa-auth-card')
 

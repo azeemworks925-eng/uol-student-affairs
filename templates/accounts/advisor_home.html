@@ -9,7 +9,7 @@
 {% with d=dashboard %}
 <div class="sa-bento">
   {% if assignments %}
-  <div class="sa-col-12">{% include "includes/ui/hero.html" with doodle="banner-advisor" greeting=hello date=today chips_template="accounts/home/_advisor_chips.html" actions_template="accounts/home/_advisor_actions.html" %}</div>
+  <div class="sa-col-12">{% include "includes/ui/hero.html" with doodle="campus-curved" greeting=hello date=today chips_template="accounts/home/_advisor_chips.html" actions_template="accounts/home/_advisor_actions.html" %}</div>
 
   {% for s in d.stats %}<div class="sa-col-3">{% include "includes/ui/stat.html" with value=s.value label=s.label icon=s.icon tone=s.tone url=s.url %}</div>{% endfor %}
 
@@ -56,7 +56,7 @@
     {% else %}{% include "includes/ui/empty.html" with variant="all-caught-up" title="All caught up" size="sm" %}{% endif %}
   </section>
   {% else %}
-  <div class="sa-col-12">{% include "includes/ui/hero.html" with doodle="banner-advisor" greeting=hello date=today lead="No classes assigned yet." %}</div>
+  <div class="sa-col-12">{% include "includes/ui/hero.html" with doodle="campus-curved" greeting=hello date=today lead="No classes assigned yet." %}</div>
   {% endif %}
 </div>
 {% endwith %}

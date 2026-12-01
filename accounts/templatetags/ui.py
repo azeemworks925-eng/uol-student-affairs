@@ -58,6 +58,26 @@ def ago(moment):
     return f"{local.day} {local:%b %Y}"
 
 
+@register.filter
+def days_ago(moment):
+    """Calendar days since a moment, in local time: "Today", "1 day ago", "10 days ago" (DEC-355)."""
+    if not moment:
+        return ""
+    days = (timezone.localdate() - timezone.localtime(moment).date()).days
+    if days <= 0:
+        return "Today"
+    return "1 day ago" if days == 1 else f"{days} days ago"
+
+
+@register.filter
+def full_date(moment):
+    """The exact local date and time, for a hover title: "17 Nov 2026, 14:05"."""
+    if not moment:
+        return ""
+    local = timezone.localtime(moment)
+    return f"{local.day} {local:%b %Y, %H:%M}"
+
+
 @register.simple_tag(takes_context=True)
 def filter_url(context, param, value=""):
     """This page's query with one filter set (or cleared when empty), back on the first page.

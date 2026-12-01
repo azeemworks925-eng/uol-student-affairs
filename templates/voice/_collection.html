@@ -13,8 +13,8 @@
   </ul>
   <ul class="sa-cgrid" aria-label="Submissions">
     {% for item in page %}{% url detail_url_name item.pk as base %}
-    {% if show_person %}{% include "includes/ui/card_item.html" with url=base|add:query_suffix icon="voice" pastel=item.pastel title=item.text sub=item.preview chips=item.chips tone=item.tone status_label=item.get_status_display note=item.time_line f1_label="Student" f1_value=item.student.get_full_name f2_label="Sent" f2_value=item.created_at|ago %}
-    {% else %}{% include "includes/ui/card_item.html" with url=base|add:query_suffix icon="voice" pastel=item.pastel title=item.text sub=item.preview chips=item.chips tone=item.tone status_label=item.get_status_display note=item.time_line f1_label="Sent" f1_value=item.created_at|ago %}{% endif %}
+    {% if show_person %}{% include "includes/ui/card_item.html" with url=base|add:query_suffix icon="voice" pastel=item.pastel title=item.text sub=item.preview chips=item.chips tone=item.tone status_label=item.get_status_display note=item.time_line f1_label="Student" f1_value=item.student.get_full_name f2_label="Sent" f2_value=item.created_at|days_ago f2_title=item.created_at|full_date %}
+    {% else %}{% include "includes/ui/card_item.html" with url=base|add:query_suffix icon="voice" pastel=item.pastel title=item.text sub=item.preview chips=item.chips tone=item.tone status_label=item.get_status_display note=item.time_line f1_label="Sent" f1_value=item.created_at|days_ago f1_title=item.created_at|full_date %}{% endif %}
     {% endfor %}
   </ul>
 </div>

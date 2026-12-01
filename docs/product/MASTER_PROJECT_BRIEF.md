@@ -300,6 +300,8 @@ Modern, clean, professional, consistent, intuitive, accessible, responsive and t
 
 We intend to use appropriate UOL branding. Official brand assets and guidelines must be researched and validated before the interface is finalised (O18). Do not invent an official palette or present unofficial choices as UOL standards.
 
+*Amended by DEC-357 (2026-12-01):* the teacher approved the UOL logo and Minar-e-Pakistan. The logo is used only from an official file and never redrawn; until that file is provided, no logo appears. Minar-e-Pakistan may be drawn as a landmark.
+
 ## 8.3 Mobile-first
 
 The interface must work well on phones, tablets, laptops and desktops. Many students may use the platform mainly on their phones.
