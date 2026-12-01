@@ -1779,10 +1779,6 @@ summary.sa-month-num:hover { background: var(--surface); }
 /* ---------- Component gallery (DEBUG only, /dev/ui/) ---------- */
 .sa-gallery { display: grid; gap: var(--gap); }
 .sa-gallery-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
-.sa-dl-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.sa-dl-cell { display: flex; align-items: center; gap: 16px; margin: 0; padding: 16px; border-radius: var(--r-lg); background: var(--surface); color: var(--text); border: 1px solid var(--border); }
-.sa-dl-cell figcaption { font-size: var(--fs-small); color: var(--text-2); }
-.sa-dl-cell figcaption b { display: block; color: var(--text); }
 .sa-gallery-swatches {display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 12px; }
 .sa-swatch { display: grid; gap: 4px; padding: 12px; border-radius: var(--r-md); background: var(--t-bg); color: var(--t-ink); font-size: var(--fs-caption); font-weight: 600; }
 .sa-swatch i { display: block; height: 8px; border-radius: 8px; background: var(--t-solid); }
@@ -1867,7 +1863,7 @@ svg.sa-dd { width: min(80%, 264px); height: auto; }
 @keyframes sa-hw-tick { 0%, 80% { opacity: 0; transform: scale(.4); } 88% { opacity: 1; transform: scale(1.2); } 94%, 100% { opacity: 1; transform: none; } }
 @keyframes sa-dd-bob { 50% { transform: translate(4px, -6px) rotate(-4deg); } }
 @keyframes sa-dd-twinkle { 50% { opacity: .3; transform: scale(.6); } }
-/* P3b doodle set (DEC-354, templates/includes/doodles/): tokens only, so light and dark follow; outlines keep one weight at every size. */
+/* P3b doodle set (DEC-354, templates/includes/doodles/): tokens only, so light and dark follow; outlines keep one weight at every size; only L doodles float. */
 .sa-art { display: block; flex: none; overflow: visible; }
 .sa-art--s { width: 56px; height: 56px; } .sa-art--m { width: 104px; height: 104px; } .sa-art--l { width: 200px; height: 200px; max-width: 100%; }
 .sa-art .o, .sa-art .k { stroke: var(--primary-ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
@@ -1878,8 +1874,8 @@ svg.sa-dd { width: min(80%, 264px); height: auto; }
 .sa-art .w { fill: var(--surface); } .sa-art .sk { fill: var(--sky-bg); } .sa-art .mi { fill: var(--mint-bg); } .sa-art .am { fill: var(--amber-bg); } .sa-art .ro { fill: var(--rose-bg); } .sa-art .la { fill: var(--lavender-bg); } .sa-art .pe { fill: var(--peach-bg); } .sa-art .sd { fill: var(--sand-bg); }
 .sa-art .P { fill: var(--primary); } .sa-art .I { fill: var(--primary-ink); } .sa-art .T { fill: var(--text); } .sa-art .B { fill: var(--sky-ink); } .sa-art .A { fill: var(--amber-solid); } .sa-art .M { fill: var(--mint-solid); } .sa-art .R { fill: var(--rose-solid); } .sa-art .L { fill: var(--lavender-solid); }
 .sa-art .skin { fill: var(--peach-solid); } .sa-art .hair { fill: var(--sand-ink); } .sa-art .ln { fill: var(--sand-solid); opacity: .55; } .sa-art .bd { opacity: .55; } .sa-art .bl { opacity: .35; }
-.sa-art .fl, .sa-art .tw { transform-box: fill-box; transform-origin: center; animation: sa-art-float calc(var(--dur-idle) * 1.5) ease-in-out infinite; }
-.sa-art .tw { animation-name: sa-dd-twinkle; }
+.sa-art--l .fl, .sa-art--l .tw { transform-box: fill-box; transform-origin: center; animation: sa-art-float calc(var(--dur-idle) * 1.5) ease-in-out infinite; }
+.sa-art--l .tw { animation-name: sa-dd-twinkle; }
 @keyframes sa-art-float { 50% { transform: translateY(-3px) rotate(-2deg); } }
 /* The split sign-in page: white form panel, pastel-Forest panel with the doodle; a band on phones. */
 .sa-split { flex: 1 0 auto; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); background: var(--surface); }

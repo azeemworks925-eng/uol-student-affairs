@@ -5,6 +5,12 @@
   templates/includes/ui/, shown once in light and once in dark. Not linked anywhere.
 {% endcomment %}
 {% block title %}Components · UOL Student Affairs{% endblock %}
+{% block head %}{{ block.super }}<style>
+.sa-dl-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.sa-dl-cell { display: flex; align-items: center; gap: 16px; margin: 0; padding: 16px; border-radius: var(--r-lg); background: var(--surface); color: var(--text); border: 1px solid var(--border); }
+.sa-dl-cell figcaption { font-size: var(--fs-small); color: var(--text-2); }
+.sa-dl-cell figcaption b { display: block; color: var(--text); }
+</style>{% endblock %}
 {% block crumb_root %}<li>Components</li>{% endblock %}
 {% block content %}
 {% include "includes/ui/banner.html" with title="Component gallery" subtitle="Polish v2 foundation · light and dark" icon="layers" pastel="lavender" %}
