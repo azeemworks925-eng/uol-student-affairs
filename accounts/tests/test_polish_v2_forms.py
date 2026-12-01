@@ -56,7 +56,8 @@ class FormPatternTests(FormsTestCase):
                 self.assertIn("data-form", html)  # counters, blur validation, auto-grow
                 self.assertIn("data-requires-valid", html)  # grey until valid
                 self.assertIn('class="btn btn-sa-ghost"', html)  # Cancel as a ghost button
-                self.assertIn('data-doodle-slot="form-tips"', html)
+                self.assertIn('class="sa-card sa-form-tips"', html)
+                self.assertNotIn("data-doodle-slot", html)  # the tips doodle was cut (DEC-354)
                 self.assertNotIn(">Back<", html)
                 self.assertNotIn("← Back", html)
                 self.assertIn("data-counter", html)
@@ -87,14 +88,14 @@ class FormPatternTests(FormsTestCase):
                                   {"title": ISSUE_TITLE, "description": ISSUE_TEXT, "step": "review"})
         self.assertEqual([s["state"] for s in review.context["steps"]], ["done", "current"])
 
-    def test_success_goes_to_the_detail_page_with_a_toast_and_the_moment_slot(self):
+    def test_success_goes_to_the_detail_page_with_a_toast(self):
         self.client.force_login(self.student)
         response = self.client.post(reverse("student_complaint_new"), {
             "category": self.categories["academic"].pk, "title": "Lab timetable clash",
             "description": "Two labs are scheduled at the same time."}, follow=True)
         self.assertEqual(response.resolver_match.url_name, "student_complaint_detail")
         self.assertContains(response, "data-toast")
-        self.assertContains(response, 'data-doodle-slot="success-moment"')
+        self.assertNotContains(response, "data-doodle-slot")  # success moments were cut (DEC-354)
 
 
 class LiveDuplicateComplaintTests(FormsTestCase):
@@ -106,7 +107,7 @@ class LiveDuplicateComplaintTests(FormsTestCase):
         self.assertEqual(response.context["matches"], [])
         self.assertNotContains(response, theirs.reference)
         self.assertNotContains(response, theirs.title)
-        self.assertContains(response, 'data-doodle-slot="form-tips"')  # nothing similar: the tips card
+        self.assertContains(response, 'class="sa-card sa-form-tips"')  # nothing similar: the tips card
 
     def test_the_students_own_open_complaint_is_offered_with_view(self):
         mine = submit(self.student, self.categories["academic"], title="Projector in Room 204 broken")
@@ -147,7 +148,7 @@ class LiveDuplicateIssueTests(FormsTestCase):
         self.client.force_login(self.cr)
         response = self.client.get(reverse("student_issue_similar"), {"title": ISSUE_TITLE})
         self.assertNotContains(response, theirs.reference)
-        self.assertContains(response, 'data-doodle-slot="form-tips"')
+        self.assertContains(response, 'class="sa-card sa-form-tips"')
 
     def test_a_404_for_students_who_cannot_raise_issues(self):
         self.client.force_login(self.student)

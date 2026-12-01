@@ -3,8 +3,10 @@
 The landing page itself is covered in test_frontend.LandingPageTests. Every address is made up.
 """
 
+import re
 from unittest import mock
 
+from django.conf import settings
 from django.contrib.auth.models import AnonymousUser
 from django.template.loader import get_template
 from django.test import Client, RequestFactory, TestCase, override_settings
@@ -19,11 +21,17 @@ PLAIN_STATIC = {
 HOME_LINK = '<a class="sa-back" href="/">'
 
 
-def card(response, slot):
-    """The compact auth card with its named, empty doodle slot (filled in P3b)."""
+def card(response, doodle=None):
+    """The compact auth card, with its doodle (DEC-354) or, where the set has none, no art at all."""
     html = response.content.decode()
     assert 'class="sa-auth-card' in html, "not the compact card"
-    assert f'data-doodle-slot="{slot}"></span>' in html, f"no empty {slot} slot"
+    assert "data-doodle-slot" not in html, "an empty doodle slot shipped"
+    main = html[html.index('<main id="main"'):html.index("</main>")]
+    if doodle:
+        assert f'<svg data-doodle="{doodle}" class="sa-art sa-art--l"' in main, f"no {doodle} doodle"
+        assert main.count("<svg data-doodle=") == 1, "more than one doodle in the card"
+    else:
+        assert "data-doodle=" not in main, "a doodle where the set has none"
     return html
 
 
@@ -39,7 +47,7 @@ class AuthCardTriggerTests(TestCase):
     def test_wrong_account(self):
         response = google_sign_in(self.client, google_claims("someone@gmail.example", hd=None))
         self.assertEqual(response.status_code, 403)
-        html = card(response, "auth-wrong-account")
+        html = card(response)
         self.assertIn("That account can't sign in", html)
         self.assertIn('<p class="sa-auth-chip">', html)
         self.assertIn("someone@gmail.example", html)
@@ -51,14 +59,14 @@ class AuthCardTriggerTests(TestCase):
             with self.subTest(page=url_name):
                 response = self.client.get(reverse(url_name))
                 self.assertEqual(response.status_code, status)
-                html = card(response, "auth-not-finished")
+                html = card(response)
                 self.assertIn("Sign-in didn't finish", html)
                 self.assertIn("Google didn't finish signing you in. Try again.", html)
                 self.assertIn(f'<a class="btn btn-sa-primary btn-lg" href="{reverse("account_login")}">Try again</a>', html)
                 self.assertIn(HOME_LINK, html)
 
     def test_account_inactive(self):
-        html = card(self.client.get(reverse("account_inactive")), "auth-wrong-account")
+        html = card(self.client.get(reverse("account_inactive")))
         self.assertIn("This account is inactive", html)
         self.assertIn(HOME_LINK, html)
 
@@ -67,14 +75,14 @@ class AuthCardTriggerTests(TestCase):
         self.client.get(reverse("student_home"))
         self.client.session.flush()
         response = self.client.get(reverse("student_home"), follow=True)
-        html = card(response, "auth-session-expired")
+        html = card(response)
         self.assertIn("Session timed out", html)
         self.assertIn("Your session timed out. Please sign in again.", html)
         self.assertNotIn('class="sa-split"', html)
 
     def test_signed_out(self):
         self.client.force_login(self.student)
-        html = card(self.client.get(reverse("account_logout")), "auth-signed-out")
+        html = card(self.client.get(reverse("account_logout")))
         self.assertIn("Sign out?", html)
         # Signing out lands on the split sign-in page with the toast (DEC-337).
         response = self.client.post(reverse("account_logout"), follow=True)
@@ -85,14 +93,15 @@ class AuthCardTriggerTests(TestCase):
         self.client.force_login(make_student("23456789@student.uol.edu.pk", full_name=""))
         response = self.client.get(reverse("home"), follow=True)
         self.assertTemplateUsed(response, "accounts/register.html")
-        html = card(response, "auth-registration")
+        html = card(response, "profile-card")
         self.assertIn("Complete your profile", html)
         self.assertIn("23456789", html)  # the SAP ID, taken from the email
         self.assertIn('name="gender"', html)  # P4b: a Male | Female segmented control
 
     def test_sign_in_page_is_not_a_card(self):
         response = self.client.get(reverse("account_login"))
-        self.assertContains(response, 'data-doodle-slot="auth-sign-in"></span>')
+        self.assertRegex(response.content.decode(), r'<div class="sa-split-panel">\s*<div class="sa-show" aria-hidden="true">')
+        self.assertNotContains(response, "data-doodle-slot")
         self.assertNotContains(response, 'class="sa-auth-card')
 
 
@@ -108,7 +117,7 @@ class ErrorPageTests(TestCase):
         response = self.client.get("/no-such-page/")
         self.assertEqual(response.status_code, 404)
         self.assertTemplateUsed(response, "404.html")
-        html = card(response, "error-404")
+        html = card(response, "error")
         self.assertIn("Page not found", html)
         self.assertIn('<a class="btn btn-sa-primary btn-lg" href="/">Go home</a>', html)
 
@@ -127,7 +136,7 @@ class ErrorPageTests(TestCase):
         response = self.client.get(reverse("advisor_home"))
         self.assertEqual(response.status_code, 403)
         self.assertTemplateUsed(response, "403.html")
-        html = card(response, "error-403")
+        html = card(response, "error")
         self.assertIn("No access", html)
         self.assertIn("Go home", html)
 
@@ -137,7 +146,7 @@ class ErrorPageTests(TestCase):
         response = client.post(reverse("account_logout"))
         self.assertEqual(response.status_code, 403)
         self.assertTemplateUsed(response, "403_csrf.html")
-        self.assertIn("Page expired", card(response, "error-403"))
+        self.assertIn("Page expired", card(response, "error"))
 
     def test_400(self):
         from django.views.defaults import bad_request
@@ -147,7 +156,7 @@ class ErrorPageTests(TestCase):
         response = bad_request(request, Exception("bad"))
         self.assertEqual(response.status_code, 400)
         self.assertIn("Something went wrong", response.content.decode())
-        self.assertIn('data-doodle-slot="error-404"', response.content.decode())
+        self.assertIn('<svg data-doodle="error" class="sa-art sa-art--l"', response.content.decode())
 
     def test_500(self):
         self.client.force_login(make_super_admin())
@@ -163,7 +172,11 @@ class ErrorPageTests(TestCase):
         html = get_template("500.html").render()
         self.assertIn("Something broke", html)
         self.assertIn("It is not an official UOL system.", html)
-        self.assertIn('data-doodle-slot="error-500"', html)
+        # The error doodle, copied in as plain SVG: the same drawing as includes/doodles/error.html.
+        drawing = open(settings.BASE_DIR / "templates/includes/doodles/error.html", encoding="utf-8").read()
+        drawing = drawing[drawing.index("<svg"):].strip().replace("{{ size|default:'l' }}", "l")
+        squash = lambda text: re.sub(r"\s+", " ", text)  # noqa: E731
+        self.assertIn(squash(drawing), squash(html))
         self.assertNotIn("{%", html)
         self.assertNotIn("/static/", html)  # stands alone: works even when static files are the problem
 

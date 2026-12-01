@@ -550,11 +550,11 @@ class MotionCssTests(SimpleTestCase):
                 continue
             self.assertRegex(rule, r"var\(--dur[-)]", rule)
             self.assertNotRegex(rule, r"\b\d+m?s\b")
-        # Only the two loops POLISH_V2 asks for may repeat (DEC-349): the public home's "How it
-        # works" plane (.sa-hw-*) and a doodle's idle motion (.sa-dd-*). Both stop under reduced motion.
+        # Only an L doodle's slow idle float may repeat (DEC-354): How it works plays once and the
+        # showcase panel animates once on load. It stops under reduced motion.
         looping = re.findall(r"([^{}]+)\{[^{}]*\binfinite\b[^{}]*\}", self.css)
         self.assertTrue(looping)
         for selector in looping:
             selector = selector.strip().splitlines()[-1]
             for part in selector.split(","):
-                self.assertRegex(part.strip(), r"^\.sa-(hw|dd)-", selector)
+                self.assertRegex(part.strip(), r"^\.sa-art--l ", selector)

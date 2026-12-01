@@ -24,7 +24,7 @@ UNBUILT_WORDING = ("Soon", "not available yet", "Available soon", 'aria-disabled
 
 def hero_card(html):
     """The home's Tier 1 hero card."""
-    start = html.index('<header class="sa-hero-card"')
+    start = html.index('<header class="sa-hero-card')  # "sa-hero-card sa-hero-card--art" with a doodle
     return html[start:html.index("</header>", start)]
 
 
@@ -407,9 +407,14 @@ class LandingPageTests(TestCase):
         # The phone menu is a native <details>; the FAQ answers too.
         self.assertIn('<details class="sa-pnav-menu"', html)
         self.assertGreaterEqual(html.count("<details>"), 3)
-        # The hero doodle has a text alternative; the How it works track is decorative.
-        self.assertRegex(html, r'<svg class="sa-dd"[^>]*role="img"[^>]*aria-labelledby="dd-launch-title"')
+        # The hero is the decorative showcase panel (DEC-354); the How it works track is decorative.
+        self.assertIn('<div class="sa-show" aria-hidden="true">', html)
         self.assertIn('<div class="sa-hw-track" aria-hidden="true">', html)
+        # How it works: no plane; a document, a clock and a check; it plays once, from JavaScript.
+        self.assertNotIn("sa-hw-plane", html)
+        self.assertIn('<div class="sa-hw" data-hw>', html)
+        for icon in ("#i-file", "#i-clock", "#i-check"):
+            self.assertIn(f'<span class="sa-hw-node" aria-hidden="true"><svg class="sa-i" aria-hidden="true" focusable="false"><use href="{icon}"/>', html)
 
     def test_footer_links_the_repository_and_has_no_invented_contact(self):
         html = self.client.get(reverse("home")).content.decode()
@@ -451,20 +456,19 @@ class PublicAuthPageTests(TestCase):
         self.assert_public_page(response)
         for text in ("Welcome back", "Sign in with your UOL Google account.",
                      "Students: use your @student.uol.edu.pk email.", HOME_LINK,
-                     'class="sa-split"', 'data-doodle-slot="auth-sign-in"'):
+                     'class="sa-split"', '<div class="sa-show" aria-hidden="true">'):
             self.assertContains(response, text)
         self.assertNotContains(response, 'class="sa-auth-card')
 
     def test_refusal_pages_offer_a_way_back(self):
-        for url_name, status, slot in (("account_inactive", 200, "auth-wrong-account"),
-                                       ("socialaccount_login_cancelled", 200, "auth-not-finished"),
-                                       ("socialaccount_login_error", 401, "auth-not-finished")):
+        for url_name, status in (("account_inactive", 200), ("socialaccount_login_cancelled", 200),
+                                 ("socialaccount_login_error", 401)):
             with self.subTest(page=url_name):
                 response = self.client.get(reverse(url_name))
                 self.assertEqual(response.status_code, status)
                 self.assert_public_page(response)
                 self.assertContains(response, 'class="sa-auth-card"', status_code=status)
-                self.assertContains(response, f'data-doodle-slot="{slot}"', status_code=status)
+                self.assertNotContains(response, "data-doodle", status_code=status)  # no doodle in the set (DEC-354)
                 self.assertContains(response, HOME_LINK, status_code=status)
                 self.assertContains(response, f'href="{reverse("account_login")}"', status_code=status)
 
@@ -480,7 +484,7 @@ class PublicAuthPageTests(TestCase):
         self.assertIn('<p class="sa-auth-chip">', page)
         self.assertIn("someone@gmail.com", page)
         self.assertIn("Use your UOL Google account.", page)
-        self.assertIn('data-doodle-slot="auth-wrong-account"', page)
+        self.assertNotIn("data-doodle", page)  # no doodle in the set (DEC-354): the card closes up
         self.assertIn(HOME_LINK, page)
         self.assertIn(FOOTER, page)
 
