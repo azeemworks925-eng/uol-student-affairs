@@ -2,7 +2,7 @@
 
 **As of:** 2026-12-02 · **Course demo:** held on 2026-11-26 · **Now:** building toward the final submission
 
-**Daytime campus scene for the public home and sign-in (DEC-361); next: product fixes, then CSS consolidation**
+**Public home and sign-in now match the app (DEC-361, DEC-362); next: product fixes, then CSS consolidation**
 
 An independent BS Software Engineering student project. It is not an official University of
 Lahore system. For the full history, see [`DEVELOPMENT_LOG.md`](DEVELOPMENT_LOG.md); for every
@@ -37,7 +37,7 @@ Every V1 module is merged into `main`:
 | P4c Logic + polish | Card time line and share of class (no unlabelled bars), filter bars packed left, CR/GR picker fixes, search typeahead, demo-data clean-up; role switcher not built (needs permission changes) | Done (DEC-352) |
 | P4d Logic + naming fixes | Owner on closing, share of class with the raiser, current-only CR/GR badges and "Raised as", one name per feature ("Section issues", "CR/GR"), Voice time line, "Student · CR", typeahead names for staff, detail-page gap | Done (DEC-353) |
 | P3b Doodles + moments | The doodle set into every empty slot P1, P2 and P3a left (auth, error pages, form tips, banners, detail heroes, empty states), success moments and the loading plane; the campus art (home heroes, sign-in and public home), the official logo, and a density pass | Done (PR #41, 1 Dec; DEC-354 to DEC-360). The owner accepted the r11 EE building and the flag on 1 Dec; P3b art is closed |
-| Landing v2 | The daytime campus scene on the public home and sign-in page: sky, sun, clouds and grass; the building larger; the logo thickened with a flat brick highlight; bigger headline and Google button; outlined cards with hard shadows; tinted bands; About rebuilt; sign-in wording for first-timers and one pitch on both pages (QA #9, #10) | Done (DEC-361) |
+| Landing v2 | Public home and sign-in in the app's own language: a rounded Forest scene card with the building larger on a lawn strip, the logo thickened with a flat brick highlight, a bigger headline and Google button, the app's soft white cards, About rebuilt, sign-in wording for first-timers and one pitch on both pages (QA #9, #10). The first version's sky and outlined cards (DEC-361) were replaced the same evening because they did not match the app | Done (DEC-361, DEC-362) |
 | Product fixes | From the 2 Dec browser review and `QA_REPORT.md`: demo data, privacy wording, one name-display rule, advisor queue order, disabled actions on locked items, no past meeting dates, a custom 404. Check each against DECISIONS first: cancellation requests are record-only (DEC-311) and there is no "waiting for you" queue (DEC-312) | Not started |
 | CSS consolidation | `static/css/app.css` into one layer (see Known limitations); with it the grey-text contrast token (QA #1, #3, #4), 44px phone targets (QA #2) and the Meetings phone layout (QA #5, #6) | Not started |
 | Final QA | Full pass of every page, every role, light and dark, before the final submission | Not started |
@@ -72,7 +72,7 @@ and "AC is dead" are real records on the owner's own student account and are kep
 
 ## Last verified commit
 
-`feat/landing-hero-v2` (DEC-361), merged into `main` by pull request. The full suite with the CI SQLite settings: 1437 tests, all passed, 35 skipped (the MySQL row-lock concurrency tests). Not yet run on the owner's MySQL. The public home and sign-in page were checked in Chrome at 1920, 1366 and 390 wide, light and dark, on a throwaway SQLite copy. GitHub Actions runs the SQLite suite on the pull request.
+`feat/landing-hero-v2` (DEC-361, PR #42) and `style/public-matches-app` (DEC-362), each merged into `main` by pull request. The full suite with the CI SQLite settings: 1437 tests, all passed, 35 skipped (the MySQL row-lock concurrency tests). Not yet run on the owner's MySQL. The public home and sign-in page were checked in Chrome at 1920, 1366 and 390 wide, light and dark, on a throwaway SQLite copy. GitHub Actions runs the SQLite suite on the pull request.
 
 ## Known limitations
 
