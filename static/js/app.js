@@ -720,22 +720,52 @@
 
   // --- CR/GR picker (P4b, DEC-351): instant trie search and the "Current → New" strip ---------
   // The server answers ?format=json with the ids that match (accounts.people.matching_students);
-  // cards not in it are hidden. Without JavaScript the search is a plain GET form.
+  // cards not in it are hidden. Without JavaScript the search is a plain GET form. A search only
+  // hides cards: a chosen student it hides stays chosen and the strip says "Hidden by search";
+  // "Clear search" shows every card again and keeps the choice (DEC-352).
   each("[data-pick]", function (root) {
     var input = root.querySelector("[data-pick-q]");
     var search = root.querySelector("[data-pick-search]");
     var none = root.querySelector("[data-pick-none]");
     var chosen = root.querySelector("[data-pick-new]");
     var hint = root.querySelector("[data-pick-empty]");
+    var hiddenNote = root.querySelector("[data-pick-hidden]");
     var items = root.querySelectorAll("[data-pick-list] > li");
+    function syncHidden() {
+      var checked = root.querySelector("[data-pick-list] input:checked");
+      if (hiddenNote) hiddenNote.hidden = !(checked && checked.closest("li").hidden);
+    }
+    function show(ids) {
+      var shown = 0;
+      Array.prototype.forEach.call(items, function (item) {
+        item.hidden = ids !== null && ids.indexOf(parseInt(item.getAttribute("data-id"), 10)) < 0;
+        if (!item.hidden) shown += 1;
+      });
+      if (none) none.hidden = shown > 0;
+      syncHidden();
+    }
     root.addEventListener("change", function (event) {
       if (event.target.type !== "radio" || !chosen) return;
       chosen.textContent = event.target.getAttribute("data-name");
       if (hint) hint.hidden = true;
+      var keep = root.querySelector("[data-pick-keep]");
+      if (keep) keep.value = event.target.value;
+      syncHidden();
     });
     if (!input || !search || !window.fetch || !items.length) return;
     search.addEventListener("submit", function (event) { event.preventDefault(); });
     var timer = null, latest = 0;
+    var clear = none && none.querySelector("a");
+    if (clear) {
+      clear.addEventListener("click", function (event) {
+        event.preventDefault();
+        latest += 1;  // a reply still on its way must not hide the cards again
+        window.clearTimeout(timer);
+        input.value = "";
+        show(null);
+        input.focus();
+      });
+    }
     input.addEventListener("input", function () {
       window.clearTimeout(timer);
       timer = window.setTimeout(function () {
@@ -744,12 +774,7 @@
           .then(function (response) { return response.ok ? response.json() : null; })
           .then(function (data) {
             if (!data || request !== latest) return;
-            var shown = 0;
-            Array.prototype.forEach.call(items, function (item) {
-              item.hidden = data.ids.indexOf(parseInt(item.getAttribute("data-id"), 10)) < 0;
-              if (!item.hidden) shown += 1;
-            });
-            if (none) none.hidden = shown > 0;
+            show(data.ids);
           })
           .catch(function () { /* the full list stays */ });
       }, 150);

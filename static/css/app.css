@@ -1962,7 +1962,7 @@ svg.sa-dd { width: min(80%, 264px); height: auto; }
 .sa-email-status.is-ok { color: var(--sa-success); }
 .sa-email-status.is-problem { color: var(--rose-ink); }
 /* P4b (DEC-351): the CR/GR picker. */
-.sa-pick { display: grid; gap: 16px; max-width: 880px; }
+.sa-pick, .sa-pick-form { display: grid; gap: 16px; }
 .sa-pick-now { margin: 0; }
 .sa-pick-now dt { font-size: var(--fs-caption); font-weight: 600; color: var(--text-3); }
 .sa-pick-now dd { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 4px 0 0; }

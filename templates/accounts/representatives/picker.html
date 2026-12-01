@@ -3,10 +3,12 @@
   The CR/GR picker (Polish v2 P4b, DEC-351): "Appoint CR · DEMO-A · S4" or "Replace GR · …".
   The current holder, a trie-powered search (instant with JavaScript, a GET form without it),
   selectable student cards (radios underneath), a review strip "Current → New" and Confirm, grey
-  until a student is picked. A class with no CR and no GR picks the CR (step 1, a GET form), then
+  until a student is picked. A search only hides cards, so a chosen student it hides stays chosen
+  and the strip says "Hidden by search"; "Clear search" keeps the selection (DEC-352). A class with no CR and no GR picks the CR (step 1, a GET form), then
   the GR (step 2), and confirms both in one POST. The services decide; this page only offers.
 {% endcomment %}
 {% block title %}{{ page_title }} · UOL Student Affairs{% endblock %}
+{% block crumb %}<li>{{ verb }} {{ post_label }} · {{ short_title }}</li>{% endblock %}
 {% block content %}
 <div class="sa-page-flow">
   {% include "includes/ui/banner.html" with title=page_title subtitle=subtitle icon="badge" pastel="lavender" %}
@@ -30,18 +32,19 @@
       <label class="visually-hidden" for="pick-q">Search by name or SAP ID</label>
       <input type="search" id="pick-q" name="q" value="{{ query }}" placeholder="Name or SAP ID" autocomplete="off" data-pick-q>
       {% if chosen_cr %}<input type="hidden" name="cr" value="{{ chosen_cr.pk }}">{% endif %}
+      {% if selected %}<input type="hidden" name="selected" value="{{ selected.student.pk }}" data-pick-keep>{% endif %}
     </form>
 
-    <form method="{{ method }}" action="{{ action }}" novalidate data-once-submit>
+    <form method="{{ method }}" action="{{ action }}" class="sa-pick-form" novalidate data-once-submit>
       {% if method == "post" %}{% csrf_token %}{% endif %}
       {% if appointing and chosen_cr %}<input type="hidden" name="{{ prefix }}-cr" value="{{ chosen_cr.pk }}">{% endif %}
       {% if not appointing %}<input type="hidden" name="{{ prefix }}-expected_period" value="{{ expected_period }}">{% endif %}
       <fieldset>
         <legend class="visually-hidden">Students who can be the {{ post_label }}</legend>
-        {% if choices %}
+        {% if cards %}
         <ul class="sa-pick-list" data-pick-list>
-          {% for choice in choices %}
-          <li data-id="{{ choice.student.pk }}">
+          {% for choice in cards %}
+          <li data-id="{{ choice.student.pk }}"{% if not choice.shown %} hidden{% endif %}>
             <label class="sa-pick-card{% if not choice.selectable %} is-disabled{% endif %}">
               <input type="radio" name="{{ field }}" value="{{ choice.student.pk }}" data-name="{{ choice.student.get_full_name }}" required{% if not choice.selectable %} disabled{% endif %}{% if choice.checked %} checked{% endif %}>
               {% include "includes/ui/avatar.html" with name=choice.student.get_full_name %}
@@ -52,8 +55,8 @@
           {% endfor %}
         </ul>
         {% endif %}
-        <div data-pick-none{% if choices %} hidden{% endif %}>
-          {% if query or choices %}{% include "includes/ui/empty.html" with variant="no-results" title="No matches" text="No eligible student matches this search." reset_url=pick_url|add:reset_query size="sm" %}{% elif post == "gr" %}{% include "includes/ui/empty.html" with title="No eligible students" text="The GR must be a female student of this class who holds no other post." size="sm" %}{% else %}{% include "includes/ui/empty.html" with title="No eligible students" text="Every active student of this class already holds a post." size="sm" %}{% endif %}
+        <div data-pick-none{% if any_shown %} hidden{% endif %}>
+          {% if query or cards %}{% include "includes/ui/empty.html" with variant="no-results" title="No matches" text="No eligible student matches this search." reset_url=clear_url reset_label="Clear search" size="sm" %}{% elif post == "gr" %}{% include "includes/ui/empty.html" with title="No eligible students" text="The GR must be a female student of this class who holds no other post." size="sm" %}{% else %}{% include "includes/ui/empty.html" with title="No eligible students" text="Every active student of this class already holds a post." size="sm" %}{% endif %}
         </div>
       </fieldset>
 
@@ -61,10 +64,11 @@
         {% if appointing and step == 2 %}<span>CR <b>{{ chosen_cr.get_full_name }}</b></span><span class="sa-muted" aria-hidden="true">·</span>{% endif %}
         <span>{% if current %}{{ current.get_full_name }}{% else %}{{ post_label }}{% endif %}</span>
         <svg class="sa-i" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg>
-        <b data-pick-new>{% for choice in choices %}{% if choice.checked %}{{ choice.student.get_full_name }}{% endif %}{% endfor %}</b>{% if not has_choice %}<span class="sa-muted" data-pick-empty>Choose a student</span>{% endif %}
+        <b data-pick-new>{{ selected.student.get_full_name }}</b>{% if not has_choice %}<span class="sa-muted" data-pick-empty>Choose a student</span>{% endif %}
+        <span class="sa-pill sa-tone--amber" data-pick-hidden{% if not hidden_selected %} hidden{% endif %}>Hidden by search</span>
       </div>
       <div class="sa-form-actions">
-        <button type="submit" class="btn btn-sa-primary" data-requires-valid{% if not choices %} disabled{% endif %} data-submit-label="{% if step == 1 %}Next…{% else %}Confirming…{% endif %}">{% if step == 1 %}Next: choose the GR{% else %}Confirm{% endif %}</button>
+        <button type="submit" class="btn btn-sa-primary" data-requires-valid{% if not cards %} disabled{% endif %} data-submit-label="{% if step == 1 %}Next…{% else %}Confirming…{% endif %}">{% if step == 1 %}Next: choose the GR{% else %}Confirm{% endif %}</button>
         <a class="btn btn-sa-ghost" href="{{ list_url }}">Cancel</a>
       </div>
     </form>
