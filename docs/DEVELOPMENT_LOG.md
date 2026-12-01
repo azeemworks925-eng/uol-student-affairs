@@ -29,7 +29,7 @@ Branch `p4d-fixes`, created from `main` at `2852731`. No new dependencies. Migra
 
 **Verified**
 
-- Full suite: CI SQLite settings, 1400 run, 1365 passed, 35 skipped; MySQL 8.0 result in STATUS.md. `makemigrations --check` clean.
+- Full suite at `e2ee859`: MySQL 8.0, 1400 passed, 0 skipped; CI SQLite settings, 1365 passed, 35 skipped (the MySQL row-lock tests). `makemigrations --check` clean.
 - Visual check in headless Chrome on a throwaway SQLite copy of the local data (seeded, reduced motion), light and dark at 1280×590 and 360 (360 inside a 360px iframe, because headless Chrome keeps a wider minimum window): Super Admin Complaints, Section issues, CR/GR; Batch Advisor Overview, Section issues, Student Voice, CMP-2026-00002; Student/CR Home, Section issues (rows and cards), Edit name; Student Voice cards as the demo student (the CR has no submissions). Fixed from it: the status pill beside card titles, and a too-heavy share line in rows.
 
 **Not verified**

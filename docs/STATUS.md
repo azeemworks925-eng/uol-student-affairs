@@ -50,11 +50,11 @@ and "AC is dead" are real records on the owner's own student account and are kep
 
 ## Last verified commit
 
-`1495955` on `p4c-polish` (the last code commit of P4c; later commits change docs only).
-The full suite of 1371 tests was run on it:
+`e2ee859` on `p4d-fixes` (the last code commit of P4d; later commits change docs only).
+The full suite of 1400 tests was run on it:
 
-- locally on MySQL 8.0: 1371 passed, 0 skipped;
-- with the CI SQLite settings: 1336 passed, 35 skipped (the MySQL row-lock concurrency tests).
+- locally on MySQL 8.0: 1400 passed, 0 skipped;
+- with the CI SQLite settings: 1365 passed, 35 skipped (the MySQL row-lock concurrency tests).
 
 GitHub Actions runs the SQLite suite again on the pull request.
 
