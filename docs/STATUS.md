@@ -53,6 +53,8 @@ is drawn whole (full roofline, both ends finished) with a detailed entrance (cof
 wall and doors over two steps, the sloped canopy on two curved arches); the deeper gold logo file
 was copied in. Awaiting the owner's review: this is the final attempt at the EE building, and if it
 is rejected the Batch Advisor home uses the Student scene. The flag also still awaits review.
+Logo fix (1 Dec, note under DEC-360): the dilated gold PNG on the climbing wall is replaced by a
+clean two-tone gold vector, inlined (source in `docs/brand-source/`); the PNG is deleted.
 
 Notes for P3b from the P2b visual check: the empty doodle slots (form tips card, banners,
 detail heroes, success moment) are sized but blank; on phones the status tabs scroll sideways
@@ -64,9 +66,9 @@ and "AC is dead" are real records on the owner's own student account and are kep
 
 ## Last verified commit
 
-`e588a0c` on `p3b-doodles` (art round r11; later commits change docs only).
+`f331fc6` on `p3b-doodles` (the clean vector logo; later commits change docs only).
 The full suite was run on it with the CI SQLite settings: 1436 tests, 1401 passed, 35 skipped
-(the MySQL row-lock concurrency tests). It was not re-run on MySQL in this round.
+(the MySQL row-lock concurrency tests). It was also run on MySQL: 1436 passed, none skipped.
 
 GitHub Actions runs the SQLite suite again on the pull request.
 
