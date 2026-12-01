@@ -1,8 +1,8 @@
 # Project status
 
-**As of:** 2026-12-01 · **Course demo:** held on 2026-11-26 · **Now:** building toward the final submission
+**As of:** 2026-12-02 · **Course demo:** held on 2026-11-26 · **Now:** building toward the final submission
 
-**P3b merged; next: CSS consolidation**
+**P3b merged and its art closed; next: CSS consolidation**
 
 An independent BS Software Engineering student project. It is not an official University of
 Lahore system. For the full history, see [`DEVELOPMENT_LOG.md`](DEVELOPMENT_LOG.md); for every
@@ -36,7 +36,7 @@ Every V1 module is merged into `main`:
 | P4b Gender + CR/GR | Gender field with registration and Complete your profile, the GR rule (server-enforced), Swap CR and GR removed, the CR/GR picker page, gender in People | Done (DEC-351) |
 | P4c Logic + polish | Card time line and share of class (no unlabelled bars), filter bars packed left, CR/GR picker fixes, search typeahead, demo-data clean-up; role switcher not built (needs permission changes) | Done (DEC-352) |
 | P4d Logic + naming fixes | Owner on closing, share of class with the raiser, current-only CR/GR badges and "Raised as", one name per feature ("Section issues", "CR/GR"), Voice time line, "Student · CR", typeahead names for staff, detail-page gap | Done (DEC-353) |
-| P3b Doodles + moments | The doodle set into every empty slot P1, P2 and P3a left (auth, error pages, form tips, banners, detail heroes, empty states), success moments and the loading plane; the campus art (home heroes, sign-in and public home), the official logo, and a density pass | Merged into `main` (PR #41, 1 Dec; DEC-354 to DEC-360; DEC-354 to DEC-356 still to be written, r11 EE building and flag await the owner's review) |
+| P3b Doodles + moments | The doodle set into every empty slot P1, P2 and P3a left (auth, error pages, form tips, banners, detail heroes, empty states), success moments and the loading plane; the campus art (home heroes, sign-in and public home), the official logo, and a density pass | Done (PR #41, 1 Dec; DEC-354 to DEC-360). The owner accepted the r11 EE building and the flag on 1 Dec; P3b art is closed |
 | CSS consolidation | `static/css/app.css` into one layer (see Known limitations) | Not started |
 | Final QA | Full pass of every page, every role, light and dark, before the final submission | Not started |
 
@@ -53,8 +53,8 @@ is approved.
 Art round r11 (1 Dec, DEC-360): the home hero is taller (about 300px at 1536); the EE building
 is drawn whole (full roofline, both ends finished) with a detailed entrance (coffered soffit, glass
 wall and doors over two steps, the sloped canopy on two curved arches); the deeper gold logo file
-was copied in. Awaiting the owner's review: this is the final attempt at the EE building, and if it
-is rejected the Batch Advisor home uses the Student scene. The flag also still awaits review.
+was copied in. The owner accepted the r11 EE building and the flag as they are (1 Dec, note under
+DEC-360), so P3b art is closed and the Batch Advisor home keeps the EE building.
 Logo fix (1 Dec, note under DEC-360): the dilated gold PNG on the climbing wall is replaced by a
 clean two-tone gold vector, inlined (source in `docs/brand-source/`); the PNG is deleted.
 
@@ -78,11 +78,13 @@ GitHub Actions runs the SQLite suite again on the pull request.
 
 ## Known limitations
 
-- **Real UOL sign-in is not yet tested.** All sign-in tests use simulated Google responses.
+- **Real UOL staff sign-in is not yet verified.** The owner reports that a real
+  `@student.uol.edu.pk` Google sign-in worked locally on 2026-11-23. Staff sign-in as
+  `<name>@<code>.uol.edu.pk` is still unverified: it needs a real staff account. The automated
+  sign-in tests use simulated Google responses.
   Staff now sign in as `<name>@<code>.uol.edu.pk` for an active department (DEC-348, DEC-350).
   Whether `se.uol.edu.pk` accounts exist on Google Workspace, which hosted-domain (`hd`) claim
-  they send (`se.uol.edu.pk` or `uol.edu.pk`; both are accepted today), and real
-  `@student.uol.edu.pk` sign-in all still have to be verified
+  they send (`se.uol.edu.pk` or `uol.edu.pk`; both are accepted today) still have to be verified
   ([`technical/AUTHENTICATION.md`](technical/AUTHENTICATION.md), section 8). For the laptop
   demo, `DEMO_STAFF_EMAILS` (`DEBUG` only) stands in for staff accounts.
 - **The Overview shows small classes.** Small-cohort suppression was removed (DEC-339), so a
