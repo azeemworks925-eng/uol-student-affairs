@@ -11,6 +11,9 @@ Source of truth for the four Polish v2 sessions (P1 Foundation, P2 Pages, P3 Doo
 - **Mobile first-class:** every page checked at 360px.
 - **Copy rule:** finished product, not a demo — no explanatory sentences, short headings, one helper line max, no "successfully", no "please", no exclamation marks. Footer disclaimer always stays.
 - **Naming:** page titles match sidebar labels (student "My submissions" → "Complaints").
+  One name per feature (P4d, DEC-353): **"Section issues"** everywhere (never "Collective Issues") and
+  **"CR/GR"** as the sidebar label and page title for both the Batch Advisor and the Super Admin
+  (never "Representatives" or "CR/GR Management"). URLs, models and apps keep their old names.
 - **Hover life + very soft shadows.**
 - **Bento grid, no holes:** mixed card shapes tile with zero gaps; equal height per row; 8px grid; 24px gaps everywhere.
 - **Motion (reference: Pillio video):** static frame, content cascades in, count-ups, bars fill, sliding pills, ↗ fills dark, selection outline, popovers grow from click, buttons grey → solid when ready. Off under reduced motion.
@@ -113,7 +116,7 @@ Restraint: ≤ 1 doodle per screen region; never in rows/cells/stat cards; sizes
 ## People (Super Admin) — P2 (+ gender in P4)
 - Students: equal-height cards, pastel avatars, stat filters, filter bar + Reset, gender filter + sort (P4), Add student dialog (Full name, email with live check, Gender in P4). Profile history as old → new timeline with empty state. Staff: Advisors | Super Admins segmented, Google linked / Not linked pills, cohort pills, fix demo names.
 
-## CR/GR management — P2 + P4
+## CR/GR — P2 + P4 (named "CR/GR" since P4d)
 - Filter pills + Reset (no native selects, no Apply); cohort cards with short title "DEMO-A · Semester 4", CR and GR person tiles, status pill, "Replace CR"/"Replace GR", history timeline, dashed "+ Appoint" slot.
 - **Picker page (P4):** full page "Appoint CR/GR — DEMO-A · S4": current holder, Trie-powered search with instant suggestions, selectable student cards, review strip "Current → New", Confirm grey → solid, toast. Same locking/audit services.
 - **Swap CR and GR removed (P4)** — GR is the Girls' Representative.

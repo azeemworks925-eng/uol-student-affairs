@@ -100,11 +100,11 @@ def quick_search(user, text):
             results.students.append({"name": person.get_full_name(), "sap_id": sap_id,
                                      "url": f"{list_url}?{_q(sap_id or person.get_full_name())}"})
 
-    for complaint in matches.order_by("-created_at", "-pk")[:RESULT_LIMIT]:
+    for complaint in matches.select_related("student").order_by("-created_at", "-pk")[:RESULT_LIMIT]:
         complaint.tone = status_tone(complaint.status)
         complaint.url = reverse(COMPLAINT_DETAIL[user.role], args=[complaint.reference])
         results.complaints.append(complaint)
-    rows = list(voice.order_by("-created_at", "-pk")[:RESULT_LIMIT])
+    rows = list(voice.select_related("student").order_by("-created_at", "-pk")[:RESULT_LIMIT])
     add_tones(rows)
     for submission in rows:
         submission.url = reverse(VOICE_DETAIL[user.role], args=[submission.pk])
@@ -119,8 +119,13 @@ def suggestions(user, text):
     """The typeahead's answer: grouped suggestions (Students, Complaints, Student Voice), at most
     SUGGESTION_LIMIT in all, built only from quick_search (so only what the user can see), and
     the "See all results" link that keeps the query. A reference this user can open is offered
-    first as "Open <reference>"."""
+    first as "Open <reference>". On staff accounts a complaint or Student Voice suggestion also names
+    the student, so it is clear why it matched a name search (DEC-353); never on a student's own."""
     results = quick_search(user, text)
+
+    def meta(first, record):
+        return first if user.is_student else f"{first} · {record.student.get_full_name()}"
+
     groups, room = [], SUGGESTION_LIMIT
     if results.jump_url:
         groups.append({"label": "Go to", "items": [{"label": f"Open {ordering.normalise_reference(results.query)}",
@@ -128,9 +133,9 @@ def suggestions(user, text):
         room -= 1
     found = (
         ("Students", [{"label": p["name"], "meta": p["sap_id"], "url": p["url"]} for p in results.students]),
-        ("Complaints", [{"label": c.title, "meta": c.reference, "url": c.url} for c in results.complaints]),
-        ("Student Voice", [{"label": s.text if len(s.text) <= 80 else s.text[:79] + "…", "meta": s.get_type_display(),
-                            "url": s.url} for s in results.submissions]),
+        ("Complaints", [{"label": c.title, "meta": meta(c.reference, c), "url": c.url} for c in results.complaints]),
+        ("Student Voice", [{"label": s.text if len(s.text) <= 80 else s.text[:79] + "…",
+                            "meta": meta(s.get_type_display(), s), "url": s.url} for s in results.submissions]),
     )
     for label, items in found:
         if items and room > 0:

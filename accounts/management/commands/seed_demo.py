@@ -9,9 +9,10 @@
   only a role or a placeholder ("Super Admin", "Demo Student") gets its realistic demo name,
   through the audited rename (P4c, DEC-352); a real name is never changed.
 - P4c clean-up (DEC-352): a demo class's sitting GR who isn't female is replaced by a free female
-  student of that class (the listed GR if she is free) before the genders are set, and every
-  closed complaint of the demo batch has a responsible owner. Demo staff saved earlier at
-  plain @uol.edu.pk (no longer a staff address, DEC-348) are renamed to @se.uol.edu.pk if they
+  student of that class (the listed GR if she is free) before the genders are set.
+- DEC-353: a closed complaint of the demo batch is owned by the Batch Advisor who closed it (from
+  its status history); older demo data whose owner differs is reassigned to that advisor.
+- Demo staff saved earlier at plain @uol.edu.pk (no longer a staff address, DEC-348) are renamed to @se.uol.edu.pk if they
   have no Google sign-in linked; no other account is touched.
 - Complaints, status changes, responses, owner changes and student actions go only through
   complaints.services, Student Voice only through voice.services, meetings only through
@@ -417,10 +418,8 @@ class Command(BaseCommand):
             with mock.patch("django.utils.timezone.now", return_value=self._at(submitted_days_ago, index)):
                 complaint = services.submit_complaint(student, category=structure["categories"][category],
                                                       title=title, description=description)
-            actions = [action for _days, action, _text in steps]
-            if {"resolve", "reject"} & set(actions) and "owner" not in actions:
-                # A closed complaint always has an owner (P4c): set it just before the first step.
-                steps = [(steps[0][0], "owner", ""), *steps]
+            # The advisor who resolves or rejects an unassigned complaint becomes its owner in
+            # change_status itself (DEC-353), so closed demo complaints need no "owner" step.
             for step, (days_ago, action, text) in enumerate(steps):
                 with mock.patch("django.utils.timezone.now", return_value=self._at(days_ago, index * 3 - step)):
                     self._step(complaint, action, text, student=student, advisor=advisor, admin=admin)
@@ -430,22 +429,28 @@ class Command(BaseCommand):
         return demo_student_complaints
 
     def _owners_for_closed(self, structure, people):
-        """Older demo data: a Resolved or Rejected complaint of the demo batch with no owner gets
-        its section's demo advisor (DEC-310: a Super Admin designates), recorded a minute before
-        the status change that closed it, so the history reads in order."""
-        closed = (Complaint.objects.filter(batch=structure["batch"], responsible__isnull=True,
+        """Older demo data (DEC-353): a Resolved or Rejected complaint of the demo batch is owned by
+        the Batch Advisor who closed it, read from its status history (the latest change to its
+        current status). If the owner differs (P4c gave every closed complaint its section's demo
+        advisor) the Super Admin reassigns it, recorded a minute after that change so the history
+        reads in order. A complaint closed by a Super Admin is left alone. Running again changes
+        nothing."""
+        closed = (Complaint.objects.filter(batch=structure["batch"],
                                            status__in=(Complaint.Status.RESOLVED, Complaint.Status.REJECTED))
-                  .select_related("section").order_by("pk"))
+                  .order_by("pk"))
         for complaint in closed:
-            advisor = people["advisors"].get(SECTION_ADVISOR.get(complaint.section.name))
-            if advisor is None or not services.is_eligible_owner(advisor, complaint):
-                continue
             closing = (ComplaintEvent.objects.filter(complaint=complaint, kind=ComplaintEvent.Kind.STATUS_CHANGED,
-                                                     to_status=complaint.status).order_by("-created_at", "-pk").first())
-            moment = (closing.created_at if closing else self.now) - timedelta(minutes=1)
+                                                     to_status=complaint.status)
+                       .select_related("actor").order_by("-created_at", "-pk").first())
+            closer = closing.actor if closing else None
+            if closer is None or not closer.is_batch_advisor or complaint.responsible_id == closer.pk:
+                continue
+            if not services.is_eligible_owner(closer, complaint):
+                continue
+            moment = min(closing.created_at + timedelta(minutes=1), self.now)
             with mock.patch("django.utils.timezone.now", return_value=moment):
-                services.assign_responsible(people["admin"], complaint, advisor)
-            self.created.append(f"owner of {complaint.reference}")
+                services.assign_responsible(people["admin"], complaint, closer)
+            self.created.append(f"owner of {complaint.reference} set to the advisor who closed it")
 
     # --- Student Voice -----------------------------------------------------------------------
 

@@ -1,16 +1,16 @@
 {% extends "layouts/app.html" %}
 {% load assets %}
 {% comment %}
-  Representatives (Batch Advisor) and CR/GR Management (Super Admin): Collective Issues CI-1
+  CR/GR, for the Batch Advisor and the Super Admin (one name, DEC-353): Section issues CI-1
   (COLLECTIVE_ISSUES_SPEC.md sections 5.5, 9.2, 9.3; DEC-016, DEC-245, DEC-323), Polish v2 P2b:
   filter pills + Reset (no selects, no Apply), stat cards as filter tabs, one card per class with
   its CR and GR tiles, Replace CR / Replace GR, a history timeline and a dashed "+ Appoint" slot.
   There is no remove control: a post changes only by replacement (Swap removed in P4b, DEC-351).
 {% endcomment %}
-{% block title %}{% if scope.name == "admin" %}CR/GR Management{% else %}Representatives{% endif %} · UOL Student Affairs{% endblock %}
+{% block title %}CR/GR · UOL Student Affairs{% endblock %}
 {% block content %}
 <div class="sa-page-flow">
-  {% if scope.name == "admin" %}{% include "includes/ui/banner.html" with title="CR/GR Management" icon="badge" pastel="lavender" %}{% else %}{% include "includes/ui/banner.html" with title="Representatives" icon="badge" pastel="lavender" %}{% endif %}
+  {% include "includes/ui/banner.html" with title="CR/GR" icon="badge" pastel="lavender" %}
   {% if total or filtered %}{% include "includes/ui/stat_tabs.html" %}{% endif %}
 
   {% if breaches %}

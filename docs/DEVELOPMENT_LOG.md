@@ -12,6 +12,32 @@ Rules:
 
 ---
 
+## 2026-12-01 — Polish v2, Prompt 4d: owner on closing, share maths, current badges, one name per feature
+
+Branch `p4d-fixes`, created from `main` at `2852731`. No new dependencies. Migration `complaints` 0003 (history kind `owner_on_close`). Decision DEC-353 (amends DEC-310 and DEC-352). From the owner and Claude's review as Super Admin, Batch Advisor and Student/CR on 1 Dec.
+
+**What was done**
+
+- Owner on closing (approved): a Batch Advisor who resolves or rejects an unassigned complaint becomes its owner in the same transaction, with a "Became owner on closing" history row after the status change. Existing owners are kept; a Super Admin closing leaves it unassigned. The row shows in the Super Admin history and activity only, like every owner change.
+- Seed: the injected owner step is gone (the service sets the owner). Older data: a closed demo complaint whose owner is not the advisor of its latest closing change is reassigned to that advisor, a minute after the change. Locally this fixed CMP-2026-00002 (Dr. Ayesha Rahman → Mr. Imran Javed); a second run created nothing.
+- Share (approved): "N of M in the class", M = active students of the exact class including the raiser. Also on Home "Your section" cards and the student Section issues rows (one include, `includes/ui/share_line.html`).
+- Badges: CR/GR badges in lists and cards only for a post held now in that class; the Details card says "Raised as CR" / "Raised as GR".
+- Names (approved): "Section issues" and "CR/GR" in the sidebars, titles, banners and crumbs; README and POLISH_V2 updated. URLs unchanged, so no redirects.
+- Display: three-line card titles at three per row, and the status pill under the title on every card grid (beside it the title had about 120px, so "Projector in Room 204 needs…" was still cut in the same place); Student Voice time line instead of the bar ("Waiting", "Reviewed in", "Answered in", shared helper `elapsed_line`); "Student · CR" / "Student · GR" in the sidebar profile, account menu and Edit name; staff typeahead adds the student's name to complaint and Voice suggestions; detail pages have no gap above History and the reference stays on one line with its copy button.
+- Changed existing tests (expected values only): `test_workflow` (two tests read the status event instead of `events.last()`, now the owner row); `test_p4c_polish` (share totals include the raiser, "in the class" wording, `class_sizes`; the seed test checks that the owner is the closer instead of "owner set before closing"; nav labels "CR/GR"); `test_frontend`, `test_redesign`, `test_polish_v2_pages` (sidebar labels; the student and advisor shells also assert the staff links are absent). New: `accounts/tests/test_p4d_fixes.py` (29 tests).
+- `static/css/app.css`: 170,213 → 171,874 bytes (+1,661).
+
+**Verified**
+
+- Full suite at `e2ee859`: MySQL 8.0, 1400 passed, 0 skipped; CI SQLite settings, 1365 passed, 35 skipped (the MySQL row-lock tests). `makemigrations --check` clean.
+- Visual check in headless Chrome on a throwaway SQLite copy of the local data (seeded, reduced motion), light and dark at 1280×590 and 360 (360 inside a 360px iframe, because headless Chrome keeps a wider minimum window): Super Admin Complaints, Section issues, CR/GR; Batch Advisor Overview, Section issues, Student Voice, CMP-2026-00002; Student/CR Home, Section issues (rows and cards), Edit name; Student Voice cards as the demo student (the CR has no submissions). Fixed from it: the status pill beside card titles, and a too-heavy share line in rows.
+
+**Not verified**
+
+- The physical laptop in Opera. On phones list rows still cut a long title to one line (unchanged row behaviour; the reference differs).
+
+---
+
 ## 2026-12-01 — Polish v2, Prompt 4c: honest progress indicators, filter bars, picker fixes, typeahead, demo-data clean-up
 
 Branch `p4c-polish`, created from `main` at `6f683b0`. No new dependencies and no migrations. Decision DEC-352 (amends the seed clause of DEC-351). From the owner's review of the running site (Super Admin, Chrome) on 1 Dec.

@@ -16,8 +16,8 @@
         <h3 class="sa-citem-title"><a href="{% url 'student_issue_detail' issue.reference %}" class="sa-stretch">{{ issue.title }}</a></h3>
       </header>
       <p class="sa-citem-sub">{{ issue.description|truncatechars:120 }}</p>
+      {% include "includes/ui/share_line.html" with share=issue.share %}
       <footer class="sa-citem-foot">
-        {% include "includes/ui/pill.html" with label="Supporters" count=issue.support_total icon="hand" tone="mint" %}
         {% if issue.has_supported %}
         <span class="sa-pill sa-tone--mint sa-raise">Supported ✓</span>
         {% else %}

@@ -1,5 +1,5 @@
 """
-Representatives (Batch Advisor) and CR/GR Management (Super Admin): Collective Issues CI-1.
+CR/GR, for the Batch Advisor and the Super Admin (DEC-353): Section issues CI-1.
 
 Specification: docs/technical/COLLECTIVE_ISSUES_SPEC.md sections 5.5, 9.2 and 9.3. DEC-016,
 DEC-245, DEC-323.

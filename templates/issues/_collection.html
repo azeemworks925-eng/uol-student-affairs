@@ -1,13 +1,15 @@
 {% load ui %}{% comment %}
   Section issues as list rows and cards (one collection, two views). page; key; default_view;
-  detail_url_name; query_suffix. Counts only: never who supported (DEC-324). issues.presentation
+  detail_url_name; query_suffix; row_share (rows show the support share line instead of the
+  supporters pill: the student Section issues page, DEC-353). Counts only: never who supported (DEC-324). issues.presentation
   .add_display (share=True) has set each issue's tone, support share, secondary line, badge and pills.
 {% endcomment %}
 <div class="sa-views" data-view="{{ default_view|default:'list' }}" data-view-key="{{ key }}" data-per-row="3">
   <ul class="sa-rows" aria-label="Section issues">
     {% include "includes/ui/list_head.html" with c1="Issue" c2="Raised by" c4="Published" %}
     {% for item in page %}{% url detail_url_name item.reference as base %}
-    {% include "includes/ui/list_row.html" with url=base|add:query_suffix primary=item.title secondary=item.secondary flags=item.flags person=item.raised_by.get_full_name person_badge=item.badge tone=item.tone status_label=item.get_status_display when=item.created_at %}
+    {% if row_share %}{% include "includes/ui/list_row.html" with url=base|add:query_suffix primary=item.title secondary=item.secondary flags=item.row_flags share=item.share person=item.raised_by.get_full_name person_badge=item.badge tone=item.tone status_label=item.get_status_display when=item.created_at %}
+    {% else %}{% include "includes/ui/list_row.html" with url=base|add:query_suffix primary=item.title secondary=item.secondary flags=item.flags person=item.raised_by.get_full_name person_badge=item.badge tone=item.tone status_label=item.get_status_display when=item.created_at %}{% endif %}
     {% endfor %}
   </ul>
   <ul class="sa-cgrid" aria-label="Section issues">

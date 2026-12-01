@@ -33,7 +33,7 @@ portal matches the Google account to a user record and opens the right home page
 
 A student account with extra permissions for their own section (one CR and one GR per section):
 
-- Raises collective **section issues** for the section, with a non-blocking warning when a
+- Raises **section issues** for the section, with a non-blocking warning when a
   similar issue is already open.
 - Keeps every normal student feature.
 
@@ -48,8 +48,8 @@ Sees only the sections they are assigned to.
 - **Meetings:** confirms, suggests another time, declines, cancels or schedules a meeting.
   A warning appears when a time overlaps another confirmed meeting; it does not block.
   Month and week views.
-- **Collective issues:** marks their sections' issues Under Review, responds and resolves them.
-- Assigns and replaces the CR and GR of their sections.
+- **Section issues:** marks their sections' issues Under Review, responds and resolves them.
+- **CR/GR:** assigns and replaces the CR and GR of their sections.
 
 ### Super Admin (Head of Batch Advisors)
 
@@ -62,7 +62,7 @@ Department-wide oversight:
 - **People:** students, Batch Advisors and Super Admins, including advisor section assignments.
 - **Academic structure:** the Department → Batch → Semester → Section tree with totals,
   academic terms, and complaint categories and subcategories.
-- **Read-only oversight** of Student Voice, meetings and collective issues.
+- **Read-only oversight** of Student Voice, meetings and section issues.
 
 ## Data structures and algorithms
 

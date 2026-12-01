@@ -1,9 +1,9 @@
 {% extends "layouts/app.html" %}
-{# Collective Issues: Batch Advisor (their exact cohorts) and Super Admin (department, read-only). #}
-{% block title %}Collective Issues · UOL Student Affairs{% endblock %}
+{# Section issues (DEC-353: one name everywhere): Batch Advisor (their exact cohorts) and Super Admin (department, read-only). #}
+{% block title %}Section issues · UOL Student Affairs{% endblock %}
 {% block content %}
 <div class="sa-page-flow">
-  {% if read_only %}{% include "includes/ui/banner.html" with title="Collective Issues" icon="hand" pastel="amber" action_template="issues/_view_only.html" %}{% else %}{% include "includes/ui/banner.html" with title="Collective Issues" icon="hand" pastel="amber" %}{% endif %}
+  {% if read_only %}{% include "includes/ui/banner.html" with title="Section issues" icon="hand" pastel="amber" action_template="issues/_view_only.html" %}{% else %}{% include "includes/ui/banner.html" with title="Section issues" icon="hand" pastel="amber" %}{% endif %}
 
   {% if not has_cohorts %}
     {% include "includes/ui/empty.html" with title="No classes yet" text="Assigned classes appear here." icon="users" %}

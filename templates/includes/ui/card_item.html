@@ -19,7 +19,7 @@
   {% if chips %}<div class="sa-citem-chips">{% for c in chips %}<span class="sa-pill sa-tone--{{ c.tone }}">{% if c.icon %}<svg class="sa-i" aria-hidden="true" focusable="false"><use href="#i-{{ c.icon }}"/></svg>{% endif %}{{ c.label }}</span>{% endfor %}</div>{% endif %}
   {% if progress is not None and progress != "" %}<span class="sa-progress sa-tone--{{ t }}" role="presentation"><i data-fill="{{ progress }}" style="--fill: {{ progress }}"></i></span>{% endif %}
   {% if note %}<p class="sa-citem-note">{{ note }}</p>{% endif %}
-  {% if share %}<div class="sa-citem-share"><p class="sa-citem-note">{{ share.label }}</p>{% if share.fill %}<span class="sa-progress sa-tone--mint" role="progressbar" aria-label="{{ share.label }}" aria-valuemin="0" aria-valuemax="{{ share.max }}" aria-valuenow="{{ share.value }}"><i data-fill="{{ share.fill }}" style="--fill: {{ share.fill }}"></i></span>{% endif %}</div>{% endif %}
+  {% if share %}{% include "includes/ui/share_line.html" %}{% endif %}
   <footer class="sa-citem-foot">
     {% if f1_label %}<div class="sa-citem-field"><span>{{ f1_label }}</span><b>{{ f1_value }}</b></div>{% endif %}
     {% if f2_label %}<div class="sa-citem-field"><span>{{ f2_label }}</span><b>{{ f2_value }}</b></div>{% endif %}

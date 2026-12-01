@@ -165,6 +165,7 @@ ACTIVITY_TEXT = {
     Kind.STILL_NOT_RESOLVED: "reopened",
     Kind.CANCELLATION_REQUESTED: "asked to cancel",
     Kind.RESPONSIBLE_CHANGED: "changed the owner of",
+    Kind.OWNER_ON_CLOSE: "became owner of",
 }
 
 
@@ -301,7 +302,7 @@ def advisor_dashboard(user, assignments):
         "has_open": any(a.counts["open"] for a in assignments),
         "meetings": decorate(upcoming[:CARD_LIMIT], user),
         # The Batch Advisor history keeps owner changes hidden (Complaints Part 3).
-        "activity": _activity(complaints, exclude_kinds=(Kind.RESPONSIBLE_CHANGED,), name_students=True,
+        "activity": _activity(complaints, exclude_kinds=(Kind.RESPONSIBLE_CHANGED, Kind.OWNER_ON_CLOSE), name_students=True,
                               url_name="advisor_complaint_detail"),
         "voice_items": voice_items,
         "issue_items": issue_items,
