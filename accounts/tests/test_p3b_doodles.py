@@ -285,6 +285,22 @@ class CampusPanelTests(SimpleTestCase):
         self.assertLess(luminance(re.search(r"--wall-white-2: (#\w+)", css).group(1)),
                         luminance(re.search(r"--wall-white: (#\w+)", css).group(1)))
 
+    def test_the_student_scene_flies_the_pakistan_flag(self):
+        svg = render_to_string("includes/doodles/campus-blocks.html", {})
+        # 30 x 20 (3:2): the dark green field, the white hoist stripe a quarter of the width, then the
+        # white crescent and the white star drawn on the green.
+        field = svg.index('<rect class="wl wsg" x="258" y="58" width="30" height="20"/>')
+        stripe = svg.index('<rect class="wl wv" x="258" y="58" width="7.5" height="20"/>')
+        crescent, star = re.findall(r'<path class="wv" d="M([\d.]+) ([\d.]+)', svg[stripe:])[:2]
+        self.assertLess(field, stripe)
+        for x, y in (crescent, star):
+            self.assertTrue(265.5 < float(x) < 288 and 58 < float(y) < 78)
+
+    def test_the_mosque_palm_clears_the_wing_arches(self):
+        svg = render_to_string("includes/doodles/campus.html", {})
+        # The front-left palm's crown sits above the left wing's parapet (y 174), so no frond crosses the arches.
+        self.assertIn('<circle class="wl wtr" cx="113" cy="132" r="3"/>', svg)
+
     def test_the_climbing_wall_pavement_is_a_flat_strip_past_both_edges(self):
         svg = render_to_string("includes/doodles/climbing-wall.html", {})
         self.assertIn('<rect class="wl wk" x="-400" y="462" width="1440" height="60"/>', svg)
