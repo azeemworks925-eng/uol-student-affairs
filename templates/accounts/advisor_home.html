@@ -9,7 +9,7 @@
 {% with d=dashboard %}
 <div class="sa-bento">
   {% if assignments %}
-  <div class="sa-col-12">{% include "includes/ui/hero.html" with greeting=hello date=today chips_template="accounts/home/_advisor_chips.html" actions_template="accounts/home/_advisor_actions.html" %}</div>
+  <div class="sa-col-12">{% include "includes/ui/hero.html" with doodle="banner-advisor" greeting=hello date=today chips_template="accounts/home/_advisor_chips.html" actions_template="accounts/home/_advisor_actions.html" %}</div>
 
   {% for s in d.stats %}<div class="sa-col-3">{% include "includes/ui/stat.html" with value=s.value label=s.label icon=s.icon tone=s.tone url=s.url %}</div>{% endfor %}
 
@@ -24,12 +24,12 @@
     {% include "includes/ui/card_head.html" with title="Upcoming meetings" id="home-meetings" action_url=meetings_url action_label="View all" %}
     {% if d.meetings %}
     <ul class="sa-meeting-list">{% for meeting in d.meetings %}{% include "includes/ui/meeting_row.html" with url_name="advisor_meeting_detail" show_student=True %}{% endfor %}</ul>
-    {% else %}{% include "includes/ui/empty.html" with title="No meetings coming up" icon="calendar" size="sm" %}{% endif %}
+    {% else %}{% include "includes/ui/empty.html" with title="No meetings coming up" size="sm" %}{% endif %}
   </section>
 
   <section class="sa-card sa-col-8 sa-row-2" aria-labelledby="home-activity">
     {% include "includes/ui/card_head.html" with title="Recent activity" id="home-activity" action_url=complaints_url action_label="View all" %}
-    {% if d.activity %}{% include "includes/ui/activity.html" with items=d.activity %}{% else %}{% include "includes/ui/empty.html" with title="No activity yet" icon="clock" size="sm" %}{% endif %}
+    {% if d.activity %}{% include "includes/ui/activity.html" with items=d.activity %}{% else %}{% include "includes/ui/empty.html" with title="No activity yet" size="sm" %}{% endif %}
   </section>
 
   <section class="sa-card sa-col-4" aria-labelledby="home-voice">
@@ -56,7 +56,7 @@
     {% else %}{% include "includes/ui/empty.html" with variant="all-caught-up" title="All caught up" size="sm" %}{% endif %}
   </section>
   {% else %}
-  <div class="sa-col-12">{% include "includes/ui/hero.html" with greeting=hello date=today lead="No classes assigned yet." %}</div>
+  <div class="sa-col-12">{% include "includes/ui/hero.html" with doodle="banner-advisor" greeting=hello date=today lead="No classes assigned yet." %}</div>
   {% endif %}
 </div>
 {% endwith %}

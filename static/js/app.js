@@ -910,4 +910,19 @@
       if (event.target.closest("a")) menu.removeAttribute("open");
     });
   });
+
+  // --- Public home: "How it works" plays once when it scrolls into view ---------------------------
+  // Without JavaScript, IntersectionObserver or with reduced motion it simply shows the finished
+  // state. Otherwise it is held at the start (.is-armed) until at least 40% of it is visible, then
+  // the line fills, each circle fills as the line reaches it and the check pops; it stays complete.
+  each("[data-hw]", function (section) {
+    if (REDUCED.matches || !("IntersectionObserver" in window)) return;
+    section.classList.add("is-armed");
+    var observer = new IntersectionObserver(function (entries) {
+      if (!entries.some(function (entry) { return entry.isIntersecting; })) return;
+      section.classList.add("is-playing");
+      observer.disconnect();
+    }, { threshold: 0.4 });
+    observer.observe(section);
+  });
 })();

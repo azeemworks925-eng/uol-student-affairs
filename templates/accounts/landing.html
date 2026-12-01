@@ -29,19 +29,18 @@
       {% include "includes/google_sign_in.html" %}
       <p class="sa-pub-help">Students: use your @student.uol.edu.pk email.</p>
     </div>
-    <div class="sa-pub-art">{% include "includes/doodles/launch.html" %}</div>
+    {% include "includes/ui/showcase.html" %}
   </section>
 
   <section class="sa-pub-sec" id="how" aria-labelledby="how-title">
     <h2 class="sa-pub-h2" id="how-title">How it works</h2>
-    <div class="sa-hw">
+    <div class="sa-hw" data-hw>
       <div class="sa-hw-track" aria-hidden="true">
         <span class="sa-hw-fill"></span>
-        <span class="sa-hw-plane"><svg viewBox="0 0 52 48" focusable="false"><path d="M0 24 52 0 22 30Z" style="fill:var(--surface);stroke:var(--primary-ink);stroke-width:3;stroke-linejoin:round"/><path d="M22 30 52 0 32 48Z" style="fill:var(--sky-bg);stroke:var(--primary-ink);stroke-width:3;stroke-linejoin:round"/></svg></span>
       </div>
       <ol class="sa-hw-steps">
-        <li><span class="sa-hw-node" aria-hidden="true"></span><h3>Submit</h3><p>Describe the concern. It gets a reference and goes to your class's Batch Advisors.</p></li>
-        <li><span class="sa-hw-node" aria-hidden="true"></span><h3>Track</h3><p>Every status change and reply shows up, with a notification.</p></li>
+        <li><span class="sa-hw-node" aria-hidden="true"><svg class="sa-i" aria-hidden="true" focusable="false"><use href="#i-file"/></svg></span><h3>Submit</h3><p>Describe the concern. It gets a reference and goes to your class's Batch Advisors.</p></li>
+        <li><span class="sa-hw-node" aria-hidden="true"><svg class="sa-i" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg></span><h3>Track</h3><p>Every status change and reply shows up, with a notification.</p></li>
         <li><span class="sa-hw-node" aria-hidden="true"><svg class="sa-i" aria-hidden="true" focusable="false"><use href="#i-check"/></svg></span><h3>Resolved</h3><p>Read the resolution note, or mark it still not resolved.</p></li>
       </ol>
     </div>

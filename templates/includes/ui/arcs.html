@@ -1,0 +1,12 @@
+{% comment %}
+  Decorative layer (DEC-354): two or three thin, large arcs sweeping off the right and bottom edges
+  over a faint dot grid. Drawn in currentColor, so the container sets the colour; anchored to the
+  right edge (xMaxYMid slice). uid: makes the dot pattern's id unique on the page; draw: the arcs
+  draw in once on load (the showcase panel), otherwise static (the home heroes).
+{% endcomment %}<svg class="sa-arcs{% if draw %} sa-arcs--draw{% endif %}" viewBox="0 0 400 300" preserveAspectRatio="xMaxYMid slice" aria-hidden="true" focusable="false">
+  <defs><pattern id="sa-dots-{{ uid }}" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.3"/></pattern></defs>
+  <rect class="sa-arcs-dots" width="400" height="300" fill="url(#sa-dots-{{ uid }})"/>
+  <path class="sa-arc" pathLength="1" d="M262 330A178 178 0 0 1 440 152"/>
+  <path class="sa-arc" pathLength="1" d="M176 330A264 264 0 0 1 440 66"/>
+  <path class="sa-arc" pathLength="1" d="M-30 70A210 210 0 0 1 180 -140"/>
+</svg>

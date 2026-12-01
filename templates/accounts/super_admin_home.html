@@ -9,20 +9,20 @@
 {% with a=analytics d=dashboard %}
 <div class="sa-bento">
   {% if a.state == "setup" %}
-  <div class="sa-col-12">{% include "includes/ui/hero.html" with greeting=hello date=today lead="Set the current academic term." actions_template="accounts/home/_admin_setup_actions.html" %}</div>
+  <div class="sa-col-12">{% include "includes/ui/hero.html" with doodle="banner-overview" greeting=hello date=today lead="Set the current academic term." actions_template="accounts/home/_admin_setup_actions.html" %}</div>
   {% else %}
-  <div class="sa-col-12">{% include "includes/ui/hero.html" with greeting=hello date=today lead=a.headline chips_template="accounts/home/_admin_chips.html" %}</div>
+  <div class="sa-col-12">{% include "includes/ui/hero.html" with doodle="banner-overview" greeting=hello date=today lead=a.headline chips_template="accounts/home/_admin_chips.html" %}</div>
 
   {% for s in d.stats %}<div class="sa-col-3">{% include "includes/ui/stat.html" with value=s.value label=s.label icon=s.icon tone=s.tone url=s.url %}</div>{% endfor %}
 
   <section class="sa-card sa-col-8" aria-labelledby="chart-weekly">
     {% include "includes/ui/card_head.html" with title="Complaints per week" id="chart-weekly" takeaway=d.weekly_takeaway %}
-    {% if d.weekly %}{% include "includes/ui/chart_line.html" with chart=d.weekly label="Complaints per week" uid="weekly" %}{% else %}{% include "includes/ui/empty.html" with title="No complaints this term" icon="chart" size="sm" %}{% endif %}
+    {% if d.weekly %}{% include "includes/ui/chart_line.html" with chart=d.weekly label="Complaints per week" uid="weekly" %}{% else %}{% include "includes/ui/empty.html" with title="No complaints this term" size="sm" %}{% endif %}
   </section>
 
   <section class="sa-card sa-col-4" aria-labelledby="chart-status">
     {% include "includes/ui/card_head.html" with title="Resolved vs open" id="chart-status" takeaway=a.status_takeaway %}
-    {% if d.donut %}{% include "includes/ui/chart_donut.html" with segments=d.donut centre=d.donut_centre centre_label="resolved" label="Resolved, open and rejected complaints" uid="status" %}{% else %}{% include "includes/ui/empty.html" with title="No complaints this term" icon="chart" size="sm" %}{% endif %}
+    {% if d.donut %}{% include "includes/ui/chart_donut.html" with segments=d.donut centre=d.donut_centre centre_label="resolved" label="Resolved, open and rejected complaints" uid="status" %}{% else %}{% include "includes/ui/empty.html" with title="No complaints this term" size="sm" %}{% endif %}
   </section>
 
   <section class="sa-card sa-col-8" aria-labelledby="chart-categories">
@@ -32,12 +32,12 @@
 
   <section class="sa-card sa-col-4 sa-row-2" aria-labelledby="recent-activity">
     {% include "includes/ui/card_head.html" with title="Recent activity" id="recent-activity" action_url=d.activity_url action_label="View all" %}
-    {% if d.activity %}{% include "includes/ui/activity.html" with items=d.activity %}{% else %}{% include "includes/ui/empty.html" with title="No activity yet" icon="clock" size="sm" %}{% endif %}
+    {% if d.activity %}{% include "includes/ui/activity.html" with items=d.activity %}{% else %}{% include "includes/ui/empty.html" with title="No activity yet" size="sm" %}{% endif %}
   </section>
 
   <section class="sa-card sa-col-8" aria-labelledby="chart-sections">
     {% include "includes/ui/card_head.html" with title="By section" id="chart-sections" takeaway=a.cohort_takeaway %}
-    {% if d.section_bars %}{% include "includes/ui/chart_bars.html" with rows=d.section_bars %}{% else %}{% include "includes/ui/empty.html" with title="No classes yet" icon="users" size="sm" %}{% endif %}
+    {% if d.section_bars %}{% include "includes/ui/chart_bars.html" with rows=d.section_bars %}{% else %}{% include "includes/ui/empty.html" with title="No classes yet" size="sm" %}{% endif %}
   </section>
   {% endif %}
 </div>
