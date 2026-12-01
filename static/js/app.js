@@ -541,7 +541,7 @@
   var switcher = document.querySelector("[data-meeting-views]");
   if (switcher) {
     var activeView = switcher.getAttribute("data-meeting-views");
-    var explicit = /[?&]view=list/.test(window.location.search);
+    var explicit = /[?&]view=list\b/.test(window.location.search);
     var savedView = read("sa-meetings-view") || "month";
     if (activeView === "list" && !explicit && !window.location.search && (savedView === "month" || savedView === "week")) {
       var target = switcher.querySelector('[data-view-name="' + savedView + '"]');
