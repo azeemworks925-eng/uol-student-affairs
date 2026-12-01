@@ -12,6 +12,43 @@ Rules:
 
 ---
 
+## 2026-12-01 — Polish v2, Prompt 4c: honest progress indicators, filter bars, picker fixes, typeahead, demo-data clean-up
+
+Branch `p4c-polish`, created from `main` at `6f683b0`. No new dependencies and no migrations. Decision DEC-352 (amends the seed clause of DEC-351). From the owner's review of the running site (Super Admin, Chrome) on 1 Dec.
+
+**What was done**
+
+- Cards (approved): the unlabelled thin bar is gone from complaint and collective-issue cards for every role. Complaint cards show "Waiting N days" / "Resolved in N days" / "Rejected after N days" in plain grey (calendar days in Asia/Karachi; the closing time is the latest status change to the current closing status, one query per page). Collective-issue cards show "4 of 7 classmates" with a bar (denominator: active students of the exact class without the raiser; "N supporters" and no bar when it is 0 or smaller than the count). Detail pages already had the labelled stepper and are unchanged.
+- Complaint cards' details line: reference (in `.sa-ref`) and category, plus the owner on Super Admin cards only when there is one. List rows keep their full second line.
+- Filter bars: the cause was a P3a rule for the home doodle (`.sa-dd { width: min(80%, 264px) }`) that also matched every dropdown wrapper. Scoped to `svg.sa-dd`; the Complaints and Students bars now fit one row at 1280×590 and wrap under a full-width search at 360px. Dropdown menus open directly under their triggers.
+- CR/GR picker: 16px between the cards and the strip; full page width (the 880px cap removed); nav highlight and the top-bar crumb "CR/GR Management › Replace GR · DEMO-A · S4"; a selection hidden by a search stays selected with a "Hidden by search" pill and Confirm active; "Clear search" (keeps the selection; `?selected=` without JavaScript). The context's `choices` still lists only the search's matches; `cards` lists every eligible student.
+- Display: plain "Good morning" for a role-like or placeholder name; the student page's email wraps only before the "@" (`email_break` filter); CR/GR tiles are avatar | name over SAP ID, so a long name wraps beside the avatar.
+- Typeahead: `?format=json` on `/search/` (from `accounts.search.quick_search`, so the same scoping and the same trie); a combobox in the top bar (↑ / ↓ / Enter / Esc, 44px rows, at most eight suggestions, "See all results"). No recent searches are stored.
+- Role switcher: not built. `User.role` is single, `AdvisorAssignment.clean()` refuses non-advisors and advisor views require the Batch Advisor role, so it needs permission changes.
+- Seed: realistic names for placeholder-named demo accounts (audited rename); a demo class's non-female sitting GR is replaced by a free female classmate before the genders are set; closed demo complaints get their section advisor as owner. Safe to run again.
+- Changed existing tests (expected values only, setup unchanged): `test_people_navigation.SeedNameTests` (the demo staff seed names) and `test_p4b_gender_picker.test_seed_never_makes_a_sitting_gr_male` (the GR is now replaced; the old outcome is covered by a new test when no female student is free). Picker markup keeps `method` and `action` first so existing assertions still match.
+- `static/css/app.css`: 169,365 → 170,213 bytes (+848).
+
+**Found, not changed (for the owner)**
+
+- Closed complaints with no owner: the services allow it. `complaints.services.change_status` checks only `can_manage_complaint` (any Batch Advisor of the exact class, or a Super Admin) and never the owner, and DEC-310 says an unassigned complaint stays unassigned. CMP-2026-00001 and 00002 were seed data resolved that way; the seed now sets owners, the rule is unchanged.
+- "Super Admin" and "Demo Super Admin" on the CR/GR cards were two different Super Admin accounts (the DEMO_STAFF_EMAILS account, self-named "Super Admin", and demo.admin@se.uol.edu.pk). Both cards read the starter's current name; with real names they are now consistent.
+- A GR who must leave (deactivation or a class move) in a class with no free female student: the form's "New GR" list is empty, the change is refused ("Choose a new GR first: this change would leave the post vacant.", and `representation.resolve_departure` refuses it too), and the Replace GR picker shows "No eligible students". She can leave only once a female classmate is free (for example after the CR is replaced, or a gender is set to Female) or when fewer than two other active students would remain (the period then closes, DEC-323).
+- The reference is shown in `.sa-ref`, which DEC-332 sets to Inter with tabular figures, not a true monospace font.
+- Student Voice cards still have their bar (not in the P4c list).
+
+**Verified**
+
+- Full test suite at `1495955`: MySQL 8.0, 1371 passed, 0 skipped; CI SQLite settings, 1371 run, 35 skipped (the MySQL row-lock tests). `makemigrations --check` clean.
+- Visual check in headless Chrome (throwaway SQLite copy of the local data, seeded; reduced motion), light and dark at 1280×590 and 360: Complaints and Collective Issues (cards), Students, CR/GR Management, the picker (selected; searched away with Clear search), a student page and the Super Admin Overview, plus the typeahead and an open filter dropdown. No horizontal overflow; dropdowns open under their triggers; typeahead rows are 44px.
+- Local database: `seed_demo` replaced the DEMO-A GR (12345678) with Fatima Noor, set his gender, renamed seven placeholder-named demo accounts and set owners on seven closed complaints; a second run created nothing.
+
+**Not verified**
+
+- The physical laptop in Opera (headless viewports only). On phones the picker's top bar shows no title, the same as every other sub-page.
+
+---
+
 ## 2026-12-01 — Polish v2, Prompt 4b: gender, the GR rule, Swap removal and the CR/GR picker
 
 Branch `feat/polish-v2-p4b`, created from `main` at `1cfcd3e`. No new dependencies. Migration `accounts` 0007 (`StudentProfile.gender`, blank for existing rows). Decision DEC-351 (amends DEC-016 and DEC-245); O26 closed (resolved by DEC-350).

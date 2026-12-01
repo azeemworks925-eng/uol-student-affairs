@@ -3,6 +3,7 @@
   title; text (optional, one line); link_url + link_label (optional action);
   variant: nothing-yet (default) | no-results | all-caught-up;
   reset_url (no-results: the "↺ Reset filters" action; defaults to this page without its query);
+  reset_label (optional: the no-results action's label, default "Reset filters");
   icon (optional: the neutral placeholder in the doodle slot until Prompt 3's doodles);
   size: md (default) | sm (inside a popover or a small card).
 {% endcomment %}
@@ -14,7 +15,7 @@
   <p class="title">{{ title }}</p>
   {% if text %}<p class="sa-empty-text">{{ text }}</p>{% endif %}
   {% if variant == "no-results" %}
-  <a class="btn btn-sa-secondary btn-sm" href="{{ reset_url|default:request.path }}"><svg class="sa-i" aria-hidden="true" focusable="false"><use href="#i-reset"/></svg>Reset filters</a>
+  <a class="btn btn-sa-secondary btn-sm" href="{{ reset_url|default:request.path }}"><svg class="sa-i" aria-hidden="true" focusable="false"><use href="#i-reset"/></svg>{{ reset_label|default:"Reset filters" }}</a>
   {% elif link_url %}
   <a class="btn btn-sa-secondary btn-sm" href="{{ link_url }}">{{ link_label }}</a>
   {% endif %}

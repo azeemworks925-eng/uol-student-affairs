@@ -32,8 +32,8 @@ Every V1 module is merged into `main`:
 | P3a Public home + auth | Teacher feedback recorded (DEC-347, DEC-348); scrolling public home page at `/`; split-screen sign-in page; one compact card for every other auth page; 400 / 403 / 404 / 500 error pages | Done (DEC-347 to DEC-349) |
 | P4a Staff sign-in | Staff sign-in by university email `<name>@<code>.uol.edu.pk`, Department rows, invite-only staff, display names (DEC-348) | Done (DEC-350) |
 | P4b Gender + CR/GR | Gender field with registration and Complete your profile, the GR rule (server-enforced), Swap CR and GR removed, the CR/GR picker page, gender in People | Done (DEC-351) |
-| P4c Logic | Global search typeahead, role switcher (if safe), demo-data clean-up | Next |
-| P3b Doodles + moments | The doodle set into every empty slot P1, P2 and P3a left (auth, error pages, form tips, banners, detail heroes, empty states), success moments and the loading plane | Not started |
+| P4c Logic + polish | Card time line and share of class (no unlabelled bars), filter bars packed left, CR/GR picker fixes, search typeahead, demo-data clean-up; role switcher not built (needs permission changes) | Done (DEC-352) |
+| P3b Doodles + moments | The doodle set into every empty slot P1, P2 and P3a left (auth, error pages, form tips, banners, detail heroes, empty states), success moments and the loading plane | Next |
 | CSS consolidation | `static/css/app.css` into one layer (see Known limitations) | Not started |
 | Final QA | Full pass of every page, every role, light and dark, before the final submission | Not started |
 
@@ -42,16 +42,18 @@ Order from 30 Nov (teacher feedback after the 26 Nov demo): **P3a → P4a → P4
 Notes for P3b from the P2b visual check: the empty doodle slots (form tips card, banners,
 detail heroes, success moment) are sized but blank; on phones the status tabs scroll sideways
 when they do not fit, which is intended.
-From P4b: the local database's DEMO-A GR is the demo account the seed lists as Male, so its
-gender is left unset and the card shows "Check GR" until the GR is replaced in the picker.
+From P4c: the seed replaced the local DEMO-A GR (the demo account 12345678, Male) with Fatima
+Noor, so no card shows "Check GR"; the open questions from the P4c review are in DEC-352 and the
+P4c log entry (a complaint can be resolved or rejected with no owner; junk titles such as "Sad"
+and "AC is dead" are real records on the owner's own student account and are kept).
 
 ## Last verified commit
 
-`708d240` on `feat/polish-v2-p4b` (the last code commit of P4b; later commits change docs only).
-The full suite of 1335 tests was run on it:
+`1495955` on `p4c-polish` (the last code commit of P4c; later commits change docs only).
+The full suite of 1371 tests was run on it:
 
-- locally on MySQL 8.0: 1335 passed, 0 skipped;
-- with the CI SQLite settings: 1300 passed, 35 skipped (the 35 skipped are the MySQL row-lock concurrency tests; run at `52160a1`, and `708d240` changes only one of those MySQL-only tests).
+- locally on MySQL 8.0: 1371 passed, 0 skipped;
+- with the CI SQLite settings: 1336 passed, 35 skipped (the MySQL row-lock concurrency tests).
 
 GitHub Actions runs the SQLite suite again on the pull request.
 
@@ -67,7 +69,7 @@ GitHub Actions runs the SQLite suite again on the pull request.
 - **The Overview shows small classes.** Small-cohort suppression was removed (DEC-339), so a
   class with one or two students shows its real complaint count. The Overview is Super Admin
   only and never names a student, but the figures are not anonymous (DEC-341).
-- **`static/css/app.css` is about 169 KB.** P4b added 2,491 bytes (169,365 bytes); the file
+- **`static/css/app.css` is about 170 KB.** P4c added 848 bytes (170,213 bytes); the file
   still stacks three layers (original, redesign, Polish v2). Consolidating it into one layer is
   known debt for a separate, later task.
 - **Production static files need `collectstatic`.** With `DEBUG` off the portal serves hashed

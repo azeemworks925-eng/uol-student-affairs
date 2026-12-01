@@ -15,6 +15,7 @@ DEC-245, DEC-323.
 
 from dataclasses import dataclass, field
 from functools import wraps
+from urllib.parse import urlencode
 
 from django import forms
 from django.contrib import messages
@@ -403,6 +404,7 @@ def _picker(request, scope, cohort, post, *, form=None):
         shown = [s for s in pool if s.pk in found]
     if request.GET.get("format") == "json":
         return JsonResponse({"ids": [s.pk for s in shown]})
+    shown_ids = {s.pk for s in shown}
 
     pick_url = reverse(scope.pick_url_name, args=[cohort.key, post])
     if appointing:
@@ -418,13 +420,24 @@ def _picker(request, scope, cohort, post, *, form=None):
         field = prefix + "-person"
         action = reverse(scope.replace_url_name, args=[cohort.key, post])
         current = card.period.cr if post == "cr" else card.period.gr
-    chosen = (form.data.get(field) if form is not None else None) or ""
-    choices = [{
+    # The selection survives a search (DEC-352): every eligible card is on the page and the search
+    # only hides the others, so a chosen student hidden by it stays chosen and the strip says so.
+    # Without JavaScript the search is a GET, which carries the selection as ?selected=<id>.
+    chosen = (form.data.get(field) if form is not None else request.GET.get("selected")) or ""
+    cards = [{
         "student": s,
         "sap_id": s.student_profile.sap_id,
         "selectable": post == "cr" or s.student_profile.gender == StudentProfile.Gender.FEMALE,
         "checked": str(s.pk) == str(chosen),
-    } for s in shown]
+        "shown": s.pk in shown_ids,
+    } for s in pool]
+    for card_choice in cards:
+        card_choice["checked"] = card_choice["checked"] and card_choice["selectable"]
+    choices = [card_choice for card_choice in cards if card_choice["shown"]]  # the search's matches
+    selected = next((card_choice for card_choice in cards if card_choice["checked"]), None)
+    keep = [("cr", chosen_cr.pk)] if chosen_cr else []
+    clear_url = pick_url + ("?" + urlencode(keep + ([("selected", selected["student"].pk)] if selected else []))
+                            if keep or selected else "")
     errors = [message for found_errors in form.errors.values() for message in found_errors] if form is not None else []
     verb = "Appoint" if appointing else "Replace"
     step = (1 if post == "cr" else 2) if appointing else 0
@@ -440,8 +453,11 @@ def _picker(request, scope, cohort, post, *, form=None):
         "subtitle": f"Step {step} of 2 · CR, then GR" if appointing else POST_NAMES[post],
         "appointing": appointing,
         "step": step,
-        "has_choice": any(choice["checked"] for choice in choices),
-        "reset_query": f"?cr={chosen_cr.pk}" if chosen_cr else "",
+        "has_choice": selected is not None,
+        "selected": selected,
+        "hidden_selected": selected is not None and not selected["shown"],
+        "any_shown": bool(shown),
+        "clear_url": clear_url,
         "current": current,
         "chosen_cr": chosen_cr,
         "expected_period": card.period.pk if card.period else "",
@@ -450,6 +466,7 @@ def _picker(request, scope, cohort, post, *, form=None):
         "action": action,
         "method": "get" if appointing and post == "cr" else "post",
         "choices": choices,
+        "cards": cards,
         "query": query,
         "pick_url": pick_url,
         "list_url": list_url,

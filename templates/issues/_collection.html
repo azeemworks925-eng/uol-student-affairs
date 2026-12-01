@@ -1,7 +1,7 @@
 {% load ui %}{% comment %}
   Section issues as list rows and cards (one collection, two views). page; key; default_view;
   detail_url_name; query_suffix. Counts only: never who supported (DEC-324). issues.presentation
-  .add_display has set each issue's tone, progress, secondary line, badge and pills.
+  .add_display (share=True) has set each issue's tone, support share, secondary line, badge and pills.
 {% endcomment %}
 <div class="sa-views" data-view="{{ default_view|default:'list' }}" data-view-key="{{ key }}" data-per-row="3">
   <ul class="sa-rows" aria-label="Section issues">
@@ -12,7 +12,7 @@
   </ul>
   <ul class="sa-cgrid" aria-label="Section issues">
     {% for item in page %}{% url detail_url_name item.reference as base %}
-    {% include "includes/ui/card_item.html" with url=base|add:query_suffix icon="hand" pastel="amber" title=item.title sub=item.secondary chips=item.flags tone=item.tone status_label=item.get_status_display progress=item.progress f1_label="Raised by" f1_value=item.raised_by.get_full_name f2_label="Published" f2_value=item.created_at|ago %}
+    {% include "includes/ui/card_item.html" with url=base|add:query_suffix icon="hand" pastel="amber" title=item.title sub=item.secondary chips=item.card_flags tone=item.tone status_label=item.get_status_display share=item.share f1_label="Raised by" f1_value=item.raised_by.get_full_name f2_label="Published" f2_value=item.created_at|ago %}
     {% endfor %}
   </ul>
 </div>

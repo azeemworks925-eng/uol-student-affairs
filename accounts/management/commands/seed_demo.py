@@ -5,7 +5,12 @@
 - Safe to run again: everything is looked up first and created only if missing; a complaint
   that already exists (same student and title) is left exactly as it is.
 - Keeps the existing demo accounts (demo.admin@se.uol.edu.pk, demo.advisor@se.uol.edu.pk,
-  12345678@student.uol.edu.pk) and the "DEMO — Fall 2026" batch. Demo staff saved earlier at
+  12345678@student.uol.edu.pk) and the "DEMO — Fall 2026" batch. A demo account whose name is
+  only a role or a placeholder ("Super Admin", "Demo Student") gets its realistic demo name,
+  through the audited rename (P4c, DEC-352); a real name is never changed.
+- P4c clean-up (DEC-352): a demo class's sitting GR who isn't female is replaced by a free female
+  student of that class (the listed GR if she is free) before the genders are set, and every
+  closed complaint of the demo batch has a responsible owner. Demo staff saved earlier at
   plain @uol.edu.pk (no longer a staff address, DEC-348) are renamed to @se.uol.edu.pk if they
   have no Google sign-in linked; no other account is touched.
 - Complaints, status changes, responses, owner changes and student actions go only through
@@ -32,9 +37,10 @@ from academics.models import AcademicTerm, Batch, Section, Semester
 from accounts import identity, representation
 from accounts import services as account_services
 from accounts.models import AdvisorAssignment, StudentProfile, User
+from accounts.presentation import is_placeholder_name
 from accounts.representation import Cohort
 from complaints import services
-from complaints.models import Complaint, ComplaintCategory
+from complaints.models import Complaint, ComplaintCategory, ComplaintEvent
 from issues import services as issue_services
 from issues.models import CollectiveIssue, IssueEvent
 from notifications import services as notification_services
@@ -48,7 +54,7 @@ from voice.models import Submission
 BATCH_NAME = "DEMO — Fall 2026"
 OLD_BATCH_NAMES = ("DEMO ? Fall 2026",)  # the same batch, saved earlier without its em dash
 TERM = ("Fall 2026", date(2026, 9, 1), date(2027, 1, 15))
-ADMIN = ("demo.admin@se.uol.edu.pk", "Demo Super Admin")
+ADMIN = ("demo.admin@se.uol.edu.pk", "Prof. Tariq Mahmood")
 ADVISORS = [("demo.advisor@se.uol.edu.pk", "Dr. Ayesha Rahman"), ("demo.advisor2@se.uol.edu.pk", "Dr. Kamran Siddiqui")]
 # The same demo staff before P4a (DEC-348): renamed only if they exist and have no Google link.
 OLD_STAFF_EMAILS = {"demo.admin@uol.edu.pk": "demo.admin@se.uol.edu.pk",
@@ -287,17 +293,27 @@ class Command(BaseCommand):
             User.objects.filter(pk=row.pk).update(email=new)
             self.created.append(f"rename of {old} to {new}")
 
+    def _realistic_name(self, user, name, admin):
+        """Replace a role-like or placeholder name ("Super Admin", "Demo Student") with the demo
+        name, through the audited rename. A real name, even an unexpected one, is kept."""
+        if name and user.full_name != name and is_placeholder_name(user.full_name):
+            account_services.set_account_name(user, name, actor=admin, source=User.NameSource.ADMIN)
+            self.created.append(f"name of {user.email} set to {name}")
+
     def _people(self, structure):
         self._rename_old_demo_staff()
         admin = self._user(*ADMIN, User.Role.SUPER_ADMIN)
+        self._realistic_name(admin, ADMIN[1], admin)
         advisors = {email: self._user(email, name, User.Role.BATCH_ADVISOR) for email, name in ADVISORS}
+        for email, name in ADVISORS:
+            self._realistic_name(advisors[email], name, admin)
         batch, semester = structure["batch"], structure["semester"]
         assignments = [(ADVISORS[0][0], "DEMO-A"), (ADVISORS[0][0], "DEMO-B"), (ADVISORS[1][0], "DEMO-B")]
         for email, section in assignments:
             self._get_or_create(
                 AdvisorAssignment, f"assignment {email} to {section}", defaults={"assigned_by": admin},
                 advisor=advisors[email], batch=batch, semester=semester, section=structure["sections"][section])
-        students = {}
+        students, pending = {}, []
         for section_name, rows in STUDENTS.items():
             for email, name, gender in rows:
                 user = self._user(email, "", User.Role.STUDENT)
@@ -306,16 +322,54 @@ class Command(BaseCommand):
                     account_services.register_student(user, full_name=name, batch=batch, semester=semester,
                                                       section=structure["sections"][section_name], gender=gender)
                     self.created.append(f"registration {email} in {section_name}")
-                elif not profile.gender:  # registered by an older seed, before P4b
-                    try:
-                        account_services.set_student_gender(profile, gender, actor=admin)
-                        self.created.append(f"gender of {email}")
-                    except ValidationError:
-                        # A sitting GR is never made Male or replaced here (DEC-351): the gender
-                        # stays unset and the CR/GR card shows "Check GR".
-                        self.created.append(f"gender of {email} left unset: a sitting GR")
+                else:
+                    self._realistic_name(user, name, admin)
+                    if not profile.gender:  # registered by an older seed, before P4b
+                        pending.append((profile, gender))
                 students[email] = user
-        return {"admin": admin, "advisors": advisors, "students": students}
+        people = {"admin": admin, "advisors": advisors, "students": students}
+        # A sitting GR is never made Male (DEC-351). The genders are set; a demo class's GR who
+        # isn't female is then replaced by a female classmate (P4c, DEC-352), and a gender the
+        # rule refused while she was the GR is set after that.
+        refused = self._set_genders(pending, admin)
+        self._female_grs(structure, people)
+        for profile, _gender in self._set_genders(refused, admin):  # no female student of the class was free
+            self.created.append(f"gender of {profile.user.email} left unset: a sitting GR")
+        return people
+
+    def _set_genders(self, pending, admin):
+        """Set each (profile, gender); return the ones the GR rule refused (a sitting GR)."""
+        refused = []
+        for profile, gender in pending:
+            try:
+                account_services.set_student_gender(profile, gender, actor=admin)
+                self.created.append(f"gender of {profile.user.email}")
+            except ValidationError:
+                refused.append((profile, gender))
+        return refused
+
+    def _female_grs(self, structure, people):
+        """In each demo class, replace a sitting GR whose gender isn't Female by a free female
+        student of the class: the GR listed in REPRESENTATIVES if she is free, else the first by
+        name. Through accounts.representation, so the history and its checks are the real ones.
+        Without a free female student the GR is kept (and reported)."""
+        admin, students = people["admin"], people["students"]
+        for name, section in structure["sections"].items():
+            cohort = Cohort(structure["batch"].pk, structure["semester"].pk, section.pk)
+            period = representation.current_period(cohort)
+            if period is None:
+                continue
+            gr_profile = StudentProfile.objects.filter(user_id=period.gr_id).first()
+            if gr_profile is not None and gr_profile.gender == StudentProfile.Gender.FEMALE:
+                continue
+            free = list(representation.eligible_candidates(cohort, female_only=True))
+            listed = students.get(REPRESENTATIVES.get(name, (None, None))[1])
+            replacement = listed if listed in free else (free[0] if free else None)
+            if replacement is None:
+                self.created.append(f"GR of {name} kept: no free female student in the class")
+                continue
+            representation.replace_representatives(admin, cohort, expected_period=period.pk, gr=replacement)
+            self.created.append(f"GR of {name} replaced by {replacement.email}")
 
     def _demo_staff(self, structure, people):
         """DEMO_STAFF_EMAILS (DEC-327): the first is a Super Admin, the second a Batch Advisor of
@@ -324,13 +378,14 @@ class Command(BaseCommand):
         emails = identity.demo_staff_emails()
         if listed != emails:  # a skipped entry would silently shift who gets which role
             raise CommandError("DEMO_STAFF_EMAILS must contain valid, non-student email addresses.")
-        roles = [(User.Role.SUPER_ADMIN, "Demo Staff Admin"), (User.Role.BATCH_ADVISOR, "Demo Staff Advisor")]
+        roles = [(User.Role.SUPER_ADMIN, "Dr. Saima Akhtar"), (User.Role.BATCH_ADVISOR, "Mr. Imran Javed")]
         for email, (role, name) in zip(emails, roles):
             user = self._user(email, name, role)  # a name already on the account is kept
             if not user.full_name:
                 user.full_name = name
                 user.save(update_fields=["full_name"])
                 self.created.append(f"name of {email}")
+            self._realistic_name(user, name, people["admin"])
             if user.role != role:
                 user.role = role
                 user.save(update_fields=["role", "is_staff", "is_superuser"])
@@ -362,12 +417,35 @@ class Command(BaseCommand):
             with mock.patch("django.utils.timezone.now", return_value=self._at(submitted_days_ago, index)):
                 complaint = services.submit_complaint(student, category=structure["categories"][category],
                                                       title=title, description=description)
+            actions = [action for _days, action, _text in steps]
+            if {"resolve", "reject"} & set(actions) and "owner" not in actions:
+                # A closed complaint always has an owner (P4c): set it just before the first step.
+                steps = [(steps[0][0], "owner", ""), *steps]
             for step, (days_ago, action, text) in enumerate(steps):
                 with mock.patch("django.utils.timezone.now", return_value=self._at(days_ago, index * 3 - step)):
                     self._step(complaint, action, text, student=student, advisor=advisor, admin=admin)
             self.created.append(f"complaint {complaint.reference} ({title})")
             demo_student_complaints += email == DEMO_STUDENT
+        self._owners_for_closed(structure, people)
         return demo_student_complaints
+
+    def _owners_for_closed(self, structure, people):
+        """Older demo data: a Resolved or Rejected complaint of the demo batch with no owner gets
+        its section's demo advisor (DEC-310: a Super Admin designates), recorded a minute before
+        the status change that closed it, so the history reads in order."""
+        closed = (Complaint.objects.filter(batch=structure["batch"], responsible__isnull=True,
+                                           status__in=(Complaint.Status.RESOLVED, Complaint.Status.REJECTED))
+                  .select_related("section").order_by("pk"))
+        for complaint in closed:
+            advisor = people["advisors"].get(SECTION_ADVISOR.get(complaint.section.name))
+            if advisor is None or not services.is_eligible_owner(advisor, complaint):
+                continue
+            closing = (ComplaintEvent.objects.filter(complaint=complaint, kind=ComplaintEvent.Kind.STATUS_CHANGED,
+                                                     to_status=complaint.status).order_by("-created_at", "-pk").first())
+            moment = (closing.created_at if closing else self.now) - timedelta(minutes=1)
+            with mock.patch("django.utils.timezone.now", return_value=moment):
+                services.assign_responsible(people["admin"], complaint, advisor)
+            self.created.append(f"owner of {complaint.reference}")
 
     # --- Student Voice -----------------------------------------------------------------------
 

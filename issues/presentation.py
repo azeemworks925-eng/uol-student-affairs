@@ -1,10 +1,11 @@
 """How section issues appear on pages. All ordering uses dsa.sorting.merge_sort."""
 
-from django.db.models import Q
+from django.db.models import Count, Q
 
 from accounts import tones
 
-from accounts.representation import current_period, current_representative
+from accounts.models import StudentProfile, User
+from accounts.representation import Cohort, current_period, current_representative
 from dsa.sorting import merge_sort
 
 from .models import CollectiveIssue
@@ -23,21 +24,51 @@ def newest_first(issues):
     return merge_sort(list(issues), key=lambda issue: (issue.created_at, issue.pk), reverse=True)
 
 
-PROGRESS = {Status.RECEIVED: "0.2", Status.UNDER_REVIEW: "0.6", Status.RESOLVED: "1"}
+def classmates(issues):
+    """{issue id: how many classmates could support it}: the active students of the issue's exact
+    class, not counting the student who raised it (DEC-352). A count only, never names. Two
+    queries, whatever the number of issues."""
+    cohorts = {Cohort.of(issue) for issue in issues}
+    if not cohorts:
+        return {}
+    members = (StudentProfile.objects.filter(user__is_active=True, user__role=User.Role.STUDENT,
+                                             batch_id__in={c.batch_id for c in cohorts})
+               .order_by().values_list("batch_id", "semester_id", "section_id").annotate(n=Count("pk")))
+    sizes = {Cohort(b, s, c): n for b, s, c, n in members}
+    raisers = {row[0]: Cohort(*row[1:]) for row in StudentProfile.objects.filter(
+        user_id__in={issue.raised_by_id for issue in issues}, user__is_active=True, user__role=User.Role.STUDENT,
+    ).values_list("user_id", "batch_id", "semester_id", "section_id")}
+    return {issue.pk: sizes.get(Cohort.of(issue), 0) - (1 if raisers.get(issue.raised_by_id) == Cohort.of(issue) else 0)
+            for issue in issues}
 
 
-def add_display(issues, *, show_cohort=False):
-    """Tone, support label and the list's second line and pills. Counts only: never who supported."""
+def support_share(supporters, classmates_count):
+    """The card's support line (DEC-352): "4 of 7 classmates" and a bar filled to that share, or
+    just "4 supporters" with no bar when there is no one to compare with (0 classmates) or the
+    count is larger than the class (supporters who have since left it)."""
+    label = f"{supporters} supporter{'' if supporters == 1 else 's'}"
+    if classmates_count <= 0 or supporters > classmates_count:
+        return {"label": label, "fill": None}
+    return {"label": f"{supporters} of {classmates_count} classmate{'' if classmates_count == 1 else 's'}",
+            "fill": f"{supporters / classmates_count:.3f}", "value": supporters, "max": classmates_count}
+
+
+def add_display(issues, *, show_cohort=False, share=False):
+    """Tone, support label and the list's second line and pills; with `share`, also each card's
+    support share (DEC-352). Counts only: never who supported."""
+    sizes = classmates(issues) if share else {}
     for issue in issues:
         issue.tone = STATUS_TONES[issue.status]
         issue.support_label = "Open for support" if issue.support_is_open else "Support closed"
         issue.support_tone = tones.tone("support_open" if issue.support_is_open else "support_closed", "issue")
-        issue.progress = PROGRESS[issue.status]
+        if share:
+            issue.share = support_share(issue.support_total, sizes.get(issue.pk, 0))
         issue.badge = "cr" if issue.raised_as == "cr" else "gr"
         issue.secondary = issue.reference + (f" · {issue.section.name} · S{issue.semester.number}" if show_cohort else "")
         supporters = f"{issue.support_total} supporter{'' if issue.support_total == 1 else 's'}"
         issue.flags = [{"label": supporters, "tone": "mint", "icon": "hand"},
                        {"label": issue.support_label, "tone": issue.support_tone}]
+        issue.card_flags = issue.flags[1:]  # on cards the share line already gives the count
     return issues
 
 
