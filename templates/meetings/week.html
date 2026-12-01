@@ -10,7 +10,7 @@
 {% block crumb %}<li>Week of {{ week.monday|date:"j M" }}</li>{% endblock %}
 {% block content %}
 <div class="sa-page-flow">
-  {% if is_student %}{% include "includes/ui/banner.html" with title="Meetings" icon="calendar" pastel="mint" action_template="meetings/_request_action.html" %}{% else %}{% include "includes/ui/banner.html" with title="Meetings" icon="calendar" pastel="mint" %}{% endif %}
+  {% if is_student %}{% include "includes/ui/banner.html" with doodle="meetings" title="Meetings" pastel="mint" action_template="meetings/_request_action.html" %}{% else %}{% include "includes/ui/banner.html" with doodle="meetings" title="Meetings" pastel="mint" %}{% endif %}
   <section class="sa-card sa-cal-card" aria-labelledby="cal-title">
     {% include "meetings/_cal_bar.html" with cal=week title=week.title unit="week" active="week" %}
     <nav class="sa-week-tabs" aria-label="Choose a day">
@@ -38,6 +38,6 @@
       {% endfor %}
     </div>
   </section>
-  {% if not week.has_meetings %}{% include "includes/ui/empty.html" with title="No meetings this week" icon="calendar" %}{% endif %}
+  {% if not week.has_meetings %}{% include "includes/ui/empty.html" with title="No meetings this week" %}{% endif %}
 </div>
 {% endblock %}

@@ -2,7 +2,7 @@
 {# New complaint (DEC-030, DEC-220, DEC-225): the forms pattern. The class comes from the student's registration, never from this form. #}
 {% block title %}New complaint · UOL Student Affairs{% endblock %}
 {% block crumb %}<li>New complaint</li>{% endblock %}
-{% block banner %}{% include "includes/ui/banner.html" with title="New complaint" icon="file" pastel="sky" %}{% endblock %}
+{% block banner %}{% include "includes/ui/banner.html" with doodle="complaints" title="New complaint" pastel="sky" %}{% endblock %}
 {% block form %}
 <form method="post" novalidate data-once-submit data-form>
   {% csrf_token %}

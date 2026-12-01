@@ -11,7 +11,7 @@
 {% block crumb %}<li>{{ verb }} {{ post_label }} · {{ short_title }}</li>{% endblock %}
 {% block content %}
 <div class="sa-page-flow">
-  {% include "includes/ui/banner.html" with title=page_title subtitle=subtitle icon="badge" pastel="lavender" %}
+  {% include "includes/ui/banner.html" with doodle="crgr" title=page_title subtitle=subtitle pastel="lavender" %}
 
   <section class="sa-card sa-pick" aria-labelledby="pick-title" data-pick>
     <h2 class="visually-hidden" id="pick-title">Choose the {{ post_label }}</h2>

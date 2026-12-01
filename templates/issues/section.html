@@ -3,7 +3,7 @@
 {% block title %}Section issues · UOL Student Affairs{% endblock %}
 {% block content %}
 <div class="sa-page-flow">
-  {% include "includes/ui/banner.html" with title="Section issues" icon="hand" pastel="amber" action_template="issues/_raise.html" %}
+  {% include "includes/ui/banner.html" with doodle="issues" title="Section issues" pastel="amber" action_template="issues/_raise.html" %}
 
   {% if total %}
   {% include "includes/ui/stat_tabs.html" %}
@@ -15,9 +15,9 @@
     {% include "includes/ui/empty.html" with variant="no-results" title="No results" text="Nothing matches these filters." %}
   {% endif %}
   {% elif can_raise %}
-    {% url 'student_issue_new' as new_url %}{% include "includes/ui/empty.html" with title="No issues yet" text="Raise one for your section." icon="hand" link_url=new_url link_label="Raise an issue" %}
+    {% url 'student_issue_new' as new_url %}{% include "includes/ui/empty.html" with title="No issues yet" text="Raise one for your section." link_url=new_url link_label="Raise an issue" %}
   {% else %}
-    {% include "includes/ui/empty.html" with title="No issues yet" icon="hand" %}
+    {% include "includes/ui/empty.html" with title="No issues yet" %}
   {% endif %}
 </div>
 {% endblock %}

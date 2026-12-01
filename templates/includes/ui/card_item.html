@@ -7,7 +7,8 @@
   note (optional): one grey line, for example a complaint's "Waiting 3 days";
   share (optional: {label, fill, value, max}): a labelled share line, with a bar when fill is set;
   chips (optional: [{label, tone}] pills under the sub line, for example flags or a type);
-  f1_label / f1_value, f2_label / f2_value (optional): up to two labelled footer fields.
+  f1_label / f1_value, f2_label / f2_value (optional): up to two labelled footer fields;
+  f1_title / f2_title (optional): a hover title on that value (for example the full date).
 {% endcomment %}{% tone_for status domain tone as t %}
 <li class="sa-citem">
   <header class="sa-citem-head">
@@ -21,8 +22,8 @@
   {% if note %}<p class="sa-citem-note">{{ note }}</p>{% endif %}
   {% if share %}{% include "includes/ui/share_line.html" %}{% endif %}
   <footer class="sa-citem-foot">
-    {% if f1_label %}<div class="sa-citem-field"><span>{{ f1_label }}</span><b>{{ f1_value }}</b></div>{% endif %}
-    {% if f2_label %}<div class="sa-citem-field"><span>{{ f2_label }}</span><b>{{ f2_value }}</b></div>{% endif %}
+    {% if f1_label %}<div class="sa-citem-field"><span>{{ f1_label }}</span><b{% if f1_title %} title="{{ f1_title }}"{% endif %}>{{ f1_value }}</b></div>{% endif %}
+    {% if f2_label %}<div class="sa-citem-field"><span>{{ f2_label }}</span><b{% if f2_title %} title="{{ f2_title }}"{% endif %}>{{ f2_value }}</b></div>{% endif %}
     <span class="sa-open" aria-hidden="true"><svg class="sa-i" aria-hidden="true" focusable="false"><use href="#i-open"/></svg></span>
   </footer>
 </li>

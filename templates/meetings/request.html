@@ -2,7 +2,7 @@
 {# Request a meeting (DEC-328): the forms pattern. The Batch Advisors confirm, suggest another time or decline. #}
 {% block title %}Request a meeting · UOL Student Affairs{% endblock %}
 {% block crumb %}<li>Request a meeting</li>{% endblock %}
-{% block banner %}{% include "includes/ui/banner.html" with title="Request a meeting" icon="calendar" pastel="mint" %}{% endblock %}
+{% block banner %}{% include "includes/ui/banner.html" with doodle="meetings" title="Request a meeting" pastel="mint" %}{% endblock %}
 {% block form %}
 <form method="post" action="{% url 'student_meeting_request' %}" novalidate data-once-submit data-form>
   {% csrf_token %}

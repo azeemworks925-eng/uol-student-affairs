@@ -4,5 +4,5 @@
   <ol class="sa-timeline">
     {% for e in timeline %}{% include "includes/ui/timeline_item.html" with kind=e.kind title=e.title when=e.when tone=e.tone status_label=e.status_label by=e.by by_role=e.by_role message=e.message %}{% endfor %}
   </ol>
-  {% if not submission.answer %}{% include "includes/ui/empty.html" with title="No response yet" icon="clock" size="sm" %}{% endif %}
+  {% if not submission.answer %}{% include "includes/ui/empty.html" with title="No response yet" size="sm" %}{% endif %}
 </section>

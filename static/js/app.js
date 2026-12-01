@@ -541,7 +541,7 @@
   var switcher = document.querySelector("[data-meeting-views]");
   if (switcher) {
     var activeView = switcher.getAttribute("data-meeting-views");
-    var explicit = /[?&]view=list/.test(window.location.search);
+    var explicit = /[?&]view=list\b/.test(window.location.search);
     var savedView = read("sa-meetings-view") || "month";
     if (activeView === "list" && !explicit && !window.location.search && (savedView === "month" || savedView === "week")) {
       var target = switcher.querySelector('[data-view-name="' + savedView + '"]');
@@ -909,5 +909,20 @@
     menu.addEventListener("click", function (event) {
       if (event.target.closest("a")) menu.removeAttribute("open");
     });
+  });
+
+  // --- Public home: "How it works" plays once when it scrolls into view ---------------------------
+  // Without JavaScript, IntersectionObserver or with reduced motion it simply shows the finished
+  // state. Otherwise it is held at the start (.is-armed) until at least 40% of it is visible, then
+  // the line fills, each circle fills as the line reaches it and the check pops; it stays complete.
+  each("[data-hw]", function (section) {
+    if (REDUCED.matches || !("IntersectionObserver" in window)) return;
+    section.classList.add("is-armed");
+    var observer = new IntersectionObserver(function (entries) {
+      if (!entries.some(function (entry) { return entry.isIntersecting; })) return;
+      section.classList.add("is-playing");
+      observer.disconnect();
+    }, { threshold: 0.4 });
+    observer.observe(section);
   });
 })();

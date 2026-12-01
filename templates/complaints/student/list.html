@@ -5,7 +5,7 @@
 {% block content %}
 <div class="sa-page-flow">
   {% url 'student_complaint_new' as new_url %}
-  {% include "includes/ui/banner.html" with title="Complaints" icon="file" pastel="sky" action_url=new_url action_label="New complaint" %}
+  {% include "includes/ui/banner.html" with doodle="complaints" title="Complaints" pastel="sky" action_url=new_url action_label="New complaint" %}
 
   {% if total %}
   {% include "includes/ui/stat_tabs.html" %}
@@ -31,7 +31,7 @@
     {% include "includes/ui/empty.html" with variant="no-results" title="No results" text="Nothing matches these filters." %}
   {% endif %}
   {% else %}
-    {% include "includes/ui/empty.html" with title="No complaints yet" text="Raise a concern and track it here." link_url=new_url link_label="New complaint" icon="file" %}
+    {% include "includes/ui/empty.html" with title="No complaints yet" text="Raise a concern and track it here." link_url=new_url link_label="New complaint" %}
   {% endif %}
 </div>
 {% endblock %}

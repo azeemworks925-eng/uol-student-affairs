@@ -33,7 +33,7 @@
           {% endfor %}
         </ul>
         {% else %}
-          {% include "includes/ui/empty.html" with title="No classes assigned." text="This advisor sees no students until a class is added." icon="layers" %}
+          {% include "includes/ui/empty.html" with title="No classes assigned." text="This advisor sees no students until a class is added." %}
         {% endif %}
         {% if person.is_active %}
         <form class="sa-assign-add" method="post" action="{% url 'super_admin_staff_assignment_add' person.pk %}" novalidate>
@@ -54,7 +54,7 @@
 
       <section class="sa-card" aria-labelledby="advisor-activity-title">
         {% include "includes/ui/card_head.html" with title="Recent activity" id="advisor-activity-title" takeaway="The latest 10 responses, status changes and other actions." %}
-        {% if activity %}{% include "includes/ui/activity.html" with items=activity %}{% else %}{% include "includes/ui/empty.html" with title="No activity yet." icon="clock" %}{% endif %}
+        {% if activity %}{% include "includes/ui/activity.html" with items=activity %}{% else %}{% include "includes/ui/empty.html" with title="No activity yet." %}{% endif %}
       </section>
       {% else %}
       <section class="sa-card" aria-labelledby="admin-role-title">

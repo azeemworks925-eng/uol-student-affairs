@@ -1,10 +1,10 @@
 {% load ui %}{# Staff complaints list (Batch Advisor and Super Admin). Every link carries the list state. #}
 <div class="sa-page-flow">
-  {% if can_take_next %}{% include "includes/ui/banner.html" with title="Complaints" icon="file" pastel="sky" action_template="complaints/workspace/_next.html" %}{% else %}{% include "includes/ui/banner.html" with title="Complaints" icon="file" pastel="sky" %}{% endif %}
+  {% if can_take_next %}{% include "includes/ui/banner.html" with doodle="complaints" title="Complaints" pastel="sky" action_template="complaints/workspace/_next.html" %}{% else %}{% include "includes/ui/banner.html" with doodle="complaints" title="Complaints" pastel="sky" %}{% endif %}
   {% if has_assignments %}<p class="visually-hidden">{{ headline }}</p>{% endif %}
 
   {% if not has_assignments %}
-    {% include "includes/ui/empty.html" with title="No classes yet" text="Assigned classes appear here." icon="users" %}
+    {% include "includes/ui/empty.html" with title="No classes yet" text="Assigned classes appear here." %}
   {% else %}
   {% include "includes/ui/stat_tabs.html" %}
 
@@ -33,7 +33,7 @@
   {% elif has_filters %}
     {% include "includes/ui/empty.html" with variant="no-results" title="No results" text="Nothing matches these filters." %}
   {% else %}
-    {% include "includes/ui/empty.html" with title="No complaints yet" icon="file" %}
+    {% include "includes/ui/empty.html" with title="No complaints yet" %}
   {% endif %}
   {% endif %}
 </div>

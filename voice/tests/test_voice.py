@@ -271,6 +271,44 @@ class StudentPageTests(VoiceTestCase):
         self.assertEqual([s.pk for s in self.client.get(self.url).context["page"]], [second.pk, first.pk])
 
 
+class StudentPageLayoutTests(VoiceTestCase):
+    """DEC-355: three type cards always, then the student's own submissions or a large empty state."""
+
+    LINES = ("Your Batch Advisor posts one official answer.", "Suggest something that would make things better.",
+             "Tell us what's working and what isn't.")
+
+    def setUp(self):
+        self.client.force_login(self.student)
+        self.url = reverse("student_voice")
+
+    def test_the_type_cards_have_a_line_and_their_doodle(self):
+        html = self.client.get(self.url).content.decode()
+        for line in self.LINES:
+            self.assertIn(line.replace("'", "&#x27;"), html)
+        for doodle in ("voice-question", "voice-idea", "voice-feedback"):
+            self.assertIn(f'<svg data-doodle="{doodle}"', html)
+
+    def test_no_submissions_shows_the_large_empty_state(self):
+        html = self.client.get(self.url).content.decode()
+        self.assertIn("Your submissions", html)
+        self.assertIn('<svg data-doodle="voice-empty" class="sa-art sa-art--l"', html)
+        self.assertIn("Your questions, ideas and feedback will appear here", html)
+        self.assertIn("Only you and your Batch Advisors can see them.", html)
+        self.assertIn(f'href="{reverse("student_voice_new")}?type=question">Ask your first question</a>', html)
+
+    def test_submissions_show_newest_first_with_the_cards_still_on_top(self):
+        with mock.patch("django.utils.timezone.now", return_value=timezone.now() - timedelta(days=2)):
+            older = self.submit(text="An older question about lab hours.")
+        newer = self.submit(kind=Type.IDEA, text="A newer idea about a quiet study room.")
+        self.submit(text="A classmate's own question about exams.", student=self.classmate)
+        html = self.client.get(self.url).content.decode()
+        self.assertIn('<ul class="sa-voice-tiles"', html)
+        self.assertNotIn("voice-empty", html)
+        self.assertLess(html.index(newer.text), html.index(older.text))
+        self.assertIn(reverse("student_voice_detail", args=[newer.pk]), html)
+        self.assertNotIn("A classmate's own question", html)  # no shared feed
+
+
 class AdvisorWorkspaceTests(VoiceTestCase):
     def setUp(self):
         self.client.force_login(self.advisor)

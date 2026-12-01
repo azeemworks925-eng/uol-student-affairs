@@ -1,0 +1,5 @@
+{# Notifications banner action: Mark all as read, only while something is unread. #}
+<form method="post" action="{% url 'notifications_mark_all_read' %}">
+  {% csrf_token %}
+  <button type="submit" class="btn btn-sa-secondary">Mark all as read</button>
+</form>

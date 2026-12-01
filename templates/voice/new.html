@@ -2,7 +2,7 @@
 {# New Student Voice submission (DEC-050, DEC-051, DEC-253): the forms pattern; ?type= preselects the type. #}
 {% block title %}New submission · Student Voice · UOL Student Affairs{% endblock %}
 {% block crumb %}<li>New submission</li>{% endblock %}
-{% block banner %}{% include "includes/ui/banner.html" with title="New submission" icon="voice" pastel="lavender" action_template="voice/_private_pill.html" %}{% endblock %}
+{% block banner %}{% include "includes/ui/banner.html" with doodle="voice" title="New submission" pastel="lavender" action_template="voice/_private_pill.html" %}{% endblock %}
 {% block form %}
 <form method="post" action="{% url 'student_voice_new' %}" novalidate data-once-submit data-form>
   {% csrf_token %}

@@ -112,7 +112,8 @@ class SetupStateTests(OverviewTestCase):
         self.assertIn(reverse("super_admin_terms"), region)
         self.assertNotIn(LIST, region)
         self.assertNotIn("sa-stat", region)
-        self.assertIsNone(re.search(r"\b7\b", region))  # never an all-time fallback
+        # Never an all-time fallback. The hero's decorative doodle (aria-hidden SVG) has coordinates, not figures.
+        self.assertIsNone(re.search(r"\b7\b", re.sub(r"<svg.*?</svg>", "", region, flags=re.S)))
 
 
 class WindowAndAggregationTests(OverviewTestCase):

@@ -1,7 +1,7 @@
 {% extends "layouts/auth.html" %}
 {# Error page (404): the compact card. Rendered without a request for some errors, so it uses no context. #}
 {% block title %}Page not found · UOL Student Affairs{% endblock %}
-{% block doodle %}error-404{% endblock %}
+{% block doodle %}{% include "includes/ui/doodle.html" with name="error" %}{% endblock %}
 {% block content %}
   <h1 class="sa-auth-title">Page not found</h1>
   <p class="sa-auth-line">The address may be wrong, or the page isn't open to you.</p>

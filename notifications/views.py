@@ -26,9 +26,12 @@ PAGE_SIZE = 20
 @require_GET
 def notification_list(request):
     page = Paginator(services.for_user(request.user), PAGE_SIZE).get_page(request.GET.get("page"))
+    unread = services.unread_count(request.user)
     return render(request, "notifications/list.html", {
         "page": page,
-        "unread": services.unread_count(request.user),
+        "unread": unread,
+        "unread_line": (f"You have {unread} unread notification{'' if unread == 1 else 's'}."
+                        if unread else "No unread notifications."),
     })
 
 

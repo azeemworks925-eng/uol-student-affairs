@@ -1,14 +1,15 @@
 {% extends "layouts/public.html" %}
 {% comment %}
   The compact auth card (DEC-347): refusals, sign-in errors, account inactive, session timed out,
-  sign-out, registration, any other allauth page and the error pages. One doodle slot (L, empty
-  until P3b), a short title, one line, the actions and Home. Children fill `doodle` with the slot
-  name from POLISH_V2's doodle placement map, and `content`.
+  sign-out, registration, any other allauth page and the error pages. An optional doodle (L,
+  DEC-354: the ID card on registration and Complete your profile, the plane in a tree on the error
+  pages; none elsewhere, so the card closes up), a short title, one line, the actions and Home.
+  Children fill `doodle` with an include of includes/ui/doodle.html, and `content`.
 {% endcomment %}
 {% block main %}
 <main id="main" class="sa-auth" tabindex="-1">
   <div class="sa-auth-card{% block card_class %}{% endblock %}">
-    <span class="sa-doodle sa-doodle--l sa-auth-art" aria-hidden="true" data-doodle-slot="{% block doodle %}auth{% endblock %}"></span>
+    {% block doodle %}{% endblock %}
     {% block content %}{% endblock %}
   </div>
 </main>

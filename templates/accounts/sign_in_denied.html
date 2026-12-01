@@ -1,7 +1,6 @@
 {% extends "layouts/auth.html" %}
 {# A refused sign-in: which account was used, why, and a way to choose another (DEC-327). #}
 {% block title %}Sign-in not allowed · UOL Student Affairs{% endblock %}
-{% block doodle %}auth-wrong-account{% endblock %}
 {% block content %}
   <h1 class="sa-auth-title">That account can't sign in</h1>
   {% if email %}<p class="sa-auth-chip"><svg class="sa-i" aria-hidden="true" focusable="false"><use href="#i-user"/></svg><span class="visually-hidden">You used </span>{{ email }}</p>{% endif %}

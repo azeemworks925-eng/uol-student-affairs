@@ -4,18 +4,7 @@
 {% block crumb_root %}<li>Notifications</li>{% endblock %}
 {% block content %}
 <div class="sa-flow">
-  <header class="sa-page-header">
-    <div>
-      <h1 class="sa-page-title">Notifications</h1>
-      <p class="sa-page-subtitle">{% if unread %}You have {{ unread }} unread notification{{ unread|pluralize }}.{% else %}No unread notifications.{% endif %}</p>
-    </div>
-    {% if unread %}
-    <form method="post" action="{% url 'notifications_mark_all_read' %}" class="sa-page-actions">
-      {% csrf_token %}
-      <button type="submit" class="btn btn-sa-secondary">Mark all as read</button>
-    </form>
-    {% endif %}
-  </header>
+  {% if unread %}{% include "includes/ui/banner.html" with title="Notifications" subtitle=unread_line doodle="notifications" pastel="amber" action_template="notifications/_mark_all.html" %}{% else %}{% include "includes/ui/banner.html" with title="Notifications" subtitle=unread_line doodle="notifications" pastel="amber" %}{% endif %}
 
   {% if page.object_list %}
   <ol class="sa-notify-list sa-card">
@@ -37,10 +26,7 @@
   </ol>
   {% include "includes/ui/pagination.html" with label="Notification pages" previous="Newer" next="Older" %}
   {% else %}
-  <div class="sa-empty">
-    <svg class="sa-i" aria-hidden="true" focusable="false"><use href="#i-bell"/></svg>
-    <div><p class="title">No notifications yet.</p><p class="sa-muted sa-small">{% if user.is_student %}Updates to your complaints, such as a new status or a response, will appear here.{% else %}Notifications for your account will appear here.{% endif %}</p></div>
-  </div>
+  {% if user.is_student %}{% include "includes/ui/empty.html" with title="No notifications yet." text="Updates to your complaints, such as a new status or a response, will appear here." %}{% else %}{% include "includes/ui/empty.html" with title="No notifications yet." text="Notifications for your account will appear here." %}{% endif %}
   {% endif %}
 </div>
 {% endblock %}

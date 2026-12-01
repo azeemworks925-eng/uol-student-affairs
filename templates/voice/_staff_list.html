@@ -1,10 +1,10 @@
 {% load ui %}{# Staff Student Voice list: Batch Advisor (their exact cohorts) and Super Admin (read-only). #}
 <div class="sa-page-flow">
-  {% if read_only %}{% include "includes/ui/banner.html" with title="Student Voice" icon="voice" pastel="lavender" action_template="issues/_view_only.html" %}{% else %}{% include "includes/ui/banner.html" with title="Student Voice" icon="voice" pastel="lavender" %}{% endif %}
+  {% if read_only %}{% include "includes/ui/banner.html" with doodle="voice" title="Student Voice" pastel="lavender" action_template="issues/_view_only.html" %}{% else %}{% include "includes/ui/banner.html" with doodle="voice" title="Student Voice" pastel="lavender" %}{% endif %}
   {% if has_cohorts %}<p class="visually-hidden">{{ headline }}</p>{% endif %}
 
   {% if not has_cohorts %}
-    {% include "includes/ui/empty.html" with title="No classes yet" text="Assigned classes appear here." icon="users" %}
+    {% include "includes/ui/empty.html" with title="No classes yet" text="Assigned classes appear here." %}
   {% else %}
   {% include "includes/ui/stat_tabs.html" %}
   <div class="sa-filterbar">
@@ -26,7 +26,7 @@
   {% elif has_filters %}
     {% include "includes/ui/empty.html" with variant="no-results" title="No results" text="Nothing matches these filters." %}
   {% else %}
-    {% include "includes/ui/empty.html" with title="No submissions yet" icon="voice" %}
+    {% include "includes/ui/empty.html" with title="No submissions yet" %}
   {% endif %}
   {% endif %}
 </div>

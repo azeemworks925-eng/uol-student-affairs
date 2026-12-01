@@ -3,7 +3,7 @@
 {% block title %}Academic Terms · UOL Student Affairs{% endblock %}
 {% block content %}
 <div class="sa-page-flow">
-  {% include "includes/ui/banner.html" with title="Academic Terms" icon="calendar" pastel="peach" action_template="academics/_terms_actions.html" %}
+  {% include "includes/ui/banner.html" with doodle="terms" title="Academic Terms" pastel="peach" action_template="academics/_terms_actions.html" %}
 
   {% if rows %}
   <ul class="sa-term-grid" aria-label="Academic terms">
@@ -60,7 +60,7 @@
     {% endfor %}
   </ul>
   {% else %}
-    {% include "includes/ui/empty.html" with title="No terms yet" icon="calendar" %}
+    {% include "includes/ui/empty.html" with title="No terms yet" %}
   {% endif %}
 </div>
 

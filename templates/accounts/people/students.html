@@ -4,7 +4,7 @@
 {% block title %}Students · UOL Student Affairs{% endblock %}
 {% block content %}
 <div class="sa-page-flow">
-  {% include "includes/ui/banner.html" with title="Students" icon="users" pastel="sky" action_template="accounts/people/_students_actions.html" %}
+  {% include "includes/ui/banner.html" with doodle="students" title="Students" pastel="sky" action_template="accounts/people/_students_actions.html" %}
   {% include "includes/ui/stat_tabs.html" %}
 
   <div class="sa-filterbar">
@@ -41,7 +41,7 @@
   {% elif has_filters %}
     {% include "includes/ui/empty.html" with variant="no-results" title="No results" text="Nothing matches these filters." %}
   {% else %}
-    {% include "includes/ui/empty.html" with title="No students yet" icon="users" %}
+    {% include "includes/ui/empty.html" with title="No students yet" %}
   {% endif %}
 </div>
 

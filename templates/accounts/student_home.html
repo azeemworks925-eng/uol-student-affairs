@@ -8,7 +8,7 @@
 {% block content %}
 {% with d=dashboard %}
 <div class="sa-bento">
-  <div class="sa-col-12">{% include "includes/ui/hero.html" with greeting=hello date=today lead=summary.lead chips_template="accounts/home/_student_chips.html" actions_template="accounts/home/_student_actions.html" %}</div>
+  <div class="sa-col-12">{% include "includes/ui/hero.html" with doodle="campus-blocks" narrow=True greeting=hello date=today lead=summary.lead chips_template="accounts/home/_student_chips.html" actions_template="accounts/home/_student_actions.html" %}</div>
 
   {% for s in d.stats %}<div class="sa-col-3">{% include "includes/ui/stat.html" with value=s.value label=s.label icon=s.icon tone=s.tone url=s.url %}</div>{% endfor %}
 
@@ -25,7 +25,7 @@
       </li>
       {% endfor %}
     </ul>
-    {% else %}{% url 'student_complaint_new' as new_url %}{% include "includes/ui/empty.html" with title="No open complaints" link_url=new_url link_label="New complaint" icon="file" size="sm" %}{% endif %}
+    {% else %}{% url 'student_complaint_new' as new_url %}{% include "includes/ui/empty.html" with title="No open complaints" link_url=new_url link_label="New complaint" size="sm" %}{% endif %}
   </section>
 
   <section class="sa-card sa-col-4" aria-labelledby="home-meetings">
@@ -33,7 +33,7 @@
     {% include "includes/ui/card_head.html" with title="Upcoming meetings" id="home-meetings" action_url=meetings_url action_label="View all" %}
     {% if d.meetings %}
     <ul class="sa-meeting-list">{% for meeting in d.meetings %}{% include "includes/ui/meeting_row.html" with url_name="student_meeting_detail" show_calendar=True %}{% endfor %}</ul>
-    {% else %}{% include "includes/ui/empty.html" with title="No meetings coming up" icon="calendar" size="sm" link_url=request_url link_label="Request meeting" %}{% endif %}
+    {% else %}{% include "includes/ui/empty.html" with title="No meetings coming up" size="sm" link_url=request_url link_label="Request meeting" %}{% endif %}
   </section>
 
   <section class="sa-card sa-col-8" aria-labelledby="updates-title">
@@ -47,7 +47,7 @@
       </li>
       {% endfor %}
     </ol>
-    {% else %}{% include "includes/ui/empty.html" with title="No updates yet" icon="bell" size="sm" %}{% endif %}
+    {% else %}{% include "includes/ui/empty.html" with title="No updates yet" size="sm" %}{% endif %}
   </section>
 
   <section class="sa-card sa-col-4" aria-labelledby="answers-title">
@@ -59,7 +59,7 @@
       <li><a class="sa-stretch" href="{% url 'student_voice_detail' item.pk %}">{{ item.answer|truncatechars:70 }}</a><span class="sa-mini-meta">{% include "includes/ui/pill.html" with label=item.get_type_display tone=item.type|voice_type_pastel %}<time datetime="{{ item.answered_at|date:'c' }}">{{ item.answered_at|ago }}</time></span></li>
       {% endfor %}
     </ul>
-    {% else %}{% include "includes/ui/empty.html" with title="No answers yet" icon="voice" size="sm" link_url=ask_url link_label="Ask a question" %}{% endif %}
+    {% else %}{% include "includes/ui/empty.html" with title="No answers yet" size="sm" link_url=ask_url link_label="Ask a question" %}{% endif %}
     {% endwith %}
   </section>
 

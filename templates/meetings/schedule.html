@@ -2,7 +2,7 @@
 {# An advisor books a confirmed meeting with a student of an assigned class (DEC-260, DEC-328): the forms pattern, with the amber overlap note. #}
 {% block title %}Schedule meeting · UOL Student Affairs{% endblock %}
 {% block crumb %}<li>Schedule meeting</li>{% endblock %}
-{% block banner %}{% include "includes/ui/banner.html" with title="Schedule meeting" icon="calendar" pastel="mint" %}{% endblock %}
+{% block banner %}{% include "includes/ui/banner.html" with doodle="meetings" title="Schedule meeting" pastel="mint" %}{% endblock %}
 {% block form %}
 <form method="post" novalidate data-once-submit data-form>
   {% csrf_token %}

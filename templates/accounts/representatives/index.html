@@ -10,7 +10,7 @@
 {% block title %}CR/GR · UOL Student Affairs{% endblock %}
 {% block content %}
 <div class="sa-page-flow">
-  {% include "includes/ui/banner.html" with title="CR/GR" icon="badge" pastel="lavender" %}
+  {% include "includes/ui/banner.html" with doodle="crgr" title="CR/GR" pastel="lavender" %}
   {% if total or filtered %}{% include "includes/ui/stat_tabs.html" %}{% endif %}
 
   {% if breaches %}
@@ -39,7 +39,7 @@
   {% elif filtered %}
     {% include "includes/ui/empty.html" with variant="no-results" title="No results" text="Nothing matches these filters." %}
   {% else %}
-    {% include "includes/ui/empty.html" with title="No classes yet" icon="badge" %}
+    {% include "includes/ui/empty.html" with title="No classes yet" %}
   {% endif %}
 </div>
 {% endblock %}

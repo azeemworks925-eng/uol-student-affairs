@@ -98,14 +98,34 @@ NOTIFICATION_TONES = {
 NOTIFICATION_ICONS = {"complaint": "file", "voice": "voice", "meeting": "calendar", "issue": "hand"}
 
 
-# The detail hero's corner doodle (docs/POLISH_V2.md "Doodle placement map", 4): a paper plane in
-# flight, a magnifying glass, a landed plane with ✓, or a plane resting on an ×-tag. Prompt 3
-# draws them into the slot; until then the slot is empty.
-DETAIL_DOODLES = {RECEIVED: "in-flight", REVIEW: "looking", RESOLVED: "landed", REJECTED: "resting", NEUTRAL: "in-flight"}
+# The detail hero's corner doodle (DEC-354): every status of every module maps to one of four
+# doodles in templates/includes/doodles/ (a plane in flight, a magnifying glass over a page, a
+# landed plane with a tick, a plain closed folder). Keyed by the stored status, never the tone, so
+# a derived state (a past meeting, a section issue's support window) keeps its status's doodle.
+SENT, LOOKING, DONE, CLOSED = "status-sent", "status-review", "status-done", "status-closed"
+STATUS_DOODLES = {
+    "complaint": {
+        ComplaintStatus.RECEIVED: SENT, ComplaintStatus.UNDER_REVIEW: LOOKING,
+        ComplaintStatus.RESOLVED: DONE, ComplaintStatus.REJECTED: CLOSED,
+    },
+    "issue": {
+        CollectiveIssue.Status.RECEIVED: SENT, CollectiveIssue.Status.UNDER_REVIEW: LOOKING,
+        CollectiveIssue.Status.RESOLVED: DONE,
+    },
+    "voice": {
+        Submission.Status.WAITING: SENT, Submission.Status.REVIEWED: LOOKING, Submission.Status.ANSWERED: DONE,
+    },
+    "meeting": {
+        Meeting.Status.REQUESTED: SENT, Meeting.Status.TIME_SUGGESTED: LOOKING, Meeting.Status.CONFIRMED: DONE,
+        Meeting.Status.DECLINED: CLOSED, Meeting.Status.CANCELLED: CLOSED,
+    },
+}
 
 
-def detail_doodle(tone_name):
-    return DETAIL_DOODLES.get(tone_name, "in-flight")
+def status_doodle(status, domain):
+    """The detail hero's corner doodle for a module's status: ("rejected", "complaint") -> "status-closed"."""
+    key = str(getattr(status, "value", status))
+    return {str(k): v for k, v in STATUS_DOODLES.get(domain, {}).items()}.get(key, "")
 
 
 def tone(value, domain=None):

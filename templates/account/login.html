@@ -7,7 +7,6 @@
 {% block title %}Sign in · UOL Student Affairs{% endblock %}
 {% block header %}{% if request.session_timed_out %}{{ block.super }}{% endif %}{% endblock %}
 {% block footer %}{% if request.session_timed_out %}{{ block.super }}{% endif %}{% endblock %}
-{% block doodle %}auth-session-expired{% endblock %}
 {% block main %}{% if request.session_timed_out %}{{ block.super }}{% else %}
 <main id="main" class="sa-split" tabindex="-1">
   <section class="sa-split-form" aria-labelledby="signin-title">
@@ -21,7 +20,7 @@
     </div>
     <p class="sa-split-foot">{% include "includes/disclaimer.html" %}</p>
   </section>
-  <div class="sa-split-panel" aria-hidden="true"><span class="sa-doodle sa-doodle--l" data-doodle-slot="auth-sign-in"></span></div>
+  <div class="sa-split-panel">{% include "includes/ui/campus_panel.html" with text=True %}</div>
 </main>
 {% endif %}{% endblock %}
 {% block content %}

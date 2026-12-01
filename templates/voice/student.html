@@ -1,11 +1,22 @@
 {% extends "layouts/app.html" %}
 {% load static ui assets %}
-{# Student Voice: the student's own submissions, and invitation tiles that open the form with a type (DEC-050, DEC-051, DEC-253). #}
+{# Student Voice: three type cards that open the form with a type, then the student's own submissions (DEC-050, DEC-051, DEC-253, DEC-355). Private: no shared feed, no voting. #}
 {% block title %}Student Voice · UOL Student Affairs{% endblock %}
 {% block content %}
 <div class="sa-page-flow">
-  {% include "includes/ui/banner.html" with title="Student Voice" icon="voice" pastel="lavender" action_template="voice/_student_actions.html" %}
+  {% include "includes/ui/banner.html" with doodle="voice" title="Student Voice" pastel="lavender" action_template="voice/_student_actions.html" %}
 
+  <ul class="sa-voice-tiles" aria-label="Start a submission">
+    {% for tile in type_tiles %}
+    <li class="sa-voice-tile sa-tone--{{ tile.type|voice_type_pastel }}">
+      <a class="sa-stretch" href="{% url 'student_voice_new' %}?type={{ tile.type }}"><b>{{ tile.label }}</b></a>
+      <p class="sa-voice-tile-line">{{ tile.line }}</p>
+      {% include "includes/ui/doodle.html" with name=tile.doodle %}
+    </li>
+    {% endfor %}
+  </ul>
+
+  <h2 class="sa-h2" id="your-submissions">Your submissions</h2>
   {% if total %}
   {% include "includes/ui/stat_tabs.html" %}
   <div class="sa-filterbar">
@@ -27,14 +38,12 @@
     {% include "includes/ui/empty.html" with variant="no-results" title="No results" text="Nothing matches these filters." %}
   {% endif %}
   {% else %}
-  <ul class="sa-voice-tiles" aria-label="Start a submission">
-    {% for tile in type_tiles %}
-    <li class="sa-voice-tile sa-tone--{{ tile.type|voice_type_pastel }}">
-      <span class="sa-icon-chip sa-tone--{{ tile.type|voice_type_pastel }}" aria-hidden="true"><svg class="sa-i" aria-hidden="true" focusable="false"><use href="#i-{{ tile.icon }}"/></svg></span>
-      <a class="sa-stretch" href="{% url 'student_voice_new' %}?type={{ tile.type }}"><b>{{ tile.label }}</b></a>
-    </li>
-    {% endfor %}
-  </ul>
+  <section class="sa-empty sa-empty--lg" aria-labelledby="your-submissions">
+    {% include "includes/ui/doodle.html" with name="voice-empty" %}
+    <p class="title">Your questions, ideas and feedback will appear here</p>
+    <p class="sa-empty-text">Only you and your Batch Advisors can see them.</p>
+    <a class="btn btn-sa-primary" href="{% url 'student_voice_new' %}?type=question">Ask your first question</a>
+  </section>
   {% endif %}
 </div>
 
