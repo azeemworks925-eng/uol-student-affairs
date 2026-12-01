@@ -57,6 +57,8 @@
   --wall-glass: #A9BDB7; --wall-leaf: #6F9C68; --wall-leaf-2: #8EB881; --wall-line: #2B3A33; /* the climbing-wall building, both themes */
   --wall-white: #F5F2EA; --wall-sky: #9CC3E0; --wall-blue: #5D8DBF; --wall-concrete: #B9C0C1; --wall-lawn: #86B274;
   --wall-sign: #2F7D4A; --wall-door: #3A4A44; --wall-flower: #F2C94C; /* the home-hero scenes, the same style, both themes (DEC-356) */
+  --wall-turq: #3F9FB2; --wall-dome: #86CBD3; --wall-terracotta: #C47A57; --wall-teal: #6BA6A3; --wall-green: #93C3A0; --wall-paving: #D9CFBF;
+  --wall-magenta: #C8508C; --wall-red: #D6524A; --wall-trunk: #8C6A4C; /* r8 scenes: mosque tile, glass, paving, flowers, trunks */
   --hold-1: #E0604A; --hold-3: #3E7DC4; --hold-4: #5AAE5B; /* coral holds, a few blue and green */
   --focus: #176B52;
 
@@ -1936,6 +1938,8 @@ html:has(.sa-pub) { scroll-behavior: smooth; scroll-padding-top: 80px; }
 .sa-art .wf { fill: var(--wall-peach); } .sa-art .wr { fill: var(--wall-rail); }
 .sa-art .wv { fill: var(--wall-white); } .sa-art .wd { fill: var(--wall-sky); } .sa-art .wa { fill: var(--wall-blue); } .sa-art .wk { fill: var(--wall-concrete); }
 .sa-art .wn { fill: var(--wall-lawn); } .sa-art .wsg { fill: var(--wall-sign); } .sa-art .wz { fill: var(--wall-door); } .sa-art .wy { fill: var(--wall-flower); }
+.sa-art .wtq { fill: var(--wall-turq); } .sa-art .wdm { fill: var(--wall-dome); } .sa-art .wtc { fill: var(--wall-terracotta); } .sa-art .wtl { fill: var(--wall-teal); } .sa-art .wgg { fill: var(--wall-green); }
+.sa-art .wpv { fill: var(--wall-paving); } .sa-art .wmg { fill: var(--wall-magenta); } .sa-art .wrd { fill: var(--wall-red); } .sa-art .wtr { fill: var(--wall-trunk); } .sa-art .wlat { fill: none; stroke: var(--wall-white); stroke-width: 1.3; vector-effect: non-scaling-stroke; }
 .sa-art .wx { fill: none; stroke: var(--wall-line); stroke-width: 1; stroke-opacity: .45; vector-effect: non-scaling-stroke; }
 .sa-art .h1 { fill: var(--hold-1); } .sa-art .h3 { fill: var(--hold-3); } .sa-art .h4 { fill: var(--hold-4); }
 /* Phones (stacked layout): a 200px band with the skyline only. */
@@ -1948,12 +1952,13 @@ html:has(.sa-pub) { scroll-behavior: smooth; scroll-padding-top: 80px; }
 /* Home heroes' B scenes (DEC-354): right-aligned, vertically centred, ~85% of the hero's height,
    fixed art colours in both themes (solid pastels, 2.5px white outlines, each at least 3:1 on the green). */
 [data-theme="dark"] .sa-hero-card { --primary: var(--forest-2); --text-on-primary: var(--on-forest); } /* the same deep Forest and light text in both themes, so the B art meets 3:1 in both */
-.sa-hero-card--art { min-height: 300px; grid-template-columns: minmax(0, 1fr) 46%; }
-.sa-hero-art { position: absolute; top: 0; right: 0; bottom: 0; width: 50%; } /* full height, the right half; the hero's edges and radius crop it */
+.sa-hero-card--art { min-height: 340px; grid-template-columns: minmax(0, 1fr) calc(55% - 24px); }
+.sa-hero-card--art > .sa-hero-body { position: relative; z-index: 1; } /* the text stays above the ground, which runs under it */
+.sa-hero-art { position: absolute; top: 0; right: 0; bottom: 0; width: 55%; } /* full height; the hero's edges crop the drawing, the ground runs off both */
 .sa-hero-card--narrow { grid-template-columns: minmax(0, 1fr) 34%; } .sa-hero-card--narrow .sa-hero-art { width: 38%; } /* three hero buttons stay on one row */
 .sa-art--hero { display: block; width: 100%; height: 100%; } /* covers its box from the bottom left: excess goes past the hero's right or top edge */
-@media (max-width: 991.98px) { .sa-hero-card--art { min-height: 240px; grid-template-columns: minmax(0, 1fr) 36%; } .sa-hero-art { width: 40%; } .sa-hero-card--narrow .sa-hero-art { width: 32%; } }
-@media (max-width: 575.98px) { .sa-hero-card--art { min-height: 0; grid-template-columns: minmax(0, 1fr); } .sa-hero-art { display: none; } }
+@media (max-width: 991.98px) { .sa-hero-card--art { min-height: 260px; padding-bottom: 64px; grid-template-columns: minmax(0, 1fr) 40%; } .sa-hero-art { width: 44%; } .sa-hero-card--narrow .sa-hero-art { width: 34%; } }
+@media (max-width: 575.98px) { .sa-hero-card--art { min-height: 0; padding-bottom: clamp(22px, 3vw, 36px); grid-template-columns: minmax(0, 1fr); } .sa-hero-art { display: none; } }
 
 /* ==========================================================================
    Motion

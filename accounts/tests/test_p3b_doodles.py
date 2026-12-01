@@ -22,8 +22,8 @@ BANNERS_WITHOUT_DOODLE = {"complaints/categories/index.html", "accounts/account_
 # DEC-356: one set of campus scenes for the home heroes.
 HOME_HEROES = {"accounts/super_admin_home.html": "campus", "accounts/advisor_home.html": "campus-curved",
                "accounts/student_home.html": "campus-blocks"}
-# DEC-357: the official UOL logo files appear only inside these drawings (on the buildings' own signs).
-LOGO_DOODLES = {"climbing-wall": "img/uol-logo-gold.png", "campus-curved": "img/uol-logo.png"}
+# DEC-357, r8: the official UOL logo file appears only on the climbing-wall tower; the home scenes have none.
+LOGO_DOODLES = {"climbing-wall": "img/uol-logo-gold.png"}
 
 
 def templates():
@@ -95,8 +95,13 @@ class PlacementTests(SimpleTestCase):
                 # One set in the climbing-wall style: the same box, covered from the bottom left, a drawn ground.
                 self.assertIn(f'<svg data-doodle="{doodle}" class="sa-art sa-art--hero" viewBox="0 0 480 300" '
                               'preserveAspectRatio="xMinYMax slice"', html)
-                self.assertIn('<path class="wl" d="M4 299h520"/>', html)
+                # The ground runs far past both edges of the hero (r8): nothing floats, no rounded lawn bar.
+                self.assertIn('<rect class="wl wn" x="-1600" y="276" width="3600" height="60"/>'
+                              if doodle != "campus-curved" else 'class="wl wpv" d="M-1600 ', html)
                 self.assertIn('class="wq"', html)  # brick texture
+                self.assertIn('class="wl wz"', html)  # an entrance with doors
+                self.assertNotIn("<image", html)  # no logo in the home scenes
+                self.assertNotRegex(html, r'class="wl wp2?" x="[^"]*" y="[^"]*" width="[^"]*" height="[^"]*" rx=')
         # The student home keeps its three buttons on one row: a narrower art slot.
         self.assertIn('doodle="campus-blocks" narrow=True', (TEMPLATES / "accounts/student_home.html").read_text(encoding="utf-8"))
         self.assertNotIn("sa-hero-art", render_to_string("includes/ui/hero.html", {"greeting": "Hello"}))
@@ -105,10 +110,11 @@ class PlacementTests(SimpleTestCase):
         rule = re.search(r"(?m)^\.sa-hero-art \{([^}]*)\}", css).group(1)
         self.assertNotIn("border-radius", rule)
         self.assertNotIn("background", rule)
-        # The right half at the hero's full height; the hero's own edges crop the drawing.
-        for part in ("top: 0;", "right: 0;", "bottom: 0;", "width: 50%;"):
+        # About 55% of the width at the hero's full height (r8); the hero's own edges crop the drawing.
+        for part in ("top: 0;", "right: 0;", "bottom: 0;", "width: 55%;"):
             self.assertIn(part, rule)
-        self.assertIn(".sa-hero-card--art { min-height: 300px;", css)
+        self.assertIn(".sa-hero-card--art { min-height: 340px;", css)
+        self.assertIn(".sa-hero-card--art > .sa-hero-body { position: relative; z-index: 1; }", css)  # text above the ground
 
     def test_no_blurs_or_fades_anywhere(self):
         css = (Path(settings.BASE_DIR) / "static/css/app.css").read_text(encoding="utf-8")
@@ -158,7 +164,9 @@ class DoodleFileTests(SimpleTestCase):
 
     def test_doodle_weight_stays_small(self):
         total = sum(len(render_to_string(f"includes/doodles/{p.name}", {}).encode()) for p in self.files())
-        self.assertLess(total, 60_000)
+        self.assertLess(total, 72_000)  # r8: three larger, richer home scenes (was 60 KB)
+        for scene in ("campus", "campus-curved", "campus-blocks"):
+            self.assertLess(len(render_to_string(f"includes/doodles/{scene}.html", {}).encode()), 18_000)
 
 
 def luminance(hex_colour):
@@ -240,8 +248,32 @@ class CampusPanelTests(SimpleTestCase):
         self.assertLess(len(svg.encode()), 25_000)
         for tag in ("<text", "<image", "<img", "logo"):
             self.assertNotIn(tag, svg)
-        for part in ('class="wl wd"', 'class="wl wa"', 'class="wx"'):
-            self.assertIn(part, svg)  # the sky dome, the blue arches, the dome's lattice
+        # r8 (refs 14 to 17): the turquoise dome with its white lattice, the terracotta centre block,
+        # turquoise tile, and magenta and red flower beds.
+        for part in ('class="wl wdm"', 'class="wlat"', 'class="wl wtc"', 'class="wl wtq"', 'class="wl wmg"', 'class="wl wrd"'):
+            self.assertIn(part, svg)
+
+    def test_the_home_scenes_have_even_window_grids(self):
+        # Every window row in a <g> is evenly spaced and its windows share one top and one size.
+        for doodle in ("campus", "campus-blocks"):
+            svg = render_to_string(f"includes/doodles/{doodle}.html", {})
+            for grid in re.findall(r'<g class="wl w(?:w|tl|gg)">(.*?)</g>', svg):
+                rows = {}
+                for x, y, w, h in re.findall(r'<rect x="([-\d.]+)" y="([-\d.]+)" width="([-\d.]+)" height="([-\d.]+)"', grid):
+                    rows.setdefault(float(y), []).append((float(x), w, h))
+                for y, cells in rows.items():
+                    with self.subTest(doodle=doodle, row=y):
+                        self.assertEqual(len({(w, h) for _, w, h in cells}), 1)
+                        xs = sorted(x for x, _, _ in cells)
+                        steps = {round(b - a, 1) for a, b in zip(xs, xs[1:])}
+                        base = min(steps) if steps else 0
+                        for step in steps:  # a skipped bay (a door) is a whole multiple of the pitch
+                            self.assertAlmostEqual(step / base, round(step / base), delta=0.05)
+
+    def test_the_climbing_wall_pavement_is_a_flat_strip_past_both_edges(self):
+        svg = render_to_string("includes/doodles/climbing-wall.html", {})
+        self.assertIn('<rect class="wl wk" x="-400" y="462" width="1440" height="60"/>', svg)
+        self.assertNotIn("M44 462h620v30H30z", svg)  # the slanted wedge is gone
 
     def test_the_skyline_uses_tokens_only_and_moves_at_most_once(self):
         css = (Path(settings.BASE_DIR) / "static/css/app.css").read_text(encoding="utf-8")
