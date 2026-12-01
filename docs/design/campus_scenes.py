@@ -255,129 +255,84 @@ def mosque():
     svg("campus", "Super Admin home hero (r8, refs 14 to 17, 03, 04): the mosque with its terracotta centre block, turquoise lattice dome and crescent, cream wings with turquoise-framed pointed arches, the tiled cylinder tower and the arched double door; the minaret; the concrete-and-glass block and a brick block behind; lawn, path, shrubs, flower beds and palms. Generated: every grid is computed. No logo.", b)
 
 
-# ---------------------------------------------------------------- 2. Batch Advisor: the courtyard
+# ---------------------------------------------------------------- 2. Batch Advisor: the EE building
 def curved():
-    """The courtyard (refs 18, 19; style from 02) in one-point perspective, looking down its axis.
+    """The EE building (refs 20 to 23), close to front-on and big: it rises past the art's top edge
+    and runs past its right edge, so the hero's own edges crop it. Its left corner is the scene's left
+    edge: a brick-clad side panel with a shaded return face and a palm in front, a real corner.
 
-    World units: X across (0 on the axis), Y up, Z away from the camera. The camera stands CAM_Y up,
-    looking along +Z; a point projects to (CX + F*X/Z, HZ - F*(Y - CAM_Y)/Z), so verticals stay
-    vertical and every horizontal line along the wings meets at (CX, HZ). The wings' courtyard faces
-    are the planes X = -W and X = +W, from their near ends to the far building's facade at ZF.
+    Front to back along the facade: the side panel, the recessed entrance bay (coffered soffit,
+    glass doors) under the tilted steel-and-glass canopy on two curved arches, then the grey
+    concrete frame with tall brick piers between columns of glass windows (one even grid).
     """
-    F, CX, HZ, CAM_Y = 300.0, 240.0, 120.0, 13.0
-    W, ZF, Z0 = 20.0, 64.0, 25.0       # Z0: the left wing's near end meets the art's left edge
-    N, FH = 6, 3.4                     # floors and floor height
-    SLAB, UNDER, PARA = .55, .4, 1.05  # balcony slab, its dark underside strip, the brick parapet
-    COL = .9                           # column width
-
-    def P(X, Y, Z):
-        return (CX + F * X / Z, HZ - F * (Y - CAM_Y) / Z)
-
-    def side(X, y0, y1, z0, z1):  # a rectangle on a wing face, in perspective
-        return poly([P(X, y1, z0), P(X, y1, z1), P(X, y0, z1), P(X, y0, z0)])
-
-    def front(x0, x1, y0, y1):  # a rectangle on the far facade (Z = ZF), which faces the camera
-        (a, top), (c, bot) = P(x0, y1, ZF), P(x1, y0, ZF)
-        return poly([(a, top), (c, top), (c, bot), (a, bot)])
-
-    def ground_ellipse(cls, zc, r):  # a circle on the ground centred on the axis projects to this ellipse
-        a = zc * zc - r * r
-        v0 = F * CAM_Y * zc / a
-        return (f'<ellipse class="{cls}" cx="{n(CX)}" cy="{n(HZ + v0)}" '
-                f'rx="{n(F * r / math.sqrt(a))}" ry="{n(F * CAM_Y * r / a)}"/>')
-
-    top_y = N * FH
-    levels = [k * FH for k in range(N + 1)]
+    G = 262                       # the paving's top edge (the building's base)
+    TOP = -260                    # far above the art: the hero's top edge crops the building
     b = []
-
-    # The far building: white frame, brick parapets, balcony slabs on every floor, the entrance doors.
-    bays = 7
-    bw = 2 * W / bays
-    xs = [-W + bw * i for i in range(bays + 1)]
-    para, opens, slabs, under = [], [], [], []
-    for k in range(N):  # each floor as one band; the columns drawn on top divide it into even bays
-        y0 = levels[k] + (SLAB / 2 if k else 0)
-        y1 = levels[k + 1] - SLAB / 2 - UNDER
-        if k:
-            para.append(front(-W, W, y0, y0 + PARA))
-        opens.append(front(-W, W, y0 + (PARA if k else 0), y1))
-    for k in range(1, N + 1):
-        t = SLAB * (1.8 if k == N else 1)
-        slabs.append(front(-W, W, levels[k] - t / 2, levels[k] + t / 2))
-        under.append(front(-W, W, levels[k] - t / 2 - UNDER, levels[k] - t / 2))
-    cols = [front(x - COL / 2, x + COL / 2, 0, top_y) for x in xs]
-    b.append(path("wl wb", "".join(para)) + path("wq", "".join(para)))
-    b.append(path("wl ww", "".join(opens)))
-    b.append(path("wl wv", "".join(cols)))
-    b.append(path("wus", "".join(under)))
-    b.append(path("wl wv", "".join(slabs)))
-    dx0, dx1 = xs[bays // 2] + COL / 2, xs[bays // 2 + 1] - COL / 2
-    (dl, dt), (dr, db) = P(dx0 + .5, 2.6, ZF), P(dx1 - .5, 0, ZF)
-    b.append(double_door((dl + dr) / 2, dr - dl, dt, bottom=db, canopy=False))
-
-    # The wings: the same frame, one step darker (their faces turn away from the light).
-    S = (ZF - Z0) / 7  # seven even bays on the left wing, ending on a column at the art's edge
-    DOORS = []  # each wing's door bay (near, far), so the planters leave it open
-
-    def wing(X, z_near, door_bay):
-        zs = [ZF - S * i for i in range(round((ZF - z_near) / S) + 1)]
-        zs.reverse()  # near to far
-        para, opens, slabs, under = [], [], [], []
-        for k in range(N):  # one band per floor; the columns on top divide it into even bays
-            y0 = levels[k] + (SLAB / 2 if k else 0)
-            y1 = levels[k + 1] - SLAB / 2 - UNDER
-            if k:
-                para.append(side(X, y0, y0 + PARA, zs[0], ZF))
-            opens.append(side(X, y0 + (PARA if k else 0), y1, zs[0], ZF))
-        for k in range(1, N + 1):
-            t = SLAB * (1.8 if k == N else 1)
-            slabs.append(side(X, levels[k] - t / 2, levels[k] + t / 2, zs[0], ZF))
-            under.append(side(X, levels[k] - t / 2 - UNDER, levels[k] - t / 2, zs[0], ZF))
-        cols = [side(X, 0, top_y, z - COL / 2, z + COL / 2) for z in zs[1:]]
-        cols.append(side(X, 0, top_y + SLAB * .9, zs[0], zs[0] + COL))  # the end column at the near edge
-        out = [path("wl wb2", "".join(para)) + path("wq", "".join(para)), path("wl ww2", "".join(opens)),
-               path("wl wv2", "".join(cols)), path("wus", "".join(under)), path("wl wv2", "".join(slabs))]
-        z0, z1 = zs[door_bay] + COL / 2, zs[door_bay + 1] - COL / 2
-        DOORS.append((z0, z1))
-        out.append(path("wl wz", side(X, 0, 2.7, z0 + .9, z1 - .9)))
-        zm = (z0 + z1) / 2
-        (ax, ay), (bx, by) = P(X, 0, zm), P(X, 2.7, zm)
-        out.append(path("wl", f"M{i0(ax)} {i0(ay)}L{i0(bx)} {i0(by)}"))
-        return "".join(out)
-
-    b.append(wing(-W, Z0, 2))
-    b.append(wing(W, ZF - 8 * S, 3))  # one bay longer: it runs off the art's right edge
-
-    # The paving: a beige floor with terracotta and cream concentric circles and curved bands; it
-    # runs off the bottom and both sides as a flat strip at the near ground line.
-    gy = P(0, 0, Z0)[1]
-    (fl, fy), (fr, _) = P(-W, 0, ZF), P(W, 0, ZF)
-    b.append(path("wl wpv", poly([(-1600, gy), (0, gy), (fl, fy), (fr, fy), (2000, fy), (2000, 400), (-1600, 400)])))
-    rings = [("wc", 22, 16.6), ("wtc", 22, 15.2), ("wpv", 22, 13.6), ("wtc", 22, 12), ("wc", 22, 10.6), ("wpv", 22, 9.2),
-             ("wtc", 43, 5.4), ("wc", 43, 4), ("wtc", 43, 2.6), ("wc", 43, 1.3),
-             ("wtc", 56, 3.4), ("wc", 56, 2.3), ("wtc", 56, 1.2)]  # two curved bands in front, two medallions
-    b.append("".join(ground_ellipse(f"wl {c}", zc, r) for c, zc, r in rings))
-
-    # Planters with clipped hedges along both wings, open at the doors.
-    def planter(X, inward, z0, z1):
-        xi = X + inward * 2.2
-        return (path("wl wp", poly([P(xi, .9, z0), P(xi, .9, z1), P(xi, 0, z1), P(xi, 0, z0)]))
-                + path("wl wp2", poly([P(X, .9, z0), P(X, .9, z1), P(xi, .9, z1), P(xi, .9, z0)])))
-
-    b.append(planter(-W, 1, Z0, DOORS[0][0]) + planter(-W, 1, DOORS[0][1], ZF))
-    b.append(planter(W, -1, ZF - 8 * S, DOORS[1][0]) + planter(W, -1, DOORS[1][1], ZF))
-
-    # Palms and trees along both sides, drawn far to near, each scaled by its distance.
-    items = []
-    for X, Z, kind in ((-W + 1.1, 58, "t"), (W - 1.1, 55, "p"), (-W + 1.1, 46, "p"), (W - 1.1, 43, "t"),
-                       (-W + 1.1, 29, "p"), (W - 1.1, 25.6, "p")):
-        (x, base), s = P(X, 0, Z), 26 / Z
-        if kind == "p":
-            items.append((Z, palm(x, P(X, 8.2, Z)[1], lean=(-3 if X < 0 else 3) * s, size=1.25 * s, base=base)))
-        else:
-            items.append((Z, tree(x, P(X, 5.4, Z)[1], r=20 * s, base=base)))
-    b.extend(t for _, t in sorted(items, key=lambda it: -it[0]))
-    svg("campus-curved", "Batch Advisor home hero (refs 18, 19; style from 02): the courtyard in one-point perspective, looking down its axis. The two white-and-brick balcony wings converge on the far building (white frame, brick parapets, a balcony slab with a dark underside strip on every floor, columns evenly spaced and narrowing with distance, doors on the ground floor); the wings are one step darker than the far facade. Palms, trees and hedged planters along both sides; terracotta and cream concentric circles and curved bands on the paving, which runs off the bottom and both sides. Generated: every grid is computed. No logo.", b)
+    # The return face (turned away: one step darker) and the brick side panel with its grey edges.
+    b.append(path("wl wb2", f"M0 {TOP}H14V{G}H0Z") + path("wq", f"M0 {TOP}H14V{G}H0Z"))
+    b.append(brick("wb", 14, TOP, 78, G - TOP))
+    b.append(rect("wl wk", 14, TOP, 6, G - TOP) + rect("wl wk", 86, TOP, 6, G - TOP))
+    # The concrete body behind everything to the right.
+    b.append(rect("wl wk", 92, TOP, 640, G - TOP))
+    # The window grid: bays of [brick pier | a column of windows], one pitch, one row height.
+    x0, pitch, ww, row_h = 196, 44, 22, 38
+    rows = [G - 68 - row_h * i for i in range(12)]  # from the first floor up, past the top edge
+    cols = 8                                         # enough to run past the art's right edge
+    piers, wins = [], []
+    for j in range(cols):
+        bx = x0 + pitch * j
+        piers.append(f"M{n(bx + 4)} {TOP}h{n(pitch - ww - 8)}V{G - 34}h-{n(pitch - ww - 8)}Z")
+        wins += [rr(bx + pitch - ww - 4, y, ww, 30, 1) for y in rows]
+    b.append(path("wl wb", "".join(piers)) + path("wq", "".join(piers)))
+    b.append(group("wl ww", wins))
+    b.append(path("wx", "".join(f"M{n(bx + pitch - ww - 4 + ww / 2)} {TOP}V{G - 40}" for bx in (x0 + pitch * j for j in range(cols)))))
+    # The ground floor of the grid: a glazed base with even mullions and a door.
+    b.append(rect("wl ww", 196, G - 30, 520, 30))
+    b.append(path("wx", "".join(f"M{n(196 + 21 * k)} {G - 30}V{G}" for k in range(1, 25))))
+    b.append(double_door(196 + pitch * 4 + 21, 24, G - 26, bottom=G, canopy=False))
+    # Upper floors over the entrance bay: the same window rows, set in concrete.
+    over = [rr(104 + 30 * j, y, 22, 30, 1) for y in rows if y + 30 < 112 for j in range(3)]
+    b.append(group("wl ww", over))
+    # The recessed entrance bay: a dark recess, a coffered soffit in perspective, glass doors.
+    rx0, rx1, rtop = 96, 192, 118
+    b.append(rect("wl wus", rx0, rtop, rx1 - rx0, G - rtop))
+    soff = [(rx0, rtop), (rx1, rtop), (rx1 - 14, rtop + 26), (rx0 + 14, rtop + 26)]
+    b.append(path("wl wv2", poly(soff)))
+    cof = []
+    for k in range(1, 4):  # the coffers: lines converging to the recess's back edge
+        t = k / 4
+        cof.append(f"M{n(rx0 + (rx1 - rx0) * t)} {rtop}L{n(rx0 + 14 + (rx1 - rx0 - 28) * t)} {rtop + 26}")
+    for t in (1 / 3, 2 / 3):
+        y = rtop + 26 * t
+        cof.append(f"M{n(rx0 + 14 * t)} {n(y)}H{n(rx1 - 14 * t)}")
+    b.append(path("wx", "".join(cof)))
+    b.append(rect("wl ww", rx0 + 14, rtop + 26, rx1 - rx0 - 28, G - rtop - 26))
+    b.append(path("wx", "".join(f"M{n(rx0 + 14 + (rx1 - rx0 - 28) * k / 4)} {rtop + 26}V{G}" for k in (1, 3))))
+    b.append(double_door((rx0 + rx1) / 2, 30, G - 38, bottom=G, canopy=False))
+    # The tilted steel-and-glass canopy on two curved arches, in front of the entrance.
+    for ax, lean in ((70, 1), (176, 1)):
+        b.append(path("wl wk", f"M{ax - 3} {G}Q{ax + 8 * lean} 206 {ax + 30} 186L{ax + 34} 190Q{ax + 13 * lean} 208 {ax + 4} {G}Z"))
+    cp = [(34, 188), (228, 164), (242, 180), (46, 212)]  # higher at the back, lower at the front
+    b.append(path("wl ww2", poly(cp)))
+    ribs = "".join(f"M{n(34 + 194 * t)} {n(188 - 24 * t)}L{n(46 + 196 * t)} {n(212 - 32 * t)}" for t in (k / 8 for k in range(1, 8)))
+    b.append(path("wx", ribs + "M40 200L235 172"))
+    b.append(path("wl wk", poly([(46, 212), (242, 180), (242, 185), (46, 217)])))  # the steel fascia
+    # The paving: brick, with circles in perspective, running off the bottom and both edges.
+    b.append(rect("wl wpv", -1600, G, 3600, 80))
+    rings = [("wtc", 150, 300, 250, 36), ("wpv", 150, 300, 236, 32), ("wtc", 150, 300, 158, 22), ("wc", 150, 300, 142, 19),
+             ("wtc", 150, 300, 70, 10), ("wc", 150, 300, 52, 7)]
+    b.append("".join(f'<ellipse class="wl {c}" cx="{cx}" cy="{cy}" rx="{rx}" ry="{ry}"/>' for c, cx, cy, rx, ry in rings))
+    b.append(path("wl", f"M-1600 {G}H2000"))
+    # Round potted shrubs along the front, palms, and the palm at the corner.
+    pots = []
+    for x in (110, 182, 252, 330, 410):
+        pots.append(rect("wl wk", x - 7, G - 10, 14, 12, 2))
+        pots.append(f'<circle class="wl wp" cx="{x}" cy="{G - 20}" r="11"/>')
+    b.append("".join(pots))
+    b.append(palm(292, 168, lean=-4, size=1.25, base=G))
+    b.append(palm(452, 160, lean=5, size=1.3, base=G))
+    b.append(palm(24, 150, lean=6, size=1.4, base=G))
+    svg("campus-curved", "Batch Advisor home hero (refs 20 to 23): the EE building close to front-on, rising past the top edge and running past the right edge. Its left corner is a real corner: the brick-clad side panel with a shaded return face and a palm in front. The grey concrete frame with tall brick piers between columns of glass windows (one even grid), the recessed entrance bay with a coffered soffit and glass doors, the tilted steel-and-glass canopy on two curved arches, palms and round potted shrubs, and brick paving with circles in perspective that runs off the bottom and both edges. Generated: every grid is computed. No logo.", b)
 
 
 # ---------------------------------------------------------------- 3. Student: the blocks and lawn
@@ -386,7 +341,7 @@ def pakistan_flag(x, y, w):
     the width), a dark green field, and on the green a white crescent and a five-point star facing the upper fly."""
     h = w * 2 / 3
     gx = x + w / 4
-    out = [rect("wl wsg", x, y, w, h), rect("wl wv", x, y, w / 4, h)]
+    out = [rect("wsg", x, y, w, h), rect("wv", x, y, w / 4, h)]  # flat, one outline round the whole flag
     cx, cy = gx + w * 3 / 8, y + h / 2  # the green field's centre
     R, r = h * .3, h * .25
     ux, uy = .74, -.67  # towards the upper fly: the crescent opens this way, the star sits in the opening
@@ -403,13 +358,14 @@ def pakistan_flag(x, y, w):
     ring.sort(key=lambda p: (ang(p, (cx, cy)) - base) % (2 * math.pi))
     hole.sort(key=lambda p: -((ang(p, c2) - base) % (2 * math.pi)))
     out.append(path("wv", "M" + "L".join(f"{n(px)} {n(py)}" for px, py in ring + hole) + "Z"))
-    sx, sy, so, si = cx + ux * h * .24, cy + uy * h * .24, h * .1, h * .04
+    sx, sy, so, si = cx + ux * h * .23, cy + uy * h * .23, h * .085, h * .035
     pts = []
     for i in range(10):
         ang = math.radians(-90 + 36 * i + 20)
         rad = so if i % 2 == 0 else si
         pts.append(f"{n(sx + rad * math.cos(ang))} {n(sy + rad * math.sin(ang))}")
     out.append(path("wv", "M" + "L".join(pts) + "Z"))
+    out.append(path("wl", f"M{n(x)} {n(y)}h{n(w)}v{n(h)}h-{n(w)}Z"))
     return "".join(out)
 
 

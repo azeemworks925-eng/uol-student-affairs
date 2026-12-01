@@ -98,7 +98,7 @@ class PlacementTests(SimpleTestCase):
                               'preserveAspectRatio="xMaxYMax meet"', html)
                 # The ground runs far past both edges of the hero (r8): nothing floats, no rounded lawn bar.
                 self.assertIn('<rect class="wl wn" x="-1600" y="276" width="3600" height="60"/>'
-                              if doodle != "campus-curved" else 'class="wl wpv" d="M-1600 ', html)
+                              if doodle != "campus-curved" else '<rect class="wl wpv" x="-1600" y="262" width="3600" height="80"/>', html)
                 self.assertIn('class="wq"', html)  # brick texture
                 self.assertIn('class="wl wz"', html)  # an entrance with doors
                 self.assertNotIn("<image", html)  # no logo in the home scenes
@@ -275,7 +275,7 @@ class CampusPanelTests(SimpleTestCase):
 
     def test_the_home_scenes_have_even_window_grids(self):
         # Every window row in a <g> is evenly spaced and its windows share one top and one size.
-        for doodle in ("campus", "campus-blocks"):
+        for doodle in ("campus", "campus-curved", "campus-blocks"):
             svg = render_to_string(f"includes/doodles/{doodle}.html", {})
             for grid in re.findall(r'<g class="wl w(?:w|tl|gg)">(.*?)</g>', svg):
                 rows = {}
@@ -290,27 +290,27 @@ class CampusPanelTests(SimpleTestCase):
                         for step in steps:  # a skipped bay (a door) is a whole multiple of the pitch
                             self.assertAlmostEqual(step / base, round(step / base), delta=0.05)
 
-    def test_the_batch_advisor_scene_is_the_courtyard(self):
-        # r9 (refs 18, 19): wings one step darker than the far facade, a dark strip under every balcony
-        # slab, doors on the ground floor, and terracotta and cream circles on the paving.
+    def test_the_batch_advisor_scene_is_the_ee_building(self):
+        # r10 (refs 20 to 23): one big building, front-on, rising past the top edge (the hero crops it).
         svg = render_to_string("includes/doodles/campus-curved.html", {})
-        for part in ('class="wl wv"', 'class="wl wv2"', 'class="wl ww2"', 'class="wus"', 'class="wl wz"',
-                     '<ellipse class="wl wtc"', '<ellipse class="wl wc"', 'class="wl wpv"'):
-            self.assertIn(part, svg)
-        self.assertGreaterEqual(svg.count('class="wl wz"'), 3)  # the far entrance and one door in each wing
+        self.assertIn('<path class="wl wb2" fill="none" d="M0 -260H14V262H0Z"/>'.replace(' fill="none"', ''), svg)  # the shaded return face at the left edge
+        self.assertIn('class="wl wus"', svg)  # the recessed entrance bay
+        self.assertIn('class="wl wv2"', svg)  # its coffered soffit
+        self.assertIn('class="wl ww2"', svg)  # the tilted glass canopy
+        self.assertGreaterEqual(svg.count('class="wl wz"'), 2)  # doors: the entrance and the glazed base
+        self.assertIn('<ellipse class="wl wtc"', svg)  # circles in the paving
         self.assertNotIn("<image", svg)
-        css = (Path(settings.BASE_DIR) / "static/css/app.css").read_text(encoding="utf-8")
-        for token in ("--wall-white-2", "--wall-glass-2", "--wall-under"):
-            self.assertIn(token, css)
-        self.assertLess(luminance(re.search(r"--wall-white-2: (#\w+)", css).group(1)),
-                        luminance(re.search(r"--wall-white: (#\w+)", css).group(1)))
+        # Nothing tall left of x = 0 (that is under the greeting): only the paving runs past the left edge.
+        for x in re.findall(r'<(?:rect|circle|ellipse)[^>]* (?:x|cx)="(-[\d.]+)"', svg):
+            self.assertLessEqual(float(x), -1600)
 
     def test_the_student_scene_flies_the_pakistan_flag(self):
         svg = render_to_string("includes/doodles/campus-blocks.html", {})
         # 30 x 20 (3:2): the dark green field, the white hoist stripe a quarter of the width, then the
         # white crescent and the white star drawn on the green.
-        field = svg.index('<rect class="wl wsg" x="258" y="58" width="30" height="20"/>')
-        stripe = svg.index('<rect class="wl wv" x="258" y="58" width="7.5" height="20"/>')
+        field = svg.index('<rect class="wsg" x="258" y="58" width="30" height="20"/>')
+        stripe = svg.index('<rect class="wv" x="258" y="58" width="7.5" height="20"/>')
+        self.assertIn('<path class="wl" fill="none" d="M258 58h30v20h-30Z"/>', svg)  # one outline round the flag
         crescent, star = re.findall(r'<path class="wv" d="M([\d.]+) ([\d.]+)', svg[stripe:])[:2]
         self.assertLess(field, stripe)
         for x, y in (crescent, star):
