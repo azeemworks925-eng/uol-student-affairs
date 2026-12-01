@@ -270,6 +270,21 @@ class CampusPanelTests(SimpleTestCase):
                         for step in steps:  # a skipped bay (a door) is a whole multiple of the pitch
                             self.assertAlmostEqual(step / base, round(step / base), delta=0.05)
 
+    def test_the_batch_advisor_scene_is_the_courtyard(self):
+        # r9 (refs 18, 19): wings one step darker than the far facade, a dark strip under every balcony
+        # slab, doors on the ground floor, and terracotta and cream circles on the paving.
+        svg = render_to_string("includes/doodles/campus-curved.html", {})
+        for part in ('class="wl wv"', 'class="wl wv2"', 'class="wl ww2"', 'class="wus"', 'class="wl wz"',
+                     '<ellipse class="wl wtc"', '<ellipse class="wl wc"', 'class="wl wpv"'):
+            self.assertIn(part, svg)
+        self.assertGreaterEqual(svg.count('class="wl wz"'), 3)  # the far entrance and one door in each wing
+        self.assertNotIn("<image", svg)
+        css = (Path(settings.BASE_DIR) / "static/css/app.css").read_text(encoding="utf-8")
+        for token in ("--wall-white-2", "--wall-glass-2", "--wall-under"):
+            self.assertIn(token, css)
+        self.assertLess(luminance(re.search(r"--wall-white-2: (#\w+)", css).group(1)),
+                        luminance(re.search(r"--wall-white: (#\w+)", css).group(1)))
+
     def test_the_climbing_wall_pavement_is_a_flat_strip_past_both_edges(self):
         svg = render_to_string("includes/doodles/climbing-wall.html", {})
         self.assertIn('<rect class="wl wk" x="-400" y="462" width="1440" height="60"/>', svg)
