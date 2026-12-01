@@ -2,6 +2,8 @@
 
 **As of:** 2026-12-01 · **Course demo:** held on 2026-11-26 · **Now:** building toward the final submission
 
+**P3b merged; next: CSS consolidation**
+
 An independent BS Software Engineering student project. It is not an official University of
 Lahore system. For the full history, see [`DEVELOPMENT_LOG.md`](DEVELOPMENT_LOG.md); for every
 decision, see [`decisions/DECISIONS.md`](decisions/DECISIONS.md).
@@ -34,7 +36,7 @@ Every V1 module is merged into `main`:
 | P4b Gender + CR/GR | Gender field with registration and Complete your profile, the GR rule (server-enforced), Swap CR and GR removed, the CR/GR picker page, gender in People | Done (DEC-351) |
 | P4c Logic + polish | Card time line and share of class (no unlabelled bars), filter bars packed left, CR/GR picker fixes, search typeahead, demo-data clean-up; role switcher not built (needs permission changes) | Done (DEC-352) |
 | P4d Logic + naming fixes | Owner on closing, share of class with the raiser, current-only CR/GR badges and "Raised as", one name per feature ("Section issues", "CR/GR"), Voice time line, "Student · CR", typeahead names for staff, detail-page gap | Done (DEC-353) |
-| P3b Doodles + moments | The doodle set into every empty slot P1, P2 and P3a left (auth, error pages, form tips, banners, detail heroes, empty states), success moments and the loading plane; the campus art (home heroes, sign-in and public home), the official logo, and a density pass | In progress on `p3b-doodles` (art rounds r9 to r11 and the density pass done, DEC-358 to DEC-360; DEC-354 to DEC-356 still to be written) |
+| P3b Doodles + moments | The doodle set into every empty slot P1, P2 and P3a left (auth, error pages, form tips, banners, detail heroes, empty states), success moments and the loading plane; the campus art (home heroes, sign-in and public home), the official logo, and a density pass | Merged into `main` (PR #41, 1 Dec; DEC-354 to DEC-360; DEC-354 to DEC-356 still to be written, r11 EE building and flag await the owner's review) |
 | CSS consolidation | `static/css/app.css` into one layer (see Known limitations) | Not started |
 | Final QA | Full pass of every page, every role, light and dark, before the final submission | Not started |
 
@@ -66,7 +68,9 @@ and "AC is dead" are real records on the owner's own student account and are kep
 
 ## Last verified commit
 
-`f331fc6` on `p3b-doodles` (the clean vector logo; later commits change docs only).
+`2a1354a` on `p3b-doodles`, merged into `main` as `2ff9f93` (PR #41). On MySQL before the merge:
+1436 tests, all passed, none skipped. GitHub Actions (SQLite) passed on the pull request.
+Earlier, on `f331fc6`:
 The full suite was run on it with the CI SQLite settings: 1436 tests, 1401 passed, 35 skipped
 (the MySQL row-lock concurrency tests). It was also run on MySQL: 1436 passed, none skipped.
 
