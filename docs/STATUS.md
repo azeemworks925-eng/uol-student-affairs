@@ -19,7 +19,7 @@ Every V1 module is merged into `main`:
 | Notifications | `notifications` | In-app notifications and the bell |
 | Student Voice | `voice` | Ideas, Questions and Feedback, with advisor answers and replies |
 | Meetings | `meetings` | Requests, confirm / suggest / decline / cancel, Month / Week / List calendar, overlap warnings, and Add to Google Calendar / .ics on confirmed meetings |
-| Section issues | `issues` | CR/GR-raised collective issues, anonymous support counts, advisor review / respond / resolve, and Super Admin oversight |
+| Section issues | `issues` | CR/GR-raised section issues, anonymous support counts, advisor review / respond / resolve, and Super Admin oversight |
 | DSA | `dsa` | Seven hand-written structures and algorithms, each used in a feature (see [`../dsa/README.md`](../dsa/README.md)) |
 
 ## Polish v2 (docs/POLISH_V2.md)
@@ -33,11 +33,12 @@ Every V1 module is merged into `main`:
 | P4a Staff sign-in | Staff sign-in by university email `<name>@<code>.uol.edu.pk`, Department rows, invite-only staff, display names (DEC-348) | Done (DEC-350) |
 | P4b Gender + CR/GR | Gender field with registration and Complete your profile, the GR rule (server-enforced), Swap CR and GR removed, the CR/GR picker page, gender in People | Done (DEC-351) |
 | P4c Logic + polish | Card time line and share of class (no unlabelled bars), filter bars packed left, CR/GR picker fixes, search typeahead, demo-data clean-up; role switcher not built (needs permission changes) | Done (DEC-352) |
+| P4d Logic + naming fixes | Owner on closing, share of class with the raiser, current-only CR/GR badges and "Raised as", one name per feature ("Section issues", "CR/GR"), Voice time line, "Student · CR", typeahead names for staff, detail-page gap | Done (DEC-353) |
 | P3b Doodles + moments | The doodle set into every empty slot P1, P2 and P3a left (auth, error pages, form tips, banners, detail heroes, empty states), success moments and the loading plane | Next |
 | CSS consolidation | `static/css/app.css` into one layer (see Known limitations) | Not started |
 | Final QA | Full pass of every page, every role, light and dark, before the final submission | Not started |
 
-Order from 30 Nov (teacher feedback after the 26 Nov demo): **P3a → P4a → P4b → P4c → P3b → CSS consolidation → final QA.**
+Order from 30 Nov (teacher feedback after the 26 Nov demo): **P3a → P4a → P4b → P4c → P4d → P3b → CSS consolidation → final QA.**
 
 Notes for P3b from the P2b visual check: the empty doodle slots (form tips card, banners,
 detail heroes, success moment) are sized but blank; on phones the status tabs scroll sideways
@@ -69,7 +70,7 @@ GitHub Actions runs the SQLite suite again on the pull request.
 - **The Overview shows small classes.** Small-cohort suppression was removed (DEC-339), so a
   class with one or two students shows its real complaint count. The Overview is Super Admin
   only and never names a student, but the figures are not anonymous (DEC-341).
-- **`static/css/app.css` is about 170 KB.** P4c added 848 bytes (170,213 bytes); the file
+- **`static/css/app.css` is about 170 KB.** P4d added 1,661 bytes (171,874 bytes); the file
   still stacks three layers (original, redesign, Polish v2). Consolidating it into one layer is
   known debt for a separate, later task.
 - **Production static files need `collectstatic`.** With `DEBUG` off the portal serves hashed
