@@ -231,9 +231,26 @@ class CampusPanelTests(SimpleTestCase):
     def test_the_climbing_wall_carries_the_official_gold_logo_file(self):
         svg = render_to_string("includes/doodles/climbing-wall.html", {})
         self.assertLess(len(svg.encode()), 25_000)
-        self.assertRegex(svg, r'<image href="[^"]*img/uol-logo-gold\.png" x="109" y="78"')  # on the brick band (ref 07)
+        # r9: about 15% larger (250 -> 288 wide), centred on the tower (x 64 to 404), inside the brick band
+        # between the roof edge (y 58) and the rail (y 162), at the file's own 539:157 ratio.
+        image = re.search(r'<image href="[^"]*img/uol-logo-gold\.png" x="90" y="68" width="288" height="83\.9"/>', svg)
+        self.assertIsNotNone(image)
+        self.assertNotIn("class=", image.group(0))  # no art class (none of them can fade, filter or blend it)
         self.assertNotIn("<text", svg)  # never redrawn or retyped
         self.assertNotIn("var(--", svg)  # fixed colours come from classes, the same in both themes
+
+    def test_nothing_fades_filters_or_blends_the_logo(self):
+        css = (Path(settings.BASE_DIR) / "static/css/app.css").read_text(encoding="utf-8")
+        for rule in re.findall(r"[^{}]*\{[^}]*\}", css):
+            selector, body = rule.split("{", 1)
+            if "image" in selector or "climbing-wall" in selector or "uol-logo" in selector:
+                with self.subTest(selector=selector.strip()):
+                    for effect in ("opacity", "filter", "mix-blend"):
+                        self.assertNotIn(effect, body)
+
+    def test_only_the_gold_logo_file_is_shipped(self):
+        logos = sorted(p.name for p in (Path(settings.BASE_DIR) / "static/img").glob("uol-logo*"))
+        self.assertEqual(logos, ["uol-logo-gold.png"])
 
     def test_the_logo_files_appear_only_inside_the_art(self):
         for name, text in templates():
