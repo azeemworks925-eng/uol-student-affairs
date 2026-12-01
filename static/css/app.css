@@ -57,6 +57,7 @@
   --wall-glass: #A9BDB7; --wall-leaf: #6F9C68; --wall-leaf-2: #8EB881; --wall-line: #2B3A33; /* the climbing-wall building, both themes */
   --wall-white: #F5F2EA; --wall-sky: #9CC3E0; --wall-blue: #5D8DBF; --wall-concrete: #B9C0C1; --wall-lawn: #86B274;
   --wall-sign: #2F7D4A; --wall-door: #3A4A44; --wall-flower: #F2C94C; /* the home-hero scenes, the same style, both themes (DEC-356) */
+  --logo-gold: #E8C170; --logo-gold-deep: #C9973F; /* the inlined UOL logo on the climbing wall: ring, outlines and lettering; the Minar detail (r12), both themes */
   --wall-turq: #3F9FB2; --wall-dome: #86CBD3; --wall-terracotta: #C47A57; --wall-teal: #6BA6A3; --wall-green: #93C3A0; --wall-paving: #D9CFBF;
   --wall-magenta: #C8508C; --wall-red: #D6524A; --wall-trunk: #8C6A4C; /* r8 scenes: mosque tile, glass, paving, flowers, trunks */
   --wall-white-2: #DDD6C7; --wall-glass-2: #8FA6A0; --wall-under: #6F665A; /* the courtyard: faces turned away one step darker, slab undersides */
@@ -1950,6 +1951,7 @@ html:has(.sa-pub) { scroll-behavior: smooth; scroll-padding-top: 80px; }
 .sa-art .wf { fill: var(--wall-peach); } .sa-art .wr { fill: var(--wall-rail); }
 .sa-art .wv { fill: var(--wall-white); } .sa-art .wd { fill: var(--wall-sky); } .sa-art .wa { fill: var(--wall-blue); } .sa-art .wk { fill: var(--wall-concrete); }
 .sa-art .wn { fill: var(--wall-lawn); } .sa-art .wsg { fill: var(--wall-sign); } .sa-art .wz { fill: var(--wall-door); } .sa-art .wy { fill: var(--wall-flower); }
+.sa-art .uol-logo .lg { fill: var(--logo-gold); } .sa-art .uol-logo .lg2 { fill: var(--logo-gold-deep); }
 .sa-art .wtq { fill: var(--wall-turq); } .sa-art .wdm { fill: var(--wall-dome); } .sa-art .wtc { fill: var(--wall-terracotta); } .sa-art .wtl { fill: var(--wall-teal); } .sa-art .wgg { fill: var(--wall-green); }
 .sa-art .wv2 { fill: var(--wall-white-2); } .sa-art .ww2 { fill: var(--wall-glass-2); } .sa-art .wus { fill: var(--wall-under); }
 .sa-art .wpv { fill: var(--wall-paving); } .sa-art .wmg { fill: var(--wall-magenta); } .sa-art .wrd { fill: var(--wall-red); } .sa-art .wtr { fill: var(--wall-trunk); } .sa-art .wlat { fill: none; stroke: var(--wall-white); stroke-width: 1.3; vector-effect: non-scaling-stroke; }

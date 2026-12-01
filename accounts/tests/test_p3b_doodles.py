@@ -23,7 +23,7 @@ BANNERS_WITHOUT_DOODLE = {"complaints/categories/index.html", "accounts/account_
 HOME_HEROES = {"accounts/super_admin_home.html": "campus", "accounts/advisor_home.html": "campus-curved",
                "accounts/student_home.html": "campus-blocks"}
 # DEC-357, r8: the official UOL logo file appears only on the climbing-wall tower; the home scenes have none.
-LOGO_DOODLES = {"climbing-wall": "img/uol-logo-gold.png"}
+LOGO_DOODLES = {"climbing-wall": "uol-logo"}  # the inlined clean gold vector group (r12), no image file
 
 
 def templates():
@@ -153,11 +153,9 @@ class DoodleFileTests(SimpleTestCase):
                 for tag in ("<text", "<title", "{% include"):
                     self.assertNotIn(tag, svg)  # no text, no figures pulled in
                 if path.stem in LOGO_DOODLES:
-                    self.assertEqual(svg.count("<image "), 1)  # the official logo file, on the building's sign
-                    self.assertRegex(svg, r'<image href="[^"]*' + LOGO_DOODLES[path.stem].replace(".", r"\.") + '"')
-                else:
-                    self.assertNotIn("<image", svg)
-                    self.assertNotIn("href=", svg)
+                    self.assertEqual(svg.count(f'<g class="{LOGO_DOODLES[path.stem]}"'), 1)  # the official logo, on the building's sign
+                self.assertNotIn("<image", svg)
+                self.assertNotIn("href=", svg)
                 self.assertNotIn("hair", svg)  # people were dropped (DEC-354)
 
     def test_only_l_doodles_float(self):
@@ -167,7 +165,7 @@ class DoodleFileTests(SimpleTestCase):
 
     def test_doodle_weight_stays_small(self):
         total = sum(len(render_to_string(f"includes/doodles/{p.name}", {}).encode()) for p in self.files())
-        self.assertLess(total, 72_000)  # r8: three larger, richer home scenes (was 60 KB)
+        self.assertLess(total, 90_000)  # r12: the inlined logo vector adds about 20 KB (was 72 KB; r8 was 60 KB)
         for scene in ("campus", "campus-curved", "campus-blocks"):
             self.assertLess(len(render_to_string(f"includes/doodles/{scene}.html", {}).encode()), 18_000)
 
@@ -231,14 +229,14 @@ class CampusPanelTests(SimpleTestCase):
         self.assertNotIn("Raise it. Track it.", html)
         self.assertIn('data-doodle="climbing-wall"', html)
 
-    def test_the_climbing_wall_carries_the_official_gold_logo_file(self):
+    def test_the_climbing_wall_carries_the_official_gold_logo(self):
         svg = render_to_string("includes/doodles/climbing-wall.html", {})
-        self.assertLess(len(svg.encode()), 25_000)
-        # r9: about 15% larger (250 -> 288 wide), centred on the tower (x 64 to 404), inside the brick band
-        # between the roof edge (y 58) and the rail (y 162), at the file's own 539:157 ratio.
-        image = re.search(r'<image href="[^"]*img/uol-logo-gold\.png" x="90" y="68" width="288" height="83\.9"/>', svg)
-        self.assertIsNotNone(image)
-        self.assertNotIn("class=", image.group(0))  # no art class (none of them can fade, filter or blend it)
+        self.assertLess(len(svg.encode()), 30_000)  # r12: was 25 KB before the logo was inlined as vector paths
+        # r12: the clean two-tone gold vector (docs/brand-source/uol-logo-gold.svg) inlined as one group of two paths.
+        group = re.search(r'<g class="uol-logo"[^>]*>(.*?)</g>', svg, re.S)
+        self.assertIsNotNone(group)
+        self.assertEqual(group.group(1).count("<path "), 2)
+        self.assertNotIn("<image", svg)
         self.assertNotIn("<text", svg)  # never redrawn or retyped
         self.assertNotIn("var(--", svg)  # fixed colours come from classes, the same in both themes
 
@@ -253,15 +251,13 @@ class CampusPanelTests(SimpleTestCase):
 
     def test_only_the_gold_logo_file_is_shipped(self):
         logos = sorted(p.name for p in (Path(settings.BASE_DIR) / "static/img").glob("uol-logo*"))
-        self.assertEqual(logos, ["uol-logo-gold.png"])
+        self.assertEqual(logos, [])  # r12: the logo is inlined vector art; no image file ships
 
     def test_the_logo_files_appear_only_inside_the_art(self):
         for name, text in templates():
             if "uol-logo" in text:
                 with self.subTest(template=name):
                     self.assertIn(name, {f"includes/doodles/{stem}.html" for stem in LOGO_DOODLES})
-        for path in LOGO_DOODLES.values():
-            self.assertTrue((Path(settings.BASE_DIR) / "static" / path).exists())
 
     def test_the_mosque_scene_is_small_and_has_no_logo_or_image(self):
         svg = render_to_string("includes/doodles/campus.html", {})
