@@ -1627,6 +1627,15 @@ a.sa-bar-row:hover .sa-bar-label { text-decoration: none; }
 .sa-voice-tile b { font: 600 var(--fs-h3)/1.3 var(--font); color: var(--text); }
 .sa-voice-tile .sa-icon-chip { background: var(--surface); }
 @media (max-width: 767.98px) { .sa-voice-tiles { grid-template-columns: minmax(0, 1fr); gap: 12px; } }
+/* DEC-355: each type card draws its doodle in the card's own tone on the right; one line under the title. */
+.sa-voice-tile { min-height: 148px; padding-right: 132px; align-content: start; }
+.sa-voice-tile-line { margin: 0; font-size: var(--fs-small); color: var(--text-2); }
+.sa-voice-tile > .sa-art { position: absolute; top: 50%; right: 18px; width: 100px; height: 100px; translate: 0 -50%; pointer-events: none; }
+.sa-art .to, .sa-art .tk { stroke: var(--t-ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.sa-art .tk { fill: none; } .sa-art .ts { fill: var(--t-solid); } .sa-art .tsl { fill: none; stroke: var(--t-solid); stroke-linecap: round; stroke-linejoin: round; }
+.sa-empty--lg { padding-block: var(--s-6); } .sa-empty--lg .title { font-size: var(--fs-h3); }
+.sa-empty--lg > .sa-art { margin: 0 auto var(--s-3); }
+@media (max-width: 479.98px) { .sa-voice-tile { padding-right: 104px; } .sa-voice-tile > .sa-art { width: 76px; height: 76px; right: 12px; } .sa-empty--lg > .sa-art { width: 140px; height: 140px; } }
 
 /* Detail pages (model: section issue detail): 8 | 4. Phone order: hero, action, timeline, details. */
 .sa-dpage { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: var(--gap); align-items: start; }

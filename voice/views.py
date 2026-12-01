@@ -39,10 +39,15 @@ FILTER_PARAMS = ("q", "type", "cohort", "status", "sort")
 STUDENT_LIST_PARAMS = ("q", "type", "status", "sort", "page")
 STATUS_TABS = [("", "All"), *Submission.Status.choices]
 # The empty state's invitation tiles (Polish v2 "Student Voice"): each opens the form with its type.
+# The three type cards at the top of the student's Student Voice page, each opening the form with
+# its type chosen; each card draws its own doodle in its type's colour (DEC-355).
 TYPE_TILES = [
-    {"type": Submission.Type.QUESTION, "label": "Ask a question", "icon": "voice"},
-    {"type": Submission.Type.IDEA, "label": "Share an idea", "icon": "sparkle"},
-    {"type": Submission.Type.FEEDBACK, "label": "Give feedback", "icon": "check"},
+    {"type": Submission.Type.QUESTION, "label": "Ask a question", "icon": "voice", "doodle": "voice-question",
+     "line": "Your Batch Advisor posts one official answer."},
+    {"type": Submission.Type.IDEA, "label": "Share an idea", "icon": "sparkle", "doodle": "voice-idea",
+     "line": "Suggest something that would make things better."},
+    {"type": Submission.Type.FEEDBACK, "label": "Give feedback", "icon": "check", "doodle": "voice-feedback",
+     "line": "Tell us what's working and what isn't."},
 ]
 ADVISOR_URLS = {"list": "advisor_voice", "detail": "advisor_voice_detail",
                 "answer": "advisor_voice_answer", "review": "advisor_voice_review"}

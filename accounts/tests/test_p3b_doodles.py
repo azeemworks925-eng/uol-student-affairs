@@ -120,7 +120,7 @@ class DoodleFileTests(SimpleTestCase):
         return sorted(DOODLES.glob("*.html"))
 
     def test_every_doodle_is_decorative_with_no_text_and_no_people(self):
-        self.assertEqual(len(self.files()), 25)  # the approved set without #1 (21) + 4 home-hero B scenes
+        self.assertEqual(len(self.files()), 29)  # the set without #1 (21) + 4 home-hero B scenes + 4 Student Voice
         for path in self.files():
             with self.subTest(doodle=path.name):
                 svg = render_to_string(f"includes/doodles/{path.name}", {})
