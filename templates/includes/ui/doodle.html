@@ -1,0 +1,6 @@
+{% comment %}
+  One doodle from the P3b set (DEC-354): {% include "includes/ui/doodle.html" with name="status-done" size="s" %}.
+  name: a file in includes/doodles/ (signin, profile-card, error, status-*, empty-*, banner-*);
+  size: s (56px) | m (104px) | l (200px, shrinks on phones); each doodle has its own default.
+  Decorative only: aria-hidden, no text inside, at most a slow idle float (off under reduced motion).
+{% endcomment %}{% include "includes/doodles/"|add:name|add:".html" %}

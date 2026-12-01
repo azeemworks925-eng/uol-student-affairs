@@ -9,6 +9,18 @@
 {% block content %}
 {% include "includes/ui/banner.html" with title="Component gallery" subtitle="Polish v2 foundation · light and dark" icon="layers" pastel="lavender" %}
 
+<section class="sa-card sa-gallery" aria-label="Doodles" id="doodles">
+  <h2 class="sa-h2">Doodles · light and dark, real sizes</h2>
+  <div class="sa-dl-grid">
+    {% for number, name, size, use in doodles %}{% for theme in themes %}
+    <figure class="sa-dl-cell" data-theme="{{ theme }}">
+      {% include "includes/ui/doodle.html" with name=name size=size %}
+      <figcaption><b>{{ number }} · {{ name }}</b> {{ size|upper }} · {{ use }}</figcaption>
+    </figure>
+    {% endfor %}{% endfor %}
+  </div>
+</section>
+
 {% for theme in themes %}
 <section class="sa-gallery-theme sa-gallery" data-theme="{{ theme }}" aria-label="{{ theme|capfirst }} theme">
   <h2 class="sa-h2">{{ theme|capfirst }}</h2>
