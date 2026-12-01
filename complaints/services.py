@@ -35,6 +35,7 @@ NOTE_REQUIRED = {
     Status.REJECTED: "A rejection reason is required.",
 }
 OPEN_STATUSES = (Status.RECEIVED, Status.UNDER_REVIEW)
+CLOSING = (Status.RESOLVED, Status.REJECTED)
 
 
 def _text(value):
@@ -115,6 +116,11 @@ def change_status(actor, complaint, new_status, note="", *, expected_status=None
     `expected_status` is the status the actor saw. If given and the complaint has changed
     since (for example, another advisor of the same cohort acted first), the change is
     refused. The comparison runs under the row lock, so it is atomic. Omitted: no check.
+
+    DEC-353 (amends DEC-310): a Batch Advisor who resolves or rejects an unassigned complaint
+    becomes its owner in the same transaction, recorded as "Became owner on closing" just after
+    the status change. An existing owner is never changed, and a Super Admin closing an
+    unassigned complaint leaves it unassigned (Super Admins are not owners by default).
     """
     if not can_manage_complaint(actor, complaint):
         raise PermissionDenied("You cannot change the status of this complaint.")
@@ -137,6 +143,10 @@ def change_status(actor, complaint, new_status, note="", *, expected_status=None
     complaint.status = new_status
     _touch(complaint, "status")
     event = _record(complaint, actor, Kind.STATUS_CHANGED, from_status=old_status, to_status=new_status, message=note)
+    if new_status in CLOSING and complaint.responsible_id is None and actor.is_batch_advisor:
+        complaint.responsible = actor
+        _touch(complaint, "responsible")
+        _record(complaint, actor, Kind.OWNER_ON_CLOSE, responsible=actor)
     # Same transaction: the student's notification commits or rolls back with the event (DEC-270).
     notify_student(event)
     return complaint
@@ -230,8 +240,9 @@ def eligible_advisors(complaint):
 def assign_responsible(actor, complaint, owner):
     """
     A Super Admin assigns or reassigns the responsible owner, or takes the complaint over
-    (DEC-227, DEC-228, DEC-310). The owner must satisfy is_eligible_owner. Nothing assigns
-    an owner automatically, and the owner grants no extra access: every advisor of the exact
+    (DEC-227, DEC-228, DEC-310). The owner must satisfy is_eligible_owner. The only automatic
+    owner is the advisor who closes an unassigned complaint (change_status, DEC-353), and the
+    owner grants no extra access: every advisor of the exact
     cohort keeps their visibility and actions. Repeating the current owner is a no-op.
     """
     if not (actor.is_authenticated and actor.is_active and actor.is_super_admin):

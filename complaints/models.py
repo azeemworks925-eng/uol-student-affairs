@@ -235,11 +235,16 @@ class ComplaintEventKind(models.TextChoices):
     # Recorded only. How a request is acted on is OPEN (O28); it does not change the status.
     CANCELLATION_REQUESTED = "cancellation_requested", "Cancellation requested"  # DEC-224
     RESPONSIBLE_CHANGED = "responsible_changed", "Responsible owner changed"  # DEC-227, DEC-228
+    # A Batch Advisor closed an unassigned complaint and so became its owner (DEC-353, amends DEC-310).
+    OWNER_ON_CLOSE = "owner_on_close", "Became owner on closing"
 
 
 STATUS_KINDS = [ComplaintEventKind.STATUS_CHANGED, ComplaintEventKind.STILL_NOT_RESOLVED]
 TEXT_REQUIRED_KINDS = [ComplaintEventKind.RESPONSE, ComplaintEventKind.FURTHER_INFORMATION]
 CLOSING_STATUSES = [ComplaintStatus.RESOLVED, ComplaintStatus.REJECTED]
+# Events that set the responsible owner: a Super Admin's designation, or an advisor closing an
+# unassigned complaint. Both record the new owner; no other event does.
+OWNER_KINDS = [ComplaintEventKind.RESPONSIBLE_CHANGED, ComplaintEventKind.OWNER_ON_CLOSE]
 
 
 class Complaint(models.Model):
@@ -268,8 +273,8 @@ class Complaint(models.Model):
     # The original description. Never edited: further information is added as events (DEC-223).
     description = models.TextField(max_length=TEXT_LIMIT, validators=[MaxLengthValidator(TEXT_LIMIT)])
     status = models.CharField(max_length=20, choices=ComplaintStatus.choices, default=ComplaintStatus.RECEIVED)
-    # The responsible owner (DEC-227). How it is designated by default is OPEN (O27), so it
-    # starts empty and is set only explicitly by the Super Admin (reassign / take over, DEC-228).
+    # The responsible owner (DEC-227). It starts empty and is set by the Super Admin (reassign /
+    # take over, DEC-228), or by a Batch Advisor closing it while unassigned (DEC-353).
     responsible = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.PROTECT,
@@ -370,8 +375,8 @@ class ComplaintEvent(models.Model):
                 name="complaint_event_text_required",
             ),
             models.CheckConstraint(
-                condition=Q(kind=ComplaintEventKind.RESPONSIBLE_CHANGED, responsible__isnull=False)
-                | ~Q(kind=ComplaintEventKind.RESPONSIBLE_CHANGED) & Q(responsible__isnull=True),
+                condition=Q(kind__in=OWNER_KINDS, responsible__isnull=False)
+                | ~Q(kind__in=OWNER_KINDS) & Q(responsible__isnull=True),
                 name="complaint_event_responsible_field",
             ),
         ]

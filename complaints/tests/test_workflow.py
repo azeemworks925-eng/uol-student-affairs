@@ -48,7 +48,8 @@ class StatusTransitionTests(WorkflowTestCase):
         services.change_status(self.advisor, self.complaint, Status.UNDER_REVIEW)
         complaint = self.resolve()
         self.assertEqual(complaint.status, Status.RESOLVED)
-        event = complaint.events.last()
+        # The last event is now "Became owner on closing" (DEC-353); the status change is just before it.
+        event = complaint.events.filter(kind=Kind.STATUS_CHANGED).last()
         self.assertEqual(
             (event.kind, event.actor, event.from_status, event.to_status, event.message),
             (Kind.STATUS_CHANGED, self.advisor, Status.UNDER_REVIEW, Status.RESOLVED, "Timetable corrected."),
@@ -67,7 +68,8 @@ class StatusTransitionTests(WorkflowTestCase):
             services.change_status(self.advisor, self.complaint, Status.REJECTED)
         self.assertIn("note", caught.exception.message_dict)
         complaint = services.change_status(self.advisor, self.complaint, Status.REJECTED, "Outside the department's remit.")
-        self.assertEqual(complaint.events.last().message, "Outside the department's remit.")
+        self.assertEqual(complaint.events.filter(kind=Kind.STATUS_CHANGED).last().message,
+                         "Outside the department's remit.")
 
     def test_database_also_requires_closing_notes(self):
         with self.assertRaises(IntegrityError), transaction.atomic():

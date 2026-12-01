@@ -3,8 +3,8 @@ How complaints read to the people who use them (Complaints Parts 2 and 3).
 
 Only recorded events are shown, with plain-language labels. Students see their history
 oldest first, with staff by role only, never by name or account. Batch Advisors see it newest
-first, with names and roles (P3-7). Changes of responsible owner are not shown to either
-while O27 is open.
+first, with names and roles (P3-7). Changes of responsible owner are shown only in the Super
+Admin workspace (DEC-310).
 """
 
 from dataclasses import dataclass
@@ -29,7 +29,7 @@ STATUS_TONES = tones.COMPLAINT
 
 # Owner changes are internal to staff (DEC-310): never shown to students. The Batch Advisor
 # workspace keeps its Part 3 history; the Super Admin workspace shows them (Part 4 Stage 1).
-STUDENT_HIDDEN_KINDS = {Kind.RESPONSIBLE_CHANGED}
+STUDENT_HIDDEN_KINDS = {Kind.RESPONSIBLE_CHANGED, Kind.OWNER_ON_CLOSE}
 
 MESSAGE_LABELS = {
     Status.RESOLVED: "Resolution note",
@@ -115,6 +115,8 @@ def _entry(event, audience):
             else f"Responsible owner set to {_staff_name(owner)}"
         )
         return TimelineEntry(title, event.created_at, by="" if owner.pk == event.actor_id else event.actor.get_full_name())
+    if kind == Kind.OWNER_ON_CLOSE and not student:
+        return TimelineEntry(f"{_staff_name(event.actor)} became owner on closing", event.created_at)
     if kind == Kind.CANCELLATION_REQUESTED:
         return TimelineEntry(
             "You asked to cancel this complaint" if student else f"{student_name} asked to cancel this complaint",
@@ -165,21 +167,30 @@ def _days(count):
     return "1 day" if count == 1 else f"{count} days"
 
 
+def elapsed_line(submitted_at, *, done=None, done_at=None, preposition="in", today=None):
+    """The shared card time line (DEC-352; Student Voice too since DEC-353). Still open (`done`
+    is None): "Waiting 3 days" / "Waiting since today", from submission to today. Done: "<done>
+    <preposition> N days" / "<done> the same day", from submission to `done_at`; without that time
+    it shows nothing. Whole calendar days in the portal's time zone; no thresholds or colours."""
+    start = timezone.localdate(submitted_at)
+    if done:
+        if done_at is None:
+            return ""
+        days = max((timezone.localdate(done_at) - start).days, 0)
+        return f"{done} the same day" if days == 0 else f"{done} {preposition} {_days(days)}"
+    days = max(((today or timezone.localdate()) - start).days, 0)
+    return "Waiting since today" if days == 0 else f"Waiting {_days(days)}"
+
+
 def time_line(status, submitted_at, closed_at=None, today=None):
     """"Waiting 3 days", "Resolved in 1 day", "Rejected the same day", "Waiting since today".
     Open complaints count from submission to today; closed ones from submission to the status
     change that closed them. A closed complaint without that time shows nothing."""
-    start = timezone.localdate(submitted_at)
     if status in CLOSED:
-        if closed_at is None:
-            return ""
-        days = max((timezone.localdate(closed_at) - start).days, 0)
-        verb = "Resolved" if status == Status.RESOLVED else "Rejected"
-        if days == 0:
-            return f"{verb} the same day"
-        return f"{verb} {'in' if status == Status.RESOLVED else 'after'} {_days(days)}"
-    days = max(((today or timezone.localdate()) - start).days, 0)
-    return "Waiting since today" if days == 0 else f"Waiting {_days(days)}"
+        resolved = status == Status.RESOLVED
+        return elapsed_line(submitted_at, done="Resolved" if resolved else "Rejected", done_at=closed_at,
+                            preposition="in" if resolved else "after")
+    return elapsed_line(submitted_at, today=today)
 
 
 def closing_times(complaints):
