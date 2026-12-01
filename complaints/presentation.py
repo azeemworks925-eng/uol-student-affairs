@@ -9,8 +9,9 @@ while O27 is open.
 
 from dataclasses import dataclass
 
-from django.db.models import Count, Q
+from django.db.models import Count, Max, Q
 from django.urls import reverse
+from django.utils import timezone
 
 from accounts import tones
 
@@ -154,28 +155,70 @@ def status_stats(visible, param="status"):
     ]
 
 
-# How far along a complaint is, for the progress bar on its card (Polish v2 cards).
-STATUS_PROGRESS = {Status.RECEIVED: "0.2", Status.UNDER_REVIEW: "0.6", Status.RESOLVED: "1", Status.REJECTED: "1"}
+# The grey line under a complaint card's details (DEC-352): how long it has waited, or how long
+# it took to close. Days are whole calendar days in the portal's time zone. No thresholds or
+# colours: there is no overdue indicator (DEC-226).
+CLOSED = (Status.RESOLVED, Status.REJECTED)
+
+
+def _days(count):
+    return "1 day" if count == 1 else f"{count} days"
+
+
+def time_line(status, submitted_at, closed_at=None, today=None):
+    """"Waiting 3 days", "Resolved in 1 day", "Rejected the same day", "Waiting since today".
+    Open complaints count from submission to today; closed ones from submission to the status
+    change that closed them. A closed complaint without that time shows nothing."""
+    start = timezone.localdate(submitted_at)
+    if status in CLOSED:
+        if closed_at is None:
+            return ""
+        days = max((timezone.localdate(closed_at) - start).days, 0)
+        verb = "Resolved" if status == Status.RESOLVED else "Rejected"
+        if days == 0:
+            return f"{verb} the same day"
+        return f"{verb} {'in' if status == Status.RESOLVED else 'after'} {_days(days)}"
+    days = max(((today or timezone.localdate()) - start).days, 0)
+    return "Waiting since today" if days == 0 else f"Waiting {_days(days)}"
+
+
+def closing_times(complaints):
+    """{complaint id: when it moved to its current Resolved or Rejected status} for the closed
+    complaints given, from their status history (the latest such change). One query."""
+    closed = [c.pk for c in complaints if c.status in CLOSED]
+    if not closed:
+        return {}
+    rows = (ComplaintEvent.objects.filter(complaint_id__in=closed, kind=Kind.STATUS_CHANGED, to_status__in=CLOSED)
+            .order_by().values("complaint_id", "to_status").annotate(at=Max("created_at")))
+    by_status = {(row["complaint_id"], row["to_status"]): row["at"] for row in rows}
+    return {c.pk: by_status.get((c.pk, c.status)) for c in complaints if c.status in CLOSED}
 
 
 def list_display(complaints, *, show_cohort=False, department_wide=False):
-    """What a complaint row or card shows besides the model: its tone, progress, second line and
-    flags. The cohort is left out when every row shares it (Polish v2: no redundant columns). The
-    flags are factual recorded events only (P3-2), never "needs a response" (DEC-312)."""
+    """What a complaint row or card shows besides the model: its tone, second line, flags and,
+    for cards, the shorter details line and the time line. The cohort is left out when every row
+    shares it (Polish v2: no redundant columns). The flags are factual recorded events only
+    (P3-2), never "needs a response" (DEC-312)."""
+    closed_at = closing_times(complaints)
+    today = timezone.localdate()
     for complaint in complaints:
         parts = [complaint.reference]
         if department_wide:
             profile = getattr(complaint.student, "student_profile", None)
             if profile:
                 parts.append(profile.sap_id)
-        parts.append(complaint.category.name + ("" if complaint.category.is_active or not department_wide else " (inactive)"))
+        category = complaint.category.name + ("" if complaint.category.is_active or not department_wide else " (inactive)")
+        parts.append(category)
         if show_cohort:
             parts.append(f"{complaint.section.name} · S{complaint.semester.number}")
         if department_wide:
             parts.append(f"Owner: {complaint.responsible.get_full_name()}" if complaint.responsible else "Unassigned")
         complaint.secondary = " · ".join(part for part in parts if part)
+        # Cards (DEC-352): the reference (shown on its own) and the category, and the owner only if there is one.
+        owner = complaint.responsible.get_full_name() if department_wide and complaint.responsible else ""
+        complaint.card_sub = category + (f" · Owner: {owner}" if owner else "")
+        complaint.time_line = time_line(complaint.status, complaint.created_at, closed_at.get(complaint.pk), today)
         complaint.tone = status_tone(complaint.status)
-        complaint.progress = STATUS_PROGRESS.get(complaint.status, "0")
         flags = []
         if getattr(complaint, "cancellation_requested", False):
             flags.append({"label": "Cancellation requested", "tone": "rose"})

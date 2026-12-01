@@ -254,7 +254,7 @@ def _render_list(request, *, section=False):
     matches = _filtered(visible_issues(user), query=query, **current).select_related("raised_by", "semester", "section")
     rows = newest_first(matches)
     page = Paginator(rows, PAGE_SIZE).get_page(request.GET.get("page"))
-    add_display(page.object_list, show_cohort=varies(page.object_list, cohort_key))
+    add_display(page.object_list, show_cohort=varies(page.object_list, cohort_key), share=True)
     state = _list_state(request)
     show_cohort_filter = len(cohorts) > 1 or (read_only and bool(cohorts))
     specs = [("q", "Search", None)] + ([("cohort", "Class", cohort_filter)] if show_cohort_filter else [])
