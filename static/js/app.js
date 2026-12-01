@@ -101,6 +101,115 @@
     }
   });
 
+  // --- Typeahead (P4c, DEC-352): grouped suggestions under the quick search --------------------
+  // The server answers ?format=json from accounts.search.suggestions (the same scoping as the
+  // results page). ↑ / ↓ move, Enter opens the chosen one (or the results page), Esc closes the
+  // list; an empty search is never sent. Text is added with textContent only.
+  var suggest = search ? search.querySelector("[data-suggest]") : null;
+  if (suggest && searchInput && window.fetch) {
+    var suggestTimer = null, suggestLatest = 0, suggestActive = -1, suggestOptions = [];
+    var closeSuggest = function () {
+      suggest.hidden = true;
+      searchInput.setAttribute("aria-expanded", "false");
+      searchInput.removeAttribute("aria-activedescendant");
+      suggestActive = -1;
+    };
+    var setActive = function (index) {
+      suggestOptions.forEach(function (option, i) {
+        option.classList.toggle("is-focused", i === index);
+        option.setAttribute("aria-selected", String(i === index));
+      });
+      suggestActive = index;
+      if (index < 0) { searchInput.removeAttribute("aria-activedescendant"); return; }
+      searchInput.setAttribute("aria-activedescendant", suggestOptions[index].id);
+      suggestOptions[index].scrollIntoView({ block: "nearest" });
+    };
+    var marked = function (text, query) {
+      var span = document.createElement("span"), at = text.toLowerCase().indexOf(query.toLowerCase());
+      span.className = "sa-suggest-label";
+      if (!query || at < 0) { span.textContent = text; return span; }
+      var mark = document.createElement("mark");
+      mark.textContent = text.slice(at, at + query.length);
+      span.append(text.slice(0, at), mark, text.slice(at + query.length));
+      return span;
+    };
+    var option = function (label, meta, url, query) {
+      var link = document.createElement("a");
+      link.className = "sa-dd-item";
+      link.href = url;
+      link.id = "sa-suggest-" + suggestOptions.length;
+      link.setAttribute("role", "option");
+      link.setAttribute("aria-selected", "false");
+      link.tabIndex = -1;
+      link.append(marked(label, query));
+      if (meta) { var small = document.createElement("small"); small.textContent = meta; link.append(small); }
+      suggestOptions.push(link);
+      return link;
+    };
+    var renderSuggest = function (data) {
+      suggest.textContent = "";
+      suggestOptions = [];
+      data.groups.forEach(function (group) {
+        var box = document.createElement("div"), head = document.createElement("p");
+        box.setAttribute("role", "group");
+        box.setAttribute("aria-label", group.label);
+        head.className = "sa-suggest-head";
+        head.setAttribute("aria-hidden", "true");
+        head.textContent = group.label;
+        box.append(head);
+        group.items.forEach(function (item) { box.append(option(item.label, item.meta, item.url, data.query)); });
+        suggest.append(box);
+      });
+      if (!data.groups.length) {
+        var none = document.createElement("p");
+        none.className = "sa-suggest-empty";
+        none.textContent = "No matches";
+        suggest.append(none);
+      }
+      if (data.all_url) suggest.append(option("See all results", "", data.all_url, ""));
+      suggest.hidden = false;
+      searchInput.setAttribute("aria-expanded", "true");
+      setActive(-1);
+    };
+    searchInput.addEventListener("input", function () {
+      window.clearTimeout(suggestTimer);
+      var query = searchInput.value.trim();
+      if (!query) { suggestLatest += 1; closeSuggest(); return; }
+      suggestTimer = window.setTimeout(function () {
+        var request = ++suggestLatest;
+        window.fetch(suggest.getAttribute("data-suggest") + encodeURIComponent(query), { credentials: "same-origin" })
+          .then(function (response) { return response.ok ? response.json() : null; })
+          .then(function (data) { if (data && request === suggestLatest) renderSuggest(data); })
+          .catch(function () { /* the results page still works */ });
+      }, 160);
+    });
+    searchInput.addEventListener("keydown", function (event) {
+      var open = !suggest.hidden && suggestOptions.length;
+      if (event.key === "ArrowDown" && open) {
+        event.preventDefault();
+        setActive((suggestActive + 1) % suggestOptions.length);
+      } else if (event.key === "ArrowUp" && open) {
+        event.preventDefault();
+        setActive(suggestActive <= 0 ? suggestOptions.length - 1 : suggestActive - 1);
+      } else if (event.key === "Enter" && open && suggestActive >= 0) {
+        event.preventDefault();
+        window.location.href = suggestOptions[suggestActive].href;
+      } else if (event.key === "Escape" && !suggest.hidden) {
+        event.stopPropagation();  // the first Esc closes the list, the next one the search
+        closeSuggest();
+      }
+    });
+    search.addEventListener("submit", function (event) {
+      if (!searchInput.value.trim()) event.preventDefault();  // an empty search does nothing
+    });
+    searchInput.addEventListener("focus", function () {
+      if (searchInput.value.trim() && suggest.childNodes.length) { suggest.hidden = false; searchInput.setAttribute("aria-expanded", "true"); }
+    });
+    document.addEventListener("click", function (event) {
+      if (!search.contains(event.target)) closeSuggest();
+    });
+  }
+
   // --- Popovers: <details class="sa-pop"> -------------------------------------------------------
   // They open without JS; here: one open at a time, Esc closes and returns focus, arrow keys move
   // between menu items, and a short closing animation.

@@ -957,6 +957,12 @@ a:hover { color: var(--primary-hover); }
 .sa-search kbd { background: var(--surface-sunken); border-color: var(--border); color: var(--text-3); font-family: var(--font); }
 .sa-search > svg { color: var(--text-3); }
 .sa-search-close { display: none; }
+.sa-suggest { left: 0; right: 0; top: calc(100% + 6px); max-height: min(420px, 70dvh); overflow-y: auto; }
+.sa-suggest .sa-dd-item { min-height: 44px; }
+.sa-suggest-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sa-suggest mark { padding: 0; background: none; color: inherit; font-weight: 700; }
+.sa-suggest small, .sa-suggest-head, .sa-suggest-empty { flex: none; margin: 0; color: var(--text-3); font-size: var(--fs-caption); }
+.sa-suggest-head, .sa-suggest-empty { padding: 8px 12px 4px; font-weight: 600; }
 
 /* Sidebar: a floating card. */
 .sa-app { gap: 0; }
@@ -1041,6 +1047,7 @@ a:hover { color: var(--primary-hover); }
   .sa-topbar-right { gap: 2px; }
   .sa-crumbs { margin-left: 0; padding-left: 0; }
   .sa-search { position: fixed; inset: 0 0 auto 0; z-index: 1060; padding: 10px 12px; background: var(--surface); border-bottom: 0; box-shadow: var(--shadow-pop); border-radius: 0 0 var(--r-xl) var(--r-xl); }
+  .sa-suggest { left: 12px; right: 12px; }
   .sa-search.is-open { display: flex; gap: 6px; animation: sa-sheet-down var(--dur) var(--ease-out); }
   .sa-search > svg { left: 26px; }
   .sa-search input { box-shadow: none; background: var(--surface-sunken); }

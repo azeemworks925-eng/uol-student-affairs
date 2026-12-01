@@ -3,7 +3,7 @@ from urllib.parse import urlencode
 from django.contrib import messages
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError
-from django.http import HttpResponseRedirect
+from django.http import HttpResponseRedirect, JsonResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -25,7 +25,7 @@ from .people_forms import NameForm
 from .people_views import apply_service_error
 from .permissions import batch_advisor_required, student_required, super_admin_required
 from .presentation import hello, personal_summary
-from .search import quick_search
+from .search import quick_search, suggestions
 from .services import AlreadyRegistered, register_student, set_account_name, set_student_gender
 
 ROLE_HOME_URL_NAMES = {
@@ -141,7 +141,10 @@ def super_admin_home(request):
 @login_required
 @require_GET
 def quick_search_view(request):
-    """Top-bar search, scoped by accounts.search to what this user can already see."""
+    """Top-bar search, scoped by accounts.search to what this user can already see. With
+    ?format=json it answers the typeahead (accounts.search.suggestions)."""
+    if request.GET.get("format") == "json":
+        return JsonResponse(suggestions(request.user, request.GET.get("q")))
     results = quick_search(request.user, request.GET.get("q"))
     if results.jump_url:
         return redirect(results.jump_url)

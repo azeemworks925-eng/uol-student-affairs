@@ -28,8 +28,9 @@
   <form class="sa-search" method="get" action="{% url 'quick_search' %}" role="search" data-quick-search>
     <svg class="sa-i" aria-hidden="true" focusable="false"><use href="#i-search"/></svg>
     <label class="visually-hidden" for="sa-quick-search">Search</label>
-    <input id="sa-quick-search" type="search" name="q" maxlength="60" placeholder="{% if role == 'student' %}Search your records{% else %}Search reference, name, SAP ID{% endif %}" autocomplete="off" spellcheck="false" value="{% if results.query %}{{ results.query }}{% endif %}">
+    <input id="sa-quick-search" type="search" name="q" maxlength="60" placeholder="{% if role == 'student' %}Search your records{% else %}Search reference, name, SAP ID{% endif %}" autocomplete="off" spellcheck="false" value="{% if results.query %}{{ results.query }}{% endif %}" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sa-suggest">
     <kbd aria-hidden="true">/</kbd>
+    <div class="sa-pop-panel sa-suggest" id="sa-suggest" role="listbox" aria-label="Suggestions" data-suggest="{% url 'quick_search' %}?format=json&amp;q=" hidden></div>
     <button class="sa-iconbtn sa-search-close" type="button" data-search-close aria-label="Close search"><svg class="sa-i" aria-hidden="true" focusable="false"><use href="#i-x"/></svg></button>
   </form>
 

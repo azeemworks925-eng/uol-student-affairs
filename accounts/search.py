@@ -5,6 +5,8 @@ visible_complaints / visible_submissions / visible_issues for the signed-in user
 - A complaint or section issue reference jumps straight to it (hash table, ordering.find_visible).
 - Staff: names and SAP IDs match students behind their visible records (trie).
 - Students: only their own complaints and Student Voice submissions, never other people.
+- Typeahead (P4c, DEC-352): `suggestions` turns the same results into at most eight grouped
+  suggestions for the top bar, so it can never suggest anything the page would not show.
 """
 
 from dataclasses import dataclass, field
@@ -108,6 +110,34 @@ def quick_search(user, text):
         submission.url = reverse(VOICE_DETAIL[user.role], args=[submission.pk])
     results.submissions = rows
     return results
+
+
+SUGGESTION_LIMIT = 8
+
+
+def suggestions(user, text):
+    """The typeahead's answer: grouped suggestions (Students, Complaints, Student Voice), at most
+    SUGGESTION_LIMIT in all, built only from quick_search (so only what the user can see), and
+    the "See all results" link that keeps the query. A reference this user can open is offered
+    first as "Open <reference>"."""
+    results = quick_search(user, text)
+    groups, room = [], SUGGESTION_LIMIT
+    if results.jump_url:
+        groups.append({"label": "Go to", "items": [{"label": f"Open {ordering.normalise_reference(results.query)}",
+                                                    "meta": "", "url": results.jump_url}]})
+        room -= 1
+    found = (
+        ("Students", [{"label": p["name"], "meta": p["sap_id"], "url": p["url"]} for p in results.students]),
+        ("Complaints", [{"label": c.title, "meta": c.reference, "url": c.url} for c in results.complaints]),
+        ("Student Voice", [{"label": s.text if len(s.text) <= 80 else s.text[:79] + "…", "meta": s.get_type_display(),
+                            "url": s.url} for s in results.submissions]),
+    )
+    for label, items in found:
+        if items and room > 0:
+            groups.append({"label": label, "items": items[:room]})
+            room -= len(groups[-1]["items"])
+    all_url = reverse("quick_search") + "?" + _q(results.query) if results.query else ""
+    return {"query": results.query, "groups": groups, "all_url": all_url}
 
 
 def _q(value):
