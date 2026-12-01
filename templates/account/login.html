@@ -1,26 +1,31 @@
 {% extends "layouts/auth.html" %}
 {% comment %}
   The single shared sign-in page for every role (DEC-010, DEC-200): the split screen from
-  POLISH_V2 "Auth family", moved here from "/" by DEC-347. A timed-out session (DEC-327) gets the
+  POLISH_V2 "Auth family", moved here from "/" by DEC-347; the daytime campus scene and the outlined card
+  since DEC-361. A timed-out session (DEC-327) gets the
   compact card instead. Signing out lands here with the "You've signed out" toast (DEC-337).
 {% endcomment %}
 {% block title %}Sign in · UOL Student Affairs{% endblock %}
 {% block header %}{% if request.session_timed_out %}{{ block.super }}{% endif %}{% endblock %}
 {% block footer %}{% if request.session_timed_out %}{{ block.super }}{% endif %}{% endblock %}
 {% block main %}{% if request.session_timed_out %}{{ block.super }}{% else %}
-<main id="main" class="sa-split" tabindex="-1">
+<main id="main" class="sa-split sa-day" tabindex="-1">
+  {% include "includes/ui/day_sky.html" %}
   <section class="sa-split-form" aria-labelledby="signin-title">
     <a class="sa-wordmark" href="{% url 'home' %}"><small>UOL</small><span>Student Affairs</span></a>
     <div class="sa-split-body">
-      <h1 class="sa-auth-title" id="signin-title">Welcome back</h1>
-      <p class="sa-auth-line">Sign in with your UOL Google account.</p>
-      {% include "includes/google_sign_in.html" %}
-      <p class="sa-auth-hint">Students: use your @student.uol.edu.pk email.</p>
-      {% include "includes/back_home.html" %}
+      <p class="sa-signin-pitch">Raise a concern. Follow it through to <span class="sa-pub-mark">resolved.</span></p>
+      <div class="sa-signin-card">
+        <h1 class="sa-auth-title" id="signin-title">Sign in</h1>
+        <p class="sa-auth-line">Use your UOL Google account. First time? Students register right after signing in.</p>
+        {% include "includes/google_sign_in.html" %}
+        <p class="sa-auth-hint">Students: use your @student.uol.edu.pk email.</p>
+        {% include "includes/back_home.html" %}
+      </div>
     </div>
     <p class="sa-split-foot">{% include "includes/disclaimer.html" %}</p>
   </section>
-  <div class="sa-split-panel">{% include "includes/ui/campus_panel.html" with text=True %}</div>
+  <div class="sa-split-panel">{% include "includes/ui/campus_panel.html" %}</div>
 </main>
 {% endif %}{% endblock %}
 {% block content %}

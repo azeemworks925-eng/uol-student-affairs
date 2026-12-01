@@ -1,13 +1,8 @@
 {% comment %}
   The campus panel (DEC-356): the sign-in page's right panel and the public home hero's panel.
-  A warm off-white surface (dark green in dark mode) with the climbing-wall building close up,
-  filling the panel and cropped off the bottom. text: the sign-in page's own two lines, top left; the public home
-  leaves them out (its hero says it). Phones: a 200px band with the skyline only.
+  Since DEC-361 it stands in the daytime campus scene (includes/ui/day_sky.html): no surface of its
+  own, the building on the grass. The panel's own two lines are gone; both pages use the home pitch.
 {% endcomment %}
-<div class="sa-campus{% if text %} sa-campus--text{% endif %}">
-  {% if text %}<div class="sa-campus-text">
-    <p class="sa-campus-h">Raise it. Track it. See it resolved.</p>
-    <p class="sa-campus-sub">Complaints, questions and meetings with your Batch Advisor, in one place.</p>
-  </div>{% endif %}
+<div class="sa-campus">
   {% include "includes/ui/doodle.html" with name="climbing-wall" %}
 </div>
