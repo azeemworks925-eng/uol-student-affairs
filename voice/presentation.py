@@ -6,7 +6,7 @@ from django.utils.text import Truncator
 
 from accounts import tones
 
-from complaints.presentation import HOME_UPDATE_LIMIT, StudentUpdate, student_updates
+from complaints.presentation import HOME_UPDATE_LIMIT, StudentUpdate, elapsed_line, student_updates
 from dsa.sorting import merge_sort
 from notifications.models import Notification
 
@@ -37,14 +37,22 @@ def voice_stats(visible):
     ]
 
 
-PROGRESS = {Status.WAITING: "0.2", Status.REVIEWED: "0.6", Status.ANSWERED: "1"}
+def time_line(submission, today=None):
+    """The card's grey time line (DEC-353; the unlabelled bar is gone): "Waiting 3 days" while
+    Waiting, "Reviewed in 2 days" once reviewed, "Answered in 1 day" once answered, with the
+    complaints' helper (same day and calendar-day rules)."""
+    if submission.status == Status.ANSWERED:
+        return elapsed_line(submission.created_at, done="Answered", done_at=submission.answered_at)
+    if submission.status == Status.REVIEWED:
+        return elapsed_line(submission.created_at, done="Reviewed", done_at=submission.reviewed_at)
+    return elapsed_line(submission.created_at, today=today)
 
 
 def list_display(submissions, *, show_cohort=False):
-    """Tone, type pastel, progress, the second line and the type pill of each row or card."""
+    """Tone, type pastel, time line, the second line and the type pill of each row or card."""
     for submission in add_tones(submissions):
         submission.pastel = tones.voice_type_pastel(submission.type)
-        submission.progress = PROGRESS[submission.status]
+        submission.time_line = time_line(submission)
         parts = [submission.get_type_display()]
         if show_cohort:
             parts.append(f"{submission.section.name} · S{submission.semester.number}")

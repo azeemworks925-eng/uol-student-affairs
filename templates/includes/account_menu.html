@@ -9,7 +9,7 @@
       <div>
         <p class="sa-account-name">{{ user.get_full_name }}</p>
         <p class="sa-account-line">{{ user.email }}</p>
-        <p class="sa-account-line">{% include "includes/ui/role_badge.html" with role=user.role label=user.get_role_display %}</p>
+        <p class="sa-account-line">{% include "includes/ui/role_badge.html" with role=user.role label=sa_role_label|default:user.get_role_display %}</p>
         {% if user.is_student and user.student_profile %}<p class="sa-account-cohort">{% include "includes/ui/cohort.html" with record=user.student_profile %}</p>{% endif %}
       </div>
     </div>

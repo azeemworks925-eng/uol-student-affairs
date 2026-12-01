@@ -13,7 +13,7 @@
   <p class="sa-label mb-1">Account {% include "includes/ui/lock_pill.html" with kind="locked" tip="Email, role and department can't be changed here" %}</p>
   <dl class="sa-facts-list mb-3">
     <div><dt>Email</dt><dd>{{ user.email }}</dd></div>
-    <div><dt>Role</dt><dd>{{ user.get_role_display }}</dd></div>
+    <div><dt>Role</dt><dd>{{ sa_role_label|default:user.get_role_display }}</dd></div>
     {% if department %}<div><dt>Department</dt><dd>{{ department }}</dd></div>{% endif %}
     {% if user.is_student and user.student_profile.gender %}<div><dt>Gender</dt><dd>{{ user.student_profile.get_gender_display }}</dd></div>{% endif %}
   </dl>

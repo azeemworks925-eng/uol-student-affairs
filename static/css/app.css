@@ -1994,3 +1994,27 @@ svg.sa-dd { width: min(80%, 264px); height: auto; }
 .sa-pick-review .sa-i { width: 16px; height: 16px; color: var(--text-3); }
 .sa-rep-actions > .btn { min-height: 44px; display: inline-flex; align-items: center; }
 .sa-pick-now dd > a { display: inline-flex; align-items: center; min-height: 44px; }
+
+/* P4d (DEC-353): the support share line inside a list row, under the title. */
+.sa-row-share { display: block; max-width: 220px; margin: 2px 0; }
+.sa-row-share .sa-citem-share { gap: 4px; }
+.sa-row-share .sa-citem-note { margin: 0; font-size: var(--fs-caption); font-weight: 400; color: var(--text-3); }
+.sa-row:has(.sa-row-share) .sa-row-main { padding-block: 6px; }
+/* P4d (DEC-353): "Raised as CR" under the raiser's name on an issue's Details card: plain text. */
+.sa-raised-as { display: block; font-size: 13px; color: var(--sa-muted); }
+/* P4d (DEC-353): at three cards per row a title may take three lines before the ellipsis, so
+   similar titles can be told apart; the grid keeps the cards of a row the same height. */
+@container (min-width: 880px) {
+  .sa-views[data-per-row="3"] .sa-citem-title { -webkit-line-clamp: 3; line-clamp: 3; }
+}
+/* Beside the title the status pill left it about 120px (3 per row) or 200px (phones), so similar
+   titles were cut in the same place. In list/cards grids the pill sits under the title instead. */
+.sa-views .sa-citem-head { grid-template-columns: auto minmax(0, 1fr); row-gap: 8px; }
+.sa-views .sa-citem-head > .sa-status { grid-column: 2; justify-self: start; }
+/* P4d (DEC-353): bento "no holes" on detail pages. The side panel spans both rows; with an auto
+   first row its extra height went into the hero's row and left a gap above History. Now the
+   hero row fits the hero and the second row takes the rest. The reference and its copy button
+   stay on one line. */
+.sa-dpage { grid-template-rows: auto 1fr; }
+.sa-facts dd:has(> .sa-copy) { flex-wrap: nowrap; }
+.sa-facts dd > .sa-copy { flex: none; }
