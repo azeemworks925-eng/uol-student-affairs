@@ -1,10 +1,10 @@
 """
-Cohort representation: each cohort's CR and GR (Collective Issues CI-1).
+Cohort representation: each cohort's CR and GR (Section issues CI-1).
 
 Specification: docs/technical/COLLECTIVE_ISSUES_SPEC.md sections 5.1 to 5.7. Decisions: DEC-016
 (exactly one CR and one GR), DEC-205 (exact cohort), DEC-240 (one post per student), DEC-245 (who
 manages them), DEC-212 (account lifecycle), DEC-323 (no vacancy once represented; "Awaiting
-representatives"; closure), DEC-324 (the approved Collective Issues V1 product rules).
+representatives"; closure), DEC-324 (the approved Section issues V1 product rules).
 
 Every operation here runs inside one transaction and takes locks in the global order of
 spec 5.7, which rules out deadlocks:

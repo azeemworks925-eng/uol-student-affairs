@@ -13,7 +13,7 @@ from django.conf import settings
 from django.urls import reverse
 
 from .models import User
-from .representation import Cohort, cohort_is_active, current_representative
+from .representation import Cohort, cohort_is_active, current_representative, post_in
 
 
 @dataclass(frozen=True)
@@ -83,14 +83,14 @@ NAVIGATION = {
         (None, [
             NavItem("Overview", "grid", "advisor_home"),
             NavItem("Complaints", "file", "advisor_complaints", also_current=ADVISOR_COMPLAINT_VIEWS),
-            NavItem("Collective Issues", "hand", "advisor_issues", also_current=("advisor_issue_detail",)),
+            NavItem("Section issues", "hand", "advisor_issues", also_current=("advisor_issue_detail",)),
             NavItem("Student Voice", "voice", "advisor_voice",
                     also_current=("advisor_voice_detail", "advisor_voice_answer", "advisor_voice_review")),
             NavItem("Meetings", "calendar", "advisor_meetings",
                     also_current=("advisor_meetings_month", "advisor_meetings_week", "advisor_meeting_detail", "advisor_meeting_schedule",
                                   "advisor_meeting_confirm", "advisor_meeting_suggest", "advisor_meeting_decline",
                                   "advisor_meeting_cancel")),
-            NavItem("Representatives", "users", "advisor_representatives",
+            NavItem("CR/GR", "badge", "advisor_representatives",
                     also_current=("advisor_representatives_appoint", "advisor_representatives_replace",
                                   "advisor_representatives_pick")),
             NavItem("Statistics", "chart"),
@@ -101,7 +101,7 @@ NAVIGATION = {
         ("Oversight", [
             NavItem("Overview", "grid", "super_admin_home"),
             NavItem("Complaints", "file", "super_admin_complaints", also_current=SUPER_ADMIN_COMPLAINT_VIEWS),
-            NavItem("Collective Issues", "hand", "super_admin_issues", also_current=("super_admin_issue_detail",)),
+            NavItem("Section issues", "hand", "super_admin_issues", also_current=("super_admin_issue_detail",)),
             NavItem("Student Voice", "voice", "super_admin_voice", also_current=("super_admin_voice_detail",)),
             NavItem("Meetings", "calendar", "super_admin_meetings",
                     also_current=("super_admin_meetings_month", "super_admin_meetings_week", "super_admin_meeting_detail")),
@@ -113,7 +113,7 @@ NAVIGATION = {
             NavItem("Staff", "users", "super_admin_staff",
                     also_current=("super_admin_staff_detail", "super_admin_staff_name", "super_admin_staff_active",
                                   "super_admin_staff_assignment_add", "super_admin_staff_assignment_remove")),
-            NavItem("CR/GR Management", "badge", "super_admin_representatives",
+            NavItem("CR/GR", "badge", "super_admin_representatives",
                     also_current=("super_admin_representatives_appoint", "super_admin_representatives_replace",
                                   "super_admin_representatives_pick")),
         ]),
@@ -187,6 +187,13 @@ def _resolve(item, current_url_name):
     }
 
 
+def role_label(user, period=None):
+    """The role under the user's name: "Student · CR" / "Student · GR" while they hold the post
+    (DEC-353), otherwise the role ("Student", "Batch Advisor", "Super Admin")."""
+    post = post_in(period, user.pk) if period is not None else None
+    return f"{user.get_role_display()} · {post.upper()}" if post else user.get_role_display()
+
+
 def navigation(request):
     """Template context processor: the signed-in user's navigation groups."""
     user = getattr(request, "user", None)
@@ -212,4 +219,5 @@ def navigation(request):
         "sa_new_menu": actions,
         "sa_create": create_control(actions),
         "sa_show_theme_toggle": getattr(settings, "SHOW_THEME_TOGGLE", True),
+        "sa_role_label": role_label(user, period),
     }

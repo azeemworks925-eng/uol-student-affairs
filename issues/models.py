@@ -1,5 +1,5 @@
 """
-Section Issues, also called Collective Issues (DEC-040, DEC-240 to DEC-247, DEC-324, DEC-325).
+Section issues (DEC-353: the one name; once called Collective Issues) (DEC-040, DEC-240 to DEC-247, DEC-324, DEC-325).
 
 Three tables:
 - CollectiveIssue: what a CR or GR published for their exact cohort. The content never changes.

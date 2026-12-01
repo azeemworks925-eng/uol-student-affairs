@@ -236,7 +236,7 @@ def _list_state(request):
 
 
 def _render_list(request, *, section=False):
-    """The issues list: the CR's and GR's section page (`section`), or the staff Collective Issues
+    """The issues list: the CR's and GR's section page (`section`), or the staff Section issues
     page (Batch Advisor: their exact cohorts; Super Admin: the department, read-only)."""
     user = request.user
     read_only = user.is_super_admin
@@ -285,7 +285,7 @@ def _render_staff_detail(request, reference, *, response_form=None, resolve_form
         "read_only": read_only,
         "show_closed_at": True,
         "back_url": reverse(urls["list"]) + (f"?{state}" if state else ""),
-        "crumb_label": "Collective Issues",
+        "crumb_label": "Section issues",
         "list_state": state,
         "can_review": not read_only and issue.status == Status.RECEIVED,
         "can_respond": not read_only and is_open,
