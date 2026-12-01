@@ -458,11 +458,11 @@ class PublicAuthPageTests(TestCase):
     def test_sign_in_page_is_the_split_screen(self):
         response = self.client.get(reverse("account_login"))
         self.assert_public_page(response)
-        # DEC-361: the daytime campus scene, an outlined card, wording that fits first-timers too, and
+        # DEC-362: the app-style scene card, a plain white card, wording that fits first-timers too, and
         # the same pitch as the public home page (QA_REPORT #9, #10).
         for text in ("Sign in", "Use your UOL Google account. First time? Students register right after signing in.",
                      "Students: use your @student.uol.edu.pk email.", HOME_LINK,
-                     'class="sa-split sa-day"', 'class="sa-signin-card"', '<svg class="sa-sky"', '<div class="sa-campus">'):
+                     'class="sa-split sa-split--app"', 'class="sa-signin-card"', '<div class="sa-scene">', '<div class="sa-campus">'):
             self.assertContains(response, text)
         html = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", response.content.decode()))
         self.assertIn("Raise a concern. Follow it through to resolved.", html)

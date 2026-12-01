@@ -12,6 +12,32 @@ Rules:
 
 ---
 
+## 2026-12-02 — Landing v2, part 2: the public pages match the app (DEC-362)
+
+Branch `style/public-matches-app`, created from `main` after PR #42. No new dependencies, no migrations.
+
+**Why:** the owner saw DEC-361 and found the public site looked too different from the app after sign-in; he chose to change the outside.
+
+**What was done**
+
+- Removed the sky, sun, clouds, outlined cards, hard shadows and tinted bands (`includes/ui/day_sky.html` deleted, its tokens removed).
+- New `.sa-scene` card: the app home hero's gradient, radius and shadow, white text, the same Forest in dark mode; the building on a lawn strip (`includes/ui/scene_ground.html`). Used for the public home hero and the sign-in panel.
+- Sign-in: the app page background, a plain white card, the scene card on the right.
+- Kept: the logo trace and highlight, the larger building and headline, About, the sign-in wording.
+- Signed-in homes were screenshotted (student, Batch Advisor, Super Admin) to match the real app, not a memory of it.
+- Tests changed to the new class names (`test_frontend`, `test_public_pages`, `test_p3b_doodles`).
+
+**Verified**
+
+- Full suite, CI SQLite settings: 1437 tests, OK, 35 skipped (MySQL row-lock tests).
+- Chrome screenshots of home and sign-in at 1366 and 390.
+
+**Not verified**
+
+- Not run against the owner's MySQL database.
+
+---
+
 ## 2026-12-02 — Landing v2: the daytime campus scene (public home and sign-in)
 
 Branch `feat/landing-hero-v2`, created from `main` at `0b434d5`. No new dependencies, no migrations. Decision DEC-361; note under DEC-360 for the delegated P3b points.

@@ -347,8 +347,8 @@ class CampusPanelTests(SimpleTestCase):
         svg = render_to_string("includes/doodles/climbing-wall.html", {})
         self.assertIn('viewBox="0 0 640 480" preserveAspectRatio="xMaxYMax meet"', svg)
         css = (Path(settings.BASE_DIR) / "static/css/app.css").read_text(encoding="utf-8")
-        # On the public home its height scales with the viewport; it no longer grows with the panel's width (DEC-361: the hero's inner grid).
-        self.assertRegex(css, r"\.sa-day-in > \.sa-campus > \.sa-art--campus \{[^}]*height: clamp\(")
+        # On the public home its height scales with the viewport; it no longer grows with the panel's width (DEC-362: the scene card's inner grid).
+        self.assertRegex(css, r"\.sa-scene-in > \.sa-campus > \.sa-art--campus \{[^}]*height: clamp\(")
         self.assertNotIn("aspect-ratio: 640 / 480", css)
 
     def test_the_climbing_wall_pavement_is_a_flat_strip_past_both_edges(self):
