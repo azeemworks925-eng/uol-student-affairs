@@ -61,9 +61,6 @@
   --wall-turq: #3F9FB2; --wall-dome: #86CBD3; --wall-terracotta: #C47A57; --wall-teal: #6BA6A3; --wall-green: #93C3A0; --wall-paving: #D9CFBF;
   --wall-magenta: #C8508C; --wall-red: #D6524A; --wall-trunk: #8C6A4C; /* r8 scenes: mosque tile, glass, paving, flowers, trunks */
   --wall-white-2: #DDD6C7; --wall-glass-2: #8FA6A0; --wall-under: #6F665A; /* the courtyard: faces turned away one step darker, slab undersides */
-  --day-sky: #F7E2C8; --day-sun: #F5C451; --day-cloud: #FFF9F1; --day-grass: #B3D39F; /* the daytime campus scene (DEC-361) */
-  --ink-line: #2B3A33; /* outlined public cards and the sign-in card, with hard offset shadows (DEC-361) */
-  --band-mist: #DCE8E0; --band-cream: #FBF1E3; /* full-width public-page bands */
   --hold-1: #E0604A; --hold-3: #3E7DC4; --hold-4: #5AAE5B; /* coral holds, a few blue and green */
   --focus: #176B52;
 
@@ -195,8 +192,6 @@
   --primary-soft: #173A2B;
   --primary-ink: #A6E6C7;
   --sage: #3A7F62; /* DEC-354: the hero keeps the light theme's Forest in dark too */
-  --day-sky: #1D2A36; --day-sun: #E9E1C6; --day-cloud: #2F4150; --day-grass: #2D4A38; /* dusk: the sun becomes a moon */
-  --ink-line: #050A08; --band-mist: #121C18; --band-cream: #1A1814;
   --focus: #7AD3AC;
 
   --shadow-1: 0 1px 2px rgb(0 0 0 / .3);
@@ -2089,81 +2084,63 @@ html:has(.sa-pub) { scroll-behavior: smooth; scroll-padding-top: 80px; }
 .sa-facts dd > .sa-copy { flex: none; }
 
 /* ==========================================================================
-   Daytime campus (DEC-361): the home hero and the sign-in page share one scene: a flat sky with
-   an outlined sun and clouds, a grass band along the bottom, and the climbing-wall building standing
-   on it, bigger. Public cards and the sign-in card take the art's look: a dark outline and a hard,
-   unblurred offset shadow. No blur, glow or fade anywhere.
+   Public scene card (DEC-362, replaces DEC-361's sky): the public home hero and the sign-in panel
+   use the app's own home-hero language: a rounded Forest card (the same gradient), white text,
+   Google's white button like the hero's white pill, and the climbing-wall building standing on a
+   lawn strip. Content cards stay the app's soft white cards. No outlines, no hard shadows.
    ========================================================================== */
-.sa-day { position: relative; isolation: isolate; overflow: hidden; background: var(--day-sky); --ground-h: clamp(28px, 4.5vh, 44px); --pad-x: clamp(16px, 4vw, 48px); }
-.sa-sky { position: absolute; inset: 0 0 auto; z-index: -1; width: 100%; height: auto; pointer-events: none; }
-.sa-sky .sun { fill: var(--day-sun); } .sa-sky .cl { fill: var(--day-cloud); }
-.sa-sky .sun, .sa-sky .cl { stroke: var(--wall-line); stroke-width: 2.2; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
-.sa-day-ground { position: absolute; inset: auto 0 0; z-index: -1; height: var(--ground-h); background: var(--day-grass); border-top: 2px solid var(--wall-line); }
-.sa-day .sa-campus { min-height: 0; background: none; border-radius: 0; }
-[data-theme="dark"] .sa-day .sa-campus { background: none; }
+.sa-scene { position: relative; isolation: isolate; overflow: hidden; border-radius: var(--r-xl); background: linear-gradient(120deg, var(--primary) 0%, color-mix(in srgb, var(--primary) 55%, var(--sage)) 60%, var(--sage) 100%); color: var(--text-on-primary); box-shadow: var(--shadow-2); --ground-h: clamp(28px, 4vh, 40px); }
+[data-theme="dark"] .sa-scene { --primary: var(--forest-2); --text-on-primary: var(--on-forest); } /* the same Forest in both themes, like the app's hero */
+.sa-scene-ground { position: absolute; inset: auto 0 0; z-index: -1; height: var(--ground-h); background: var(--wall-lawn); border-top: 2px solid var(--wall-line); }
+.sa-scene .sa-campus { min-height: 0; background: none; border-radius: 0; animation: none; }
+[data-theme="dark"] .sa-scene .sa-campus { background: none; }
 
-/* Home hero: full width, the copy on the left, the building bleeding off the right edge. */
-.sa-pub-hero.sa-day { display: block; margin-inline: calc(50% - 50vw); padding: 0; }
-.sa-day-in { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: var(--s-5); max-width: 1200px; min-height: clamp(560px, calc(100svh - 64px), 760px); margin: 0 auto; padding: 0 var(--pad-x) var(--ground-h); }
-.sa-day-copy { align-self: center; padding-block: clamp(40px, 8vh, 88px) clamp(32px, 6vh, 64px); }
-.sa-day-in > .sa-campus { align-self: end; margin-right: calc(-1 * (max(0px, (100vw - 1200px) / 2) + var(--pad-x))); }
-.sa-day-in > .sa-campus > .sa-art--campus { flex: none; height: clamp(340px, 42vw, 640px); }
-.sa-day .sa-pub-h1 { max-width: 14ch; font-size: clamp(2.5rem, 4.4vw, 3.75rem); line-height: 1.04; letter-spacing: -.025em; }
-.sa-pub-mark { color: var(--primary); text-decoration: underline; text-decoration-color: var(--day-sun); text-decoration-thickness: .14em; text-underline-offset: .1em; text-decoration-skip-ink: none; }
-.sa-day .sa-pub-lead { max-width: 40ch; font-size: clamp(1.0625rem, 1.5vw, 1.25rem); color: var(--text); }
-.sa-day .sa-pub-help { color: var(--text); }
+/* Home hero: the card in the page's 1200px column, text left, the building right on the lawn. */
+.sa-pub-hero.sa-scene { display: block; margin-top: var(--s-5); padding: 0; }
+.sa-scene-in { display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); gap: var(--s-4); min-height: clamp(460px, calc(100svh - 140px), 620px); padding: 0 0 var(--ground-h) clamp(24px, 4vw, 56px); }
+.sa-scene-copy { align-self: center; padding-block: clamp(36px, 6vh, 64px); }
+.sa-scene-in > .sa-campus { align-self: end; }
+.sa-scene-in > .sa-campus > .sa-art--campus { flex: none; height: clamp(320px, 38vw, 520px); }
+.sa-scene .sa-pub-h1 { max-width: 14ch; font-size: clamp(2.25rem, 4vw, 3.5rem); line-height: 1.05; letter-spacing: -.025em; color: inherit; }
+.sa-pub-mark { color: var(--logo-gold); }
+.sa-scene .sa-pub-lead { max-width: 40ch; font-size: clamp(1.0625rem, 1.4vw, 1.1875rem); color: inherit; opacity: .9; }
+.sa-scene .sa-pub-help { color: inherit; opacity: .85; }
+/* Google's light button, larger: it plays the part of the app hero's white pill. */
+.sa-scene .sa-gbtn, .sa-signin-card .sa-gbtn { min-height: 52px; gap: 14px; padding: 0 26px 0 20px; font-size: 16px; }
+.sa-scene .sa-gbtn svg, .sa-signin-card .sa-gbtn svg { width: 22px; height: 22px; }
 
-/* The Google button in the scene: bigger, still Google's light button (white, grey outline, full G), on a hard shadow. */
-.sa-day .sa-gbtn { min-height: 56px; gap: 14px; padding: 0 28px 0 22px; font-size: 16px; box-shadow: 0 4px 0 var(--ink-line); transition: transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out); }
-.sa-day .sa-gbtn svg { width: 24px; height: 24px; }
-.sa-day .sa-gbtn:hover { transform: translateY(-1px); box-shadow: 0 5px 0 var(--ink-line); }
-.sa-day .sa-gbtn:active { transform: translateY(4px); box-shadow: 0 0 0 var(--ink-line); }
-
-/* Sign-in page: the same scene behind both halves; an outlined card on the left. */
-.sa-split.sa-day { background: var(--day-sky); }
-.sa-split.sa-day .sa-split-form { padding-bottom: calc(var(--ground-h) + var(--s-4)); }
-.sa-split.sa-day .sa-split-body { max-width: 440px; }
-.sa-split.sa-day .sa-split-foot { color: var(--text); }
-.sa-split.sa-day .sa-split-panel { padding-bottom: var(--ground-h); } /* the padding is outside the campus box, so the art's overflowing pavement is clipped at the grass */
-.sa-split.sa-day .sa-split-panel > .sa-campus { justify-content: flex-end; }
-.sa-split.sa-day .sa-split-panel .sa-art--campus { flex: none; height: clamp(340px, 46vw, 680px); }
+/* Sign-in page: the app's page background; the form card left, the scene card right. */
+.sa-split--app { background: var(--bg); gap: var(--s-5); padding: var(--s-4); }
+.sa-split--app .sa-split-form { padding: var(--s-2) clamp(8px, 4vw, 64px) var(--s-3); }
+.sa-split--app .sa-split-body { max-width: 440px; }
+.sa-split--app .sa-split-panel > .sa-scene { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; padding-bottom: var(--ground-h); }
+.sa-split--app .sa-split-panel .sa-campus { flex: none; }
+.sa-split--app .sa-split-panel .sa-art--campus { flex: none; height: clamp(320px, 44vw, 640px); }
 .sa-signin-pitch { margin: 0 0 var(--s-5); font: 600 clamp(1.5rem, 2.4vw, 2.125rem)/1.12 var(--font); letter-spacing: -.02em; color: var(--text); }
-.sa-signin-card { padding: clamp(24px, 3vw, 40px); border: 2px solid var(--ink-line); border-radius: var(--r-xl); background: var(--surface); box-shadow: 6px 6px 0 var(--ink-line); }
-.sa-signin-card .sa-auth-title { font-size: clamp(1.875rem, 2.6vw, 2.5rem); letter-spacing: -.02em; }
+.sa-signin-pitch .sa-pub-mark { color: var(--primary); }
+.sa-signin-card { padding: clamp(24px, 3vw, 36px); border-radius: var(--r-xl); background: var(--surface); box-shadow: var(--shadow-2); }
+.sa-signin-card .sa-auth-title { font-size: clamp(1.75rem, 2.4vw, 2.25rem); letter-spacing: -.02em; }
 .sa-signin-card .sa-gbtn { width: 100%; }
 .sa-signin-card .sa-back { margin-top: var(--s-3); }
 
-/* Outlined public cards, the How it works box and the privacy pills. */
-.sa-pub-card, .sa-pub .sa-hw { border: 2px solid var(--ink-line); box-shadow: 4px 4px 0 var(--ink-line); }
-.sa-pub-card:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--ink-line); }
-.sa-pub-priv li { border: 1.5px solid var(--ink-line); }
-
-/* Full-width tinted bands between plain sections. */
-.sa-pub-band { margin-inline: calc(50% - 50vw); padding: clamp(48px, 8vh, 80px) calc(50vw - 50%); background: var(--band-bg); }
-.sa-pub-band + .sa-pub-sec:not(.sa-pub-band) { padding-top: clamp(48px, 8vh, 80px); }
-.sa-pub-sec:not(.sa-pub-band):has(+ .sa-pub-band) { padding-bottom: clamp(48px, 8vh, 80px); }
-.sa-band--mist { --band-bg: var(--band-mist); } .sa-band--cream { --band-bg: var(--band-cream); }
-.sa-pub-band > *:last-child { margin-bottom: 0; }
-
-/* About: the story on the left, three outlined facts on the right. */
+/* About: the story on the left, three of the app's cards on the right. */
 .sa-pub-about-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(24px, 4vw, 56px); align-items: start; }
 .sa-pub-about { max-width: 46ch; font-size: clamp(1.0625rem, 1.4vw, 1.25rem); line-height: 1.55; }
 .sa-pub-about-note { max-width: 46ch; margin: var(--s-4) 0 0; font-size: var(--fs-small); color: var(--text-2); }
-.sa-pub-facts { display: grid; gap: var(--s-4); margin: 0; padding: 0; list-style: none; }
+.sa-pub-facts { display: grid; gap: var(--s-3); margin: 0; padding: 0; list-style: none; }
 .sa-pub-facts .sa-pub-card { display: flex; gap: var(--s-4); align-items: flex-start; padding: var(--s-4) var(--s-5); }
 .sa-pub-facts .sa-pub-ic { flex: none; }
 .sa-pub-facts h3 { margin: 2px 0 var(--s-1); font-size: 1.0625rem; }
 
 @media (max-width: 767.98px) {
-  .sa-day-in { grid-template-columns: minmax(0, 1fr); gap: 0; min-height: 0; }
-  .sa-day-copy { padding-block: var(--s-6) var(--s-4); }
-  .sa-sky path:nth-of-type(-n+2) { display: none; } /* the two left clouds would sit behind the wordmark and the headline */
-  .sa-day-in > .sa-campus { height: auto; margin: 0 calc(-1 * var(--pad-x)); }
-  .sa-day-in > .sa-campus > .sa-art--campus, .sa-split.sa-day .sa-split-panel .sa-art--campus { height: auto; aspect-ratio: 4 / 3; }
-  .sa-day .sa-pub-h1 { font-size: clamp(2.25rem, 10vw, 2.75rem); }
-  .sa-day .sa-gbtn { width: 100%; }
-  .sa-split.sa-day .sa-split-panel { order: 0; }
-  .sa-split.sa-day .sa-split-form { padding-bottom: 0; }
-  .sa-split.sa-day .sa-split-panel > .sa-campus { height: auto; }
+  .sa-scene-in { grid-template-columns: minmax(0, 1fr); gap: 0; min-height: 0; padding: 0 0 var(--ground-h); }
+  .sa-scene-copy { padding: var(--s-6) var(--s-5) var(--s-3); }
+  .sa-scene .sa-campus { height: auto; } /* the older 200px phone band does not apply inside the scene card */
+  .sa-scene-in > .sa-campus > .sa-art--campus, .sa-split--app .sa-split-panel .sa-art--campus { height: auto; aspect-ratio: 4 / 3; }
+  .sa-scene .sa-pub-h1 { font-size: clamp(2rem, 9vw, 2.5rem); }
+  .sa-scene .sa-gbtn { width: 100%; }
+  .sa-split--app { padding: var(--s-3); }
+  .sa-split--app .sa-split-panel { order: 0; }
+  .sa-split--app .sa-split-form { padding: var(--s-2) 0 0; }
   .sa-pub-about-grid { grid-template-columns: minmax(0, 1fr); }
 }
