@@ -86,7 +86,7 @@ class AuthCardTriggerTests(TestCase):
         self.assertIn("Sign out?", html)
         # Signing out lands on the split sign-in page with the toast (DEC-337).
         response = self.client.post(reverse("account_logout"), follow=True)
-        self.assertContains(response, 'class="sa-split"')
+        self.assertContains(response, 'class="sa-split sa-day"')
         self.assertContains(response, "You’ve signed out")
 
     def test_registration(self):
@@ -100,7 +100,7 @@ class AuthCardTriggerTests(TestCase):
 
     def test_sign_in_page_is_not_a_card(self):
         response = self.client.get(reverse("account_login"))
-        self.assertRegex(response.content.decode(), r'<div class="sa-split-panel">\s*<div class="sa-campus sa-campus--text">')
+        self.assertRegex(response.content.decode(), r'<div class="sa-split-panel">\s*<div class="sa-campus">')
         self.assertNotContains(response, "data-doodle-slot")
         self.assertNotContains(response, 'class="sa-auth-card')
 

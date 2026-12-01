@@ -362,7 +362,10 @@ class LandingPageTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertTemplateUsed(response, "accounts/landing.html")
         self.assertTemplateUsed(response, "layouts/public.html")
-        for text in ("Raise a concern. Follow it through to resolved.", "How it works", "Submit", "Track",
+        html = response.content.decode()
+        text = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", html))
+        self.assertIn("Raise a concern. Follow it through to resolved.", text)  # "resolved." is marked (DEC-361)
+        for text in ("How it works", "Submit", "Track",
                      "Resolved", "Complaints", "Student Voice", "Meetings", "Section issues", "Who it's for",
                      "Privacy", "About", FOOTER, "Students: use your @student.uol.edu.pk email."):
             self.assertContains(response, text)
@@ -455,10 +458,16 @@ class PublicAuthPageTests(TestCase):
     def test_sign_in_page_is_the_split_screen(self):
         response = self.client.get(reverse("account_login"))
         self.assert_public_page(response)
-        for text in ("Welcome back", "Sign in with your UOL Google account.",
+        # DEC-361: the daytime campus scene, an outlined card, wording that fits first-timers too, and
+        # the same pitch as the public home page (QA_REPORT #9, #10).
+        for text in ("Sign in", "Use your UOL Google account. First time? Students register right after signing in.",
                      "Students: use your @student.uol.edu.pk email.", HOME_LINK,
-                     'class="sa-split"', '<div class="sa-campus sa-campus--text">', "Raise it. Track it. See it resolved."):
+                     'class="sa-split sa-day"', 'class="sa-signin-card"', '<svg class="sa-sky"', '<div class="sa-campus">'):
             self.assertContains(response, text)
+        html = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", response.content.decode()))
+        self.assertIn("Raise a concern. Follow it through to resolved.", html)
+        self.assertNotContains(response, "Welcome back")
+        self.assertNotContains(response, "Raise it. Track it.")
         self.assertNotContains(response, 'class="sa-auth-card')
 
     def test_refusal_pages_offer_a_way_back(self):

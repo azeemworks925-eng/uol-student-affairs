@@ -155,7 +155,8 @@ class DoodleFileTests(SimpleTestCase):
                 if path.stem in LOGO_DOODLES:
                     self.assertEqual(svg.count(f'<g class="{LOGO_DOODLES[path.stem]}"'), 1)  # the official logo, on the building's sign
                 self.assertNotIn("<image", svg)
-                self.assertNotIn("href=", svg)
+                # No links out; the one internal reference is the logo's flat highlight copy (DEC-361).
+                self.assertEqual(svg.count("href="), svg.count('href="#sa-uol-logo"'))
                 self.assertNotIn("hair", svg)  # people were dropped (DEC-354)
 
     def test_only_l_doodles_float(self):
@@ -214,11 +215,11 @@ class HomeHeroArtTests(SimpleTestCase):
 class CampusPanelTests(SimpleTestCase):
     """DEC-356: the campus skyline panel on the sign-in page (with its own two lines) and the public home."""
 
-    def test_the_sign_in_panel_has_the_skyline_and_its_two_lines(self):
+    def test_the_panel_is_the_building_alone(self):
+        # DEC-361: one panel for both pages; its own two lines are gone (both pages use the home pitch).
         html = render_to_string("includes/ui/campus_panel.html", {"text": True})
-        self.assertIn('<div class="sa-campus sa-campus--text">', html)
-        self.assertIn("Raise it. Track it. See it resolved.", html)
-        self.assertIn("Complaints, questions and meetings with your Batch Advisor, in one place.", html)
+        self.assertIn('<div class="sa-campus">', html)
+        self.assertNotIn("Raise it. Track it.", html)
         self.assertIn('<svg data-doodle="climbing-wall" class="sa-art sa-art--campus"', html)
         for gone in ("sa-show", "sa-arcs", "sa-card", "sa-avatar", "dots"):
             self.assertNotIn(gone, html)  # no cards, no carousel dots, no testimonial
@@ -239,6 +240,14 @@ class CampusPanelTests(SimpleTestCase):
         self.assertNotIn("<image", svg)
         self.assertNotIn("<text", svg)  # never redrawn or retyped
         self.assertNotIn("var(--", svg)  # fixed colours come from classes, the same in both themes
+
+    def test_the_logo_is_thickened_and_highlighted_without_blur(self):
+        # DEC-361: a solid offset copy behind the logo (a <use>, not a second drawing) and a same-colour trace.
+        svg = render_to_string("includes/doodles/climbing-wall.html", {})
+        self.assertIn('<use class="uol-logo-shade" href="#sa-uol-logo"', svg)
+        self.assertLess(svg.index("uol-logo-shade"), svg.index('<g class="uol-logo"'))  # painted underneath
+        css = (Path(settings.BASE_DIR) / "static/css/app.css").read_text(encoding="utf-8")
+        self.assertIn("stroke-width: var(--logo-weight, .55)", css)
 
     def test_nothing_fades_filters_or_blends_the_logo(self):
         css = (Path(settings.BASE_DIR) / "static/css/app.css").read_text(encoding="utf-8")
@@ -338,8 +347,8 @@ class CampusPanelTests(SimpleTestCase):
         svg = render_to_string("includes/doodles/climbing-wall.html", {})
         self.assertIn('viewBox="0 0 640 480" preserveAspectRatio="xMaxYMax meet"', svg)
         css = (Path(settings.BASE_DIR) / "static/css/app.css").read_text(encoding="utf-8")
-        # On the public home its height scales with the viewport; it no longer grows with the panel's width.
-        self.assertRegex(css, r"\.sa-pub-hero > \.sa-campus > \.sa-art--campus \{[^}]*height: clamp\(")
+        # On the public home its height scales with the viewport; it no longer grows with the panel's width (DEC-361: the hero's inner grid).
+        self.assertRegex(css, r"\.sa-day-in > \.sa-campus > \.sa-art--campus \{[^}]*height: clamp\(")
         self.assertNotIn("aspect-ratio: 640 / 480", css)
 
     def test_the_climbing_wall_pavement_is_a_flat_strip_past_both_edges(self):
