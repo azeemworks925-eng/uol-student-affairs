@@ -4,7 +4,7 @@
 {% block title %}Departments · UOL Student Affairs{% endblock %}
 {% block content %}
 <div class="sa-page-flow">
-  {% include "includes/ui/banner.html" with title="Departments" subtitle="Staff sign in with their department email." icon="building" pastel="sky" action_template="academics/_department_add_action.html" %}
+  {% include "includes/ui/banner.html" with doodle="departments" title="Departments" subtitle="Staff sign in with their department email." pastel="sky" action_template="academics/_department_add_action.html" %}
 
   <section class="sa-card" aria-labelledby="departments-title">
     <header class="sa-card-head">
@@ -46,7 +46,7 @@
     </ul>
     <p class="sa-small sa-muted mb-0 mt-3">A department with active staff can't be deactivated. Deactivate its staff first.</p>
     {% else %}
-      {% include "includes/ui/empty.html" with title="No departments yet" icon="building" %}
+      {% include "includes/ui/empty.html" with title="No departments yet" %}
     {% endif %}
   </section>
 </div>

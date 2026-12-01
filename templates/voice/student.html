@@ -4,7 +4,7 @@
 {% block title %}Student Voice · UOL Student Affairs{% endblock %}
 {% block content %}
 <div class="sa-page-flow">
-  {% include "includes/ui/banner.html" with title="Student Voice" icon="voice" pastel="lavender" action_template="voice/_student_actions.html" %}
+  {% include "includes/ui/banner.html" with doodle="voice" title="Student Voice" pastel="lavender" action_template="voice/_student_actions.html" %}
 
   {% if total %}
   {% include "includes/ui/stat_tabs.html" %}

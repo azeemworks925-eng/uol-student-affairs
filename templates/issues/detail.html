@@ -11,9 +11,9 @@
 {% block content %}
 <div class="sa-dpage">
   {% if show_private %}
-  {% include "includes/ui/detail_hero.html" with tone=hero_tone reference=issue.reference status_label=issue.get_status_display title=issue.title text=issue.description journey=journey journey_label="Where this issue stands" pills_template="issues/_hero_pills.html" %}
+  {% include "includes/ui/detail_hero.html" with tone=hero_tone doodle=issue.status|status_doodle:"issue" reference=issue.reference status_label=issue.get_status_display title=issue.title text=issue.description journey=journey journey_label="Where this issue stands" pills_template="issues/_hero_pills.html" %}
   {% else %}
-  {% include "includes/ui/detail_hero.html" with tone=hero_tone reference=issue.reference status_label=issue.support_label title=issue.title text=issue.description pills_template="issues/_hero_pills.html" %}
+  {% include "includes/ui/detail_hero.html" with tone=hero_tone doodle=issue.status|status_doodle:"issue" reference=issue.reference status_label=issue.support_label title=issue.title text=issue.description pills_template="issues/_hero_pills.html" %}
   {% endif %}
 
   {% if show_private %}
@@ -33,7 +33,7 @@
         {% endif %}
         {% endfor %}
       </ol>
-      {% else %}{% include "includes/ui/empty.html" with title="No response yet" icon="clock" size="sm" %}{% endif %}
+      {% else %}{% include "includes/ui/empty.html" with title="No response yet" size="sm" %}{% endif %}
     </section>
   </div>
   {% endif %}

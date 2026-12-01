@@ -5,9 +5,9 @@
 {% block crumb %}<li>Meeting</li>{% endblock %}
 {% block content %}
 <div class="sa-dpage">
-  {% if viewer_is_advisor or viewer_is_admin %}{% with title="Meeting with "|add:meeting.student.get_full_name %}{% include "includes/ui/detail_hero.html" with tone=meeting.tone status_label=meeting.get_status_display title=title text=meeting.reason journey=journey journey_label="Where this meeting stands" %}{% endwith %}
-  {% elif meeting.advisor %}{% with title="Meeting with "|add:meeting.advisor.get_full_name %}{% include "includes/ui/detail_hero.html" with tone=meeting.tone status_label=meeting.get_status_display title=title text=meeting.reason journey=journey journey_label="Where this meeting stands" %}{% endwith %}
-  {% else %}{% include "includes/ui/detail_hero.html" with tone=meeting.tone status_label=meeting.get_status_display title="Meeting with your Batch Advisor" text=meeting.reason journey=journey journey_label="Where this meeting stands" %}{% endif %}
+  {% if viewer_is_advisor or viewer_is_admin %}{% with title="Meeting with "|add:meeting.student.get_full_name %}{% include "includes/ui/detail_hero.html" with tone=meeting.tone doodle=meeting.status|status_doodle:"meeting" status_label=meeting.get_status_display title=title text=meeting.reason journey=journey journey_label="Where this meeting stands" %}{% endwith %}
+  {% elif meeting.advisor %}{% with title="Meeting with "|add:meeting.advisor.get_full_name %}{% include "includes/ui/detail_hero.html" with tone=meeting.tone doodle=meeting.status|status_doodle:"meeting" status_label=meeting.get_status_display title=title text=meeting.reason journey=journey journey_label="Where this meeting stands" %}{% endwith %}
+  {% else %}{% include "includes/ui/detail_hero.html" with tone=meeting.tone doodle=meeting.status|status_doodle:"meeting" status_label=meeting.get_status_display title="Meeting with your Batch Advisor" text=meeting.reason journey=journey journey_label="Where this meeting stands" %}{% endif %}
 
   <div class="sa-dmain">
     <section class="sa-card" aria-labelledby="history-title">

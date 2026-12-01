@@ -31,8 +31,8 @@
     {% endfor %}
   </ul>
   {% elif board.awaiting %}
-    {% include "includes/ui/empty.html" with title="No open issues" text="Your section's CR and GR aren't appointed yet." icon="hand" size="sm" %}
+    {% include "includes/ui/empty.html" with title="No open issues" text="Your section's CR and GR aren't appointed yet." size="sm" %}
   {% else %}
-    {% include "includes/ui/empty.html" with title="No open issues" icon="hand" size="sm" %}
+    {% include "includes/ui/empty.html" with title="No open issues" size="sm" %}
   {% endif %}
 </section>

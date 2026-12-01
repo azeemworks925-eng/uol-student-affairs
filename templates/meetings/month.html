@@ -9,7 +9,7 @@
 {% block crumb %}<li>{{ month.title|date:"F Y" }}</li>{% endblock %}
 {% block content %}
 <div class="sa-page-flow">
-  {% if is_student %}{% include "includes/ui/banner.html" with title="Meetings" icon="calendar" pastel="mint" action_template="meetings/_request_action.html" %}{% else %}{% include "includes/ui/banner.html" with title="Meetings" icon="calendar" pastel="mint" %}{% endif %}
+  {% if is_student %}{% include "includes/ui/banner.html" with doodle="meetings" title="Meetings" pastel="mint" action_template="meetings/_request_action.html" %}{% else %}{% include "includes/ui/banner.html" with doodle="meetings" title="Meetings" pastel="mint" %}{% endif %}
   <section class="sa-card sa-cal-card" aria-labelledby="cal-title">
     {% include "meetings/_cal_bar.html" with cal=month title=month.title|date:"F Y" unit="month" active="month" %}
     <table class="sa-month">
@@ -46,7 +46,7 @@
     <h3 class="sa-list-group-title">{{ day.date|date:"l j F" }}</h3>
     <ul class="sa-meeting-list">{% for meeting in day.meetings %}{% include "includes/ui/meeting_row.html" with url_name=detail_url_name show_calendar=True %}{% endfor %}</ul>
     {% empty %}
-    {% include "includes/ui/empty.html" with title="No meetings this month" icon="calendar" size="sm" %}
+    {% include "includes/ui/empty.html" with title="No meetings this month" size="sm" %}
     {% endfor %}
   </section>
 </div>

@@ -1,6 +1,6 @@
 {% load ui %}{# One complaint for staff: the detail model (status-tinted hero with the stepper, history, sticky actions and details). #}
 <div class="sa-dpage">
-  {% include "includes/ui/detail_hero.html" with tone=tone reference=complaint.reference status_label=complaint.get_status_display title=complaint.title text=complaint.description journey=journey title_id="case-title" pills_template="complaints/_locked_pill.html" %}
+  {% include "includes/ui/detail_hero.html" with tone=tone doodle=complaint.status|status_doodle:"complaint" reference=complaint.reference status_label=complaint.get_status_display title=complaint.title text=complaint.description journey=journey title_id="case-title" pills_template="complaints/_locked_pill.html" %}
 
   <div class="sa-dmain">{% include "complaints/_timeline.html" %}</div>
 

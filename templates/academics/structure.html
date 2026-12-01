@@ -3,7 +3,7 @@
 {% block title %}Academic Structure · UOL Student Affairs{% endblock %}
 {% block content %}
 <div class="sa-page-flow">
-  {% include "includes/ui/banner.html" with title="Academic Structure" icon="layers" pastel="mint" %}
+  {% include "includes/ui/banner.html" with doodle="structure" title="Academic Structure" pastel="mint" %}
   {% include "includes/ui/stat_tabs.html" %}
 
   <div class="sa-structure-grid">
@@ -18,7 +18,7 @@
     {% if cohort_total %}
     <ul class="sa-tree">{% include "academics/_tree_node.html" with node=tree %}</ul>
     {% else %}
-      {% include "includes/ui/empty.html" with title="No classes yet" icon="layers" %}
+      {% include "includes/ui/empty.html" with title="No classes yet" %}
     {% endif %}
   </section>
 </div>

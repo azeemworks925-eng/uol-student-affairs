@@ -3,7 +3,7 @@
 {# Step 1 of 2: write the issue. Nothing is stored until it is published from the review step (DEC-324). #}
 {% block title %}Raise a section issue · UOL Student Affairs{% endblock %}
 {% block crumb %}<li>Raise an issue</li>{% endblock %}
-{% block banner %}{% include "includes/ui/banner.html" with title="Raise a section issue" subtitle=period|cohort_short icon="hand" pastel="peach" %}{% endblock %}
+{% block banner %}{% include "includes/ui/banner.html" with doodle="issues" title="Raise a section issue" subtitle=period|cohort_short pastel="peach" %}{% endblock %}
 {% block steps %}{% include "includes/ui/journey.html" with journey=steps journey_label="Steps" %}{% endblock %}
 {% block form %}
 <form method="post" novalidate data-once-submit data-form>

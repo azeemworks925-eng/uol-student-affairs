@@ -89,10 +89,10 @@ def tone(value, domain=None):
 
 
 @register.filter
-def detail_doodle(tone_name):
-    """The detail hero's corner doodle for a tone: "resolved" -> "landed"."""
+def status_doodle(status, domain):
+    """The detail hero's corner doodle for a status: {{ complaint.status|status_doodle:"complaint" }}."""
     from accounts import tones
-    return tones.detail_doodle(tone_name)
+    return tones.status_doodle(status, domain)
 
 
 @register.filter

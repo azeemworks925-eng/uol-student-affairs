@@ -3,7 +3,7 @@
 {# Step 2 of 2: review, similar open issues beside it (non-blocking), then an explicit confirmation (DEC-324). #}
 {% block title %}Review your issue · UOL Student Affairs{% endblock %}
 {% block crumb %}<li>Review</li>{% endblock %}
-{% block banner %}{% include "includes/ui/banner.html" with title="Raise a section issue" subtitle=period|cohort_short icon="hand" pastel="peach" %}{% endblock %}
+{% block banner %}{% include "includes/ui/banner.html" with doodle="issues" title="Raise a section issue" subtitle=period|cohort_short pastel="peach" %}{% endblock %}
 {% block steps %}{% include "includes/ui/journey.html" with journey=steps journey_label="Steps" %}{% endblock %}
 {% block form %}
 {% if confirm_error %}<div class="sa-message sa-message--error mb-3" role="alert">{{ confirm_error }}</div>{% endif %}

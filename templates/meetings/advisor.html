@@ -3,9 +3,9 @@
 {% block title %}Meetings · UOL Student Affairs{% endblock %}
 {% block content %}
 <div class="sa-page-flow">
-  {% include "includes/ui/banner.html" with title="Meetings" icon="calendar" pastel="mint" %}
+  {% include "includes/ui/banner.html" with doodle="meetings" title="Meetings" pastel="mint" %}
   {% if not has_cohorts %}
-    {% include "includes/ui/empty.html" with title="No classes yet" text="Assigned classes appear here." icon="users" %}
+    {% include "includes/ui/empty.html" with title="No classes yet" text="Assigned classes appear here." %}
   {% else %}
   {% include "includes/ui/stat_tabs.html" %}
   {% if show_cohort_filter or has_filters %}<div class="sa-filterbar">{% if show_cohort_filter %}{% include "includes/ui/filter_chip.html" with label="Class" param="cohort" choices=cohort_choices current=current.cohort %}{% endif %}{% include "includes/ui/active_filters.html" %}</div>{% endif %}
@@ -15,7 +15,7 @@
   {% elif has_filters %}
     {% include "includes/ui/empty.html" with variant="no-results" title="No results" text="Nothing matches these filters." %}
   {% else %}
-    {% url 'advisor_meeting_schedule' as schedule_url %}{% include "includes/ui/empty.html" with title="No meetings yet" icon="calendar" link_url=schedule_url link_label="Schedule meeting" %}
+    {% url 'advisor_meeting_schedule' as schedule_url %}{% include "includes/ui/empty.html" with title="No meetings yet" link_url=schedule_url link_label="Schedule meeting" %}
   {% endif %}
   {% endif %}
 </div>

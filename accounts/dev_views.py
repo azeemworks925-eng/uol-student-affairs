@@ -14,9 +14,8 @@ from django.views.decorators.http import require_GET
 
 from . import tones
 
-# The P3b doodle set (DEC-354), in review order: (number, file in includes/doodles/, size, what it is for).
+# The P3b doodle set (DEC-354), in review order (#1, the sign-in student, became the showcase panel): (number, file in includes/doodles/, size, what it is for).
 DOODLES = (
-    (1, "signin", "l", "Sign-in panel"),
     (2, "profile-card", "l", "Registration, Complete your profile"),
     (3, "error", "l", "400 / 403 / 404 / 500"),
     (4, "status-sent", "s", "Received, Waiting, Requested"),

@@ -1,17 +1,14 @@
 {% comment %}
-  Empty state: doodle slot -> headline -> one line -> optional action. Never a dashed box.
+  Empty state: doodle -> headline -> one line -> optional action. Never a dashed box. The doodle
+  (DEC-354) follows the variant: a magnifying glass, a plane parked in a tray, a tray with a tick.
   title; text (optional, one line); link_url + link_label (optional action);
   variant: nothing-yet (default) | no-results | all-caught-up;
   reset_url (no-results: the "↺ Reset filters" action; defaults to this page without its query);
   reset_label (optional: the no-results action's label, default "Reset filters");
-  icon (optional: the neutral placeholder in the doodle slot until Prompt 3's doodles);
   size: md (default) | sm (inside a popover or a small card).
 {% endcomment %}
 <div class="sa-empty sa-empty--{{ variant|default:'nothing-yet' }}{% if size == 'sm' %} sa-empty--sm{% endif %}">
-  <div class="sa-empty-art sa-tone--{% if variant == 'no-results' %}amber{% elif variant == 'all-caught-up' %}mint{% else %}sky{% endif %}" aria-hidden="true" data-doodle-slot="{{ variant|default:'nothing-yet' }}">
-    <svg class="sa-i" aria-hidden="true" focusable="false"><use href="#i-{% if icon %}{{ icon }}{% elif variant == 'no-results' %}search{% elif variant == 'all-caught-up' %}check{% else %}inbox{% endif %}"/></svg>
-    {% if variant == "all-caught-up" %}<span class="sa-sparkle"><svg class="sa-i" aria-hidden="true" focusable="false"><use href="#i-sparkle"/></svg></span>{% endif %}
-  </div>
+  <div class="sa-empty-art sa-tone--{% if variant == 'no-results' %}amber{% elif variant == 'all-caught-up' %}mint{% else %}sky{% endif %}" aria-hidden="true">{% if variant == "no-results" %}{% include "includes/ui/doodle.html" with name="empty-search" %}{% elif variant == "all-caught-up" %}{% include "includes/ui/doodle.html" with name="empty-caught-up" %}{% else %}{% include "includes/ui/doodle.html" with name="empty-nothing" %}{% endif %}</div>
   <p class="title">{{ title }}</p>
   {% if text %}<p class="sa-empty-text">{{ text }}</p>{% endif %}
   {% if variant == "no-results" %}

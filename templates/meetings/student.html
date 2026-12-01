@@ -4,7 +4,7 @@
 {% block title %}Meetings · UOL Student Affairs{% endblock %}
 {% block content %}
 <div class="sa-page-flow">
-  {% include "includes/ui/banner.html" with title="Meetings" icon="calendar" pastel="mint" action_template="meetings/_request_action.html" %}
+  {% include "includes/ui/banner.html" with doodle="meetings" title="Meetings" pastel="mint" action_template="meetings/_request_action.html" %}
   {% url "student_meeting_request" as request_url %}
   {% if total %}
   {% include "includes/ui/stat_tabs.html" %}
@@ -16,7 +16,7 @@
   {% endif %}
   {% else %}
   <div class="sa-listbar"><div class="sa-listbar-end">{% include "meetings/_view_switch.html" with active="list" %}</div></div>
-  {% include "includes/ui/empty.html" with title="No meetings yet" text="Ask your Batch Advisor for a time." icon="calendar" link_url=request_url link_label="Request a meeting" %}
+  {% include "includes/ui/empty.html" with title="No meetings yet" text="Ask your Batch Advisor for a time." link_url=request_url link_label="Request a meeting" %}
   {% endif %}
 </div>
 

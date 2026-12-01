@@ -1,6 +1,6 @@
 {% load ui %}{# One submission for staff: the detail model. The Super Admin's view is read-only (no forms, no POST routes). #}
 <div class="sa-dpage">
-  {% include "includes/ui/detail_hero.html" with tone=submission.tone status_label=submission.get_status_display title=submission.get_type_display|add:" from "|add:submission.student.get_full_name text=submission.text journey=journey journey_label="Where this stands" pills_template="voice/_type_pill.html" title_id="case-title" %}
+  {% include "includes/ui/detail_hero.html" with tone=submission.tone doodle=submission.status|status_doodle:"voice" status_label=submission.get_status_display title=submission.get_type_display|add:" from "|add:submission.student.get_full_name text=submission.text journey=journey journey_label="Where this stands" pills_template="voice/_type_pill.html" title_id="case-title" %}
 
   <div class="sa-dmain">{% include "voice/_timeline.html" %}</div>
 

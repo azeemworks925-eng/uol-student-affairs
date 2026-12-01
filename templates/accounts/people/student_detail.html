@@ -26,7 +26,7 @@
       <section class="sa-card" aria-labelledby="history-title">
         {% include "includes/ui/card_head.html" with title="Profile history" id="history-title" %}
         {% if history %}{% include "accounts/people/_change_timeline.html" with changes=history %}
-        {% else %}{% include "includes/ui/empty.html" with title="No changes yet" icon="clock" size="sm" %}{% endif %}
+        {% else %}{% include "includes/ui/empty.html" with title="No changes yet" size="sm" %}{% endif %}
       </section>
     </div>
 

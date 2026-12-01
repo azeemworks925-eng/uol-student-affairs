@@ -1,12 +1,12 @@
 {% extends "layouts/app.html" %}
-{% load static assets %}
+{% load static assets ui %}
 {# Complaint details for the student who submitted it (DEC-031, DEC-221 to DEC-224). #}
 {% block title %}{{ complaint.reference }} · UOL Student Affairs{% endblock %}
 {% block crumb_root %}<li><a href="{{ back_url }}">Complaints</a></li>{% endblock %}
 {% block crumb %}<li class="mono">{{ complaint.reference }}</li>{% endblock %}
 {% block content %}
 <div class="sa-dpage">
-  {% include "includes/ui/detail_hero.html" with tone=tone reference=complaint.reference status_label=complaint.get_status_display title=complaint.title text=complaint.description journey=journey pills_template="complaints/_locked_pill.html" %}
+  {% include "includes/ui/detail_hero.html" with tone=tone doodle=complaint.status|status_doodle:"complaint" reference=complaint.reference status_label=complaint.get_status_display title=complaint.title text=complaint.description journey=journey pills_template="complaints/_locked_pill.html" %}
 
   <div class="sa-dmain">{% include "complaints/_timeline.html" %}</div>
 

@@ -6,7 +6,7 @@
 {% block crumb %}<li>Profile history</li>{% endblock %}
 {% block content %}
 <div class="sa-page-flow">
-  {% include "includes/ui/banner.html" with title="Profile history" icon="clock" pastel="sky" action_template="accounts/people/_history_pill.html" %}
+  {% include "includes/ui/banner.html" with doodle="history" title="Profile history" pastel="sky" action_template="accounts/people/_history_pill.html" %}
   <div class="sa-filterbar">
     <form method="get" action="{% url 'super_admin_student_changes' %}" class="sa-pill-search" role="search">
       <svg class="sa-i" aria-hidden="true" focusable="false"><use href="#i-search"/></svg>
@@ -25,7 +25,7 @@
   {% elif has_filters %}
     {% include "includes/ui/empty.html" with variant="no-results" title="No results" text="Nothing matches these filters." %}
   {% else %}
-    {% include "includes/ui/empty.html" with title="No changes yet" icon="clock" %}
+    {% include "includes/ui/empty.html" with title="No changes yet" %}
   {% endif %}
 </div>
 {% endblock %}

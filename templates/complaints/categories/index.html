@@ -4,7 +4,7 @@
 {% block title %}Complaint Categories · UOL Student Affairs{% endblock %}
 {% block content %}
 <div class="sa-page-flow">
-  {% include "includes/ui/banner.html" with title="Complaint Categories" icon="tags" pastel="amber" action_template="complaints/categories/_add_action.html" %}
+  {% include "includes/ui/banner.html" with title="Complaint Categories" pastel="amber" action_template="complaints/categories/_add_action.html" %}
 
   <section class="sa-card" aria-labelledby="categories-title">
     <header class="sa-card-head">
@@ -31,7 +31,7 @@
       {% endfor %}
     </ol>
     {% else %}
-      {% include "includes/ui/empty.html" with title="No categories yet" icon="tags" %}
+      {% include "includes/ui/empty.html" with title="No categories yet" %}
     {% endif %}
   </section>
 </div>

@@ -2,7 +2,7 @@
 {# One-time student registration (DEC-201, DEC-202), with gender as a segmented control (P4b, DEC-351). #}
 {% block title %}Complete registration · UOL Student Affairs{% endblock %}
 {% block card_class %} sa-auth-card--wide{% endblock %}
-{% block doodle %}auth-registration{% endblock %}
+{% block doodle %}{% include "includes/ui/doodle.html" with name="profile-card" %}{% endblock %}
 {% block content %}
   <h1 class="sa-auth-title">Complete your profile</h1>
   <p class="sa-auth-chip"><svg class="sa-i" aria-hidden="true" focusable="false"><use href="#i-user"/></svg>{{ user.email }}</p>

@@ -3,7 +3,7 @@
 {% block title %}Staff · UOL Student Affairs{% endblock %}
 {% block content %}
 <div class="sa-page-flow">
-  {% include "includes/ui/banner.html" with title="Staff" icon="users" pastel="lavender" action_template="accounts/people/_staff_actions.html" %}
+  {% include "includes/ui/banner.html" with doodle="staff" title="Staff" pastel="lavender" action_template="accounts/people/_staff_actions.html" %}
   {% include "includes/ui/stat_tabs.html" %}
   {% if uncovered and tab == "advisors" %}
   <div class="sa-notice" role="note">
@@ -43,7 +43,7 @@
   {% elif has_filters %}
     {% include "includes/ui/empty.html" with variant="no-results" title="No results" text="Nothing matches these filters." %}
   {% else %}
-    {% include "includes/ui/empty.html" with title="No staff yet" icon="users" %}
+    {% include "includes/ui/empty.html" with title="No staff yet" %}
   {% endif %}
 </div>
 

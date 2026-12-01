@@ -1,7 +1,7 @@
 {% extends "layouts/auth.html" %}
 {# Complete your profile (P4b, DEC-351): one field for a student registered before gender was asked. #}
 {% block title %}Complete your profile · UOL Student Affairs{% endblock %}
-{% block doodle %}auth-registration{% endblock %}
+{% block doodle %}{% include "includes/ui/doodle.html" with name="profile-card" %}{% endblock %}
 {% block content %}
   <h1 class="sa-auth-title">Complete your profile</h1>
   <p class="sa-auth-chip"><svg class="sa-i" aria-hidden="true" focusable="false"><use href="#i-user"/></svg>{{ user.email }}</p>

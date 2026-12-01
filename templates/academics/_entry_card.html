@@ -50,7 +50,7 @@
     {% endfor %}
   </ul>
   {% else %}
-    {% include "includes/ui/empty.html" with title="Nothing yet" icon="layers" size="sm" %}
+    {% include "includes/ui/empty.html" with title="Nothing yet" size="sm" %}
   {% endif %}
 
   <dialog class="sa-dialog" id="{{ card.add_id }}" aria-labelledby="{{ card.add_title }}"{% if card.add_open %} data-open-on-load{% endif %}>

@@ -3,10 +3,10 @@
 {% block title %}Section issues · UOL Student Affairs{% endblock %}
 {% block content %}
 <div class="sa-page-flow">
-  {% if read_only %}{% include "includes/ui/banner.html" with title="Section issues" icon="hand" pastel="amber" action_template="issues/_view_only.html" %}{% else %}{% include "includes/ui/banner.html" with title="Section issues" icon="hand" pastel="amber" %}{% endif %}
+  {% if read_only %}{% include "includes/ui/banner.html" with doodle="issues" title="Section issues" pastel="amber" action_template="issues/_view_only.html" %}{% else %}{% include "includes/ui/banner.html" with doodle="issues" title="Section issues" pastel="amber" %}{% endif %}
 
   {% if not has_cohorts %}
-    {% include "includes/ui/empty.html" with title="No classes yet" text="Assigned classes appear here." icon="users" %}
+    {% include "includes/ui/empty.html" with title="No classes yet" text="Assigned classes appear here." %}
   {% else %}
   {% include "includes/ui/stat_tabs.html" %}
   {% include "issues/_filters.html" %}
@@ -16,7 +16,7 @@
   {% elif has_filters %}
     {% include "includes/ui/empty.html" with variant="no-results" title="No results" text="Nothing matches these filters." %}
   {% else %}
-    {% include "includes/ui/empty.html" with title="No section issues yet" icon="hand" %}
+    {% include "includes/ui/empty.html" with title="No section issues yet" %}
   {% endif %}
   {% endif %}
 </div>

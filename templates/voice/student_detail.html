@@ -6,7 +6,7 @@
 {% block crumb %}<li>{{ submission.get_type_display }}</li>{% endblock %}
 {% block content %}
 <div class="sa-dpage">
-  {% include "includes/ui/detail_hero.html" with tone=submission.tone status_label=submission.get_status_display title=submission.get_type_display text=submission.text journey=journey journey_label="Where this stands" pills_template="voice/_type_pill.html" private=True %}
+  {% include "includes/ui/detail_hero.html" with tone=submission.tone doodle=submission.status|status_doodle:"voice" status_label=submission.get_status_display title=submission.get_type_display text=submission.text journey=journey journey_label="Where this stands" pills_template="voice/_type_pill.html" private=True %}
 
   <div class="sa-dmain">{% include "voice/_timeline.html" %}</div>
 
