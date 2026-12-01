@@ -340,3 +340,32 @@ class CampusPanelTests(SimpleTestCase):
         self.assertNotRegex(rules, r"#[0-9A-Fa-f]{3,6}\b")  # colours come from tokens
         self.assertIn("animation: sa-campus-in calc(var(--dur) * 1.6)", css)  # one 400ms fade-in
         self.assertNotRegex(rules, r"infinite")
+
+
+class DensityTests(SimpleTestCase):
+    """r9 density pass: 1536px at 100% reads like the old 80%, through the tokens only."""
+
+    def setUp(self):
+        self.css = (Path(settings.BASE_DIR) / "static/css/app.css").read_text(encoding="utf-8")
+
+    def px(self, name):
+        value = re.search(rf"--{name}: ([\d.]+)(rem|px)", self.css)
+        return float(value.group(1)) * (16 if value.group(2) == "rem" else 1)
+
+    def test_body_text_and_click_targets_keep_their_floors(self):
+        self.assertGreaterEqual(self.px("fs-body"), 14)
+        for token in ("ctl-h", "nav-h"):
+            self.assertGreaterEqual(self.px(token), 40)
+        self.assertIn("--ctl-h: 44px; --ctl-h-lg: 48px; --nav-h: 44px; --fs-input: 16px;", self.css)  # phones
+
+    def test_no_zoom_hacks(self):
+        for hack in ("zoom:", "scale(.8", "scale(0.8"):
+            self.assertNotIn(hack, self.css)
+
+    def test_the_tightened_scale(self):
+        self.assertLess(self.px("gap"), 24)
+        self.assertLess(self.px("sa-sidebar-w"), 248)
+        self.assertLess(self.px("sa-topbar-h"), 64)
+        for rule in (".sa-nav-link { isolation: isolate; gap: 12px; min-height: var(--nav-h);",
+                     ".sa-card { padding: var(--card-pad); }", "padding: var(--hero-pad);"):
+            self.assertIn(rule, self.css)
