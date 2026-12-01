@@ -34,7 +34,7 @@ Every V1 module is merged into `main`:
 | P4b Gender + CR/GR | Gender field with registration and Complete your profile, the GR rule (server-enforced), Swap CR and GR removed, the CR/GR picker page, gender in People | Done (DEC-351) |
 | P4c Logic + polish | Card time line and share of class (no unlabelled bars), filter bars packed left, CR/GR picker fixes, search typeahead, demo-data clean-up; role switcher not built (needs permission changes) | Done (DEC-352) |
 | P4d Logic + naming fixes | Owner on closing, share of class with the raiser, current-only CR/GR badges and "Raised as", one name per feature ("Section issues", "CR/GR"), Voice time line, "Student · CR", typeahead names for staff, detail-page gap | Done (DEC-353) |
-| P3b Doodles + moments | The doodle set into every empty slot P1, P2 and P3a left (auth, error pages, form tips, banners, detail heroes, empty states), success moments and the loading plane; the campus art (home heroes, sign-in and public home), the official logo, and a density pass | In progress on `p3b-doodles` (art rounds r9 and r10 and the density pass done, DEC-358, DEC-359; DEC-354 to DEC-356 still to be written) |
+| P3b Doodles + moments | The doodle set into every empty slot P1, P2 and P3a left (auth, error pages, form tips, banners, detail heroes, empty states), success moments and the loading plane; the campus art (home heroes, sign-in and public home), the official logo, and a density pass | In progress on `p3b-doodles` (art rounds r9 to r11 and the density pass done, DEC-358 to DEC-360; DEC-354 to DEC-356 still to be written) |
 | CSS consolidation | `static/css/app.css` into one layer (see Known limitations) | Not started |
 | Final QA | Full pass of every page, every role, light and dark, before the final submission | Not started |
 
@@ -47,7 +47,12 @@ A density pass through the tokens makes 1536px at 100% read like the old 80% zoo
 click targets 40px or more). The scene generator is `docs/design/campus_scenes.py`.
 Art round r10 (1 Dec, DEC-359): the courtyard was rejected; the Batch Advisor scene is now the EE
 building (refs 20 to 23), and the flag was redrawn flat with the crescent centred. The mosque scene
-is approved. Awaiting the owner's review of the EE building and the flag.
+is approved.
+Art round r11 (1 Dec, DEC-360): the home hero is taller (about 300px at 1536); the EE building
+is drawn whole (full roofline, both ends finished) with a detailed entrance (coffered soffit, glass
+wall and doors over two steps, the sloped canopy on two curved arches); the deeper gold logo file
+was copied in. Awaiting the owner's review: this is the final attempt at the EE building, and if it
+is rejected the Batch Advisor home uses the Student scene. The flag also still awaits review.
 
 Notes for P3b from the P2b visual check: the empty doodle slots (form tips card, banners,
 detail heroes, success moment) are sized but blank; on phones the status tabs scroll sideways
@@ -59,7 +64,7 @@ and "AC is dead" are real records on the owner's own student account and are kep
 
 ## Last verified commit
 
-`7e9776c` on `p3b-doodles` (the EE building and the flag; later commits change docs only).
+`e588a0c` on `p3b-doodles` (art round r11; later commits change docs only).
 The full suite was run on it with the CI SQLite settings: 1436 tests, 1401 passed, 35 skipped
 (the MySQL row-lock concurrency tests). It was not re-run on MySQL in this round.
 
