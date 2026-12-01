@@ -256,83 +256,144 @@ def mosque():
 
 
 # ---------------------------------------------------------------- 2. Batch Advisor: the EE building
-def curved():
-    """The EE building (refs 20 to 23), close to front-on and big: it rises past the art's top edge
-    and runs past its right edge, so the hero's own edges crop it. Its left corner is the scene's left
-    edge: a brick-clad side panel with a shaded return face and a palm in front, a real corner.
+def shade(d, opacity):  # a darkening layer: the recess, the canopy's underside
+    return f'<path class="wus" opacity="{opacity}" d="{d}"/>'
 
-    Front to back along the facade: the side panel, the recessed entrance bay (coffered soffit,
-    glass doors) under the tilted steel-and-glass canopy on two curved arches, then the grey
-    concrete frame with tall brick piers between columns of glass windows (one even grid).
+
+def quad(a, b, c, d):  # a perspective quad, to one decimal
+    return "M" + "L".join(f"{n(x)} {n(y)}" for x, y in (a, b, c, d)) + "Z"
+
+
+def lerp(p, q, t):
+    return (p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t)
+
+
+def curved():
+    """The EE building (refs 20 to 23), whole and front-on: the full roofline shows under the hero's
+    green sky (about three quarters of the hero's height), and both ends are finished corners with a
+    shaded return face. Left to right: a brick-clad end panel, the grey concrete frame with one even
+    window grid, the brick end with piers between two window columns.
+
+    The focal point is the entrance (refs 22, 23), centred at x = 240: a recessed bay two storeys
+    high with a coffered soffit, a full-height glass wall with mullions and glass double doors over
+    two shallow steps, and in front the sloped steel-and-glass canopy, seen from below, on two curved
+    steel arches that rise from the paving. Palms and potted shrubs stand in front; the circle-
+    patterned paving runs off both edges.
     """
-    G = 262                       # the paving's top edge (the building's base)
-    TOP = -260                    # far above the art: the hero's top edge crops the building
+    G = 264                                     # the paving's top edge (the building's base)
+    L0, L1, R0, R1 = 18, 84, 396, 462           # the brick end panels; the concrete frame between
+    tops = [230 - 27 * k for k in range(8)]     # storey lines: 230 (ground storey) ... 41 (roof)
+    ROOF = tops[-1]
     b = []
-    # The return face (turned away: one step darker) and the brick side panel with its grey edges.
-    b.append(path("wl wb2", f"M0 {TOP}H14V{G}H0Z") + path("wq", f"M0 {TOP}H14V{G}H0Z"))
-    b.append(brick("wb", 14, TOP, 78, G - TOP))
-    b.append(rect("wl wk", 14, TOP, 6, G - TOP) + rect("wl wk", 86, TOP, 6, G - TOP))
-    # The concrete body behind everything to the right.
-    b.append(rect("wl wk", 92, TOP, 640, G - TOP))
-    # The window grid: bays of [brick pier | a column of windows], one pitch, one row height.
-    x0, pitch, ww, row_h = 196, 44, 22, 38
-    rows = [G - 68 - row_h * i for i in range(12)]  # from the first floor up, past the top edge
-    cols = 8                                         # enough to run past the art's right edge
-    piers, wins = [], []
-    for j in range(cols):
-        bx = x0 + pitch * j
-        piers.append(f"M{n(bx + 4)} {TOP}h{n(pitch - ww - 8)}V{G - 34}h-{n(pitch - ww - 8)}Z")
-        wins += [rr(bx + pitch - ww - 4, y, ww, 30, 1) for y in rows]
-    b.append(path("wl wb", "".join(piers)) + path("wq", "".join(piers)))
+    # Return faces (turned away: darker), the brick end panels with concrete edges, the concrete frame.
+    for x in (L0 - 8, R1):
+        b.append(path("wl wb2", f"M{x} {ROOF}h8V{G}h-8Z") + path("wq", f"M{x} {ROOF}h8V{G}h-8Z"))
+    b.append(brick("wb", L0, ROOF, L1 - L0, G - ROOF) + brick("wb", R0, ROOF, R1 - R0, G - ROOF))
+    b.append(group("wl wk", [rr(x, ROOF, 5, G - ROOF, 0) for x in (L0, L1 - 5, R0, R1 - 5)]))
+    b.append(rect("wl wk", L1, ROOF, R0 - L1, G - ROOF))
+    # The roofline: a plant room behind the parapet, the white coping over the whole width.
+    b.append(rect("wl wk", 206, ROOF - 12, 68, 12))
+    b.append(path("wx", f"M210 {ROOF - 8}h60M210 {ROOF - 4}h60"))
+    b.append(rect("wl wv", L0 - 10, ROOF - 6, R1 - L0 + 20, 7))
+    # The concrete frame's window grid: 13 columns on one pitch, a window per storey, each with a
+    # mullion; below the recess's top (storeys 1 to 3) the five centre columns give way to the entrance.
+    pitch, ww, wh = 24, 16, 17
+    cents = [L1 + pitch / 2 + pitch * j for j in range(13)]
+    wins, mull = [], []
+    for k in range(1, 8):
+        y = tops[k] + 5
+        for j, c in enumerate(cents):
+            if k <= 3 and 4 <= j <= 8:
+                continue
+            wins.append(rr(c - ww / 2, y, ww, wh, 1))
+            mull.append(f"M{n(c)} {y}v{wh}")
     b.append(group("wl ww", wins))
-    b.append(path("wx", "".join(f"M{n(bx + pitch - ww - 4 + ww / 2)} {TOP}V{G - 40}" for bx in (x0 + pitch * j for j in range(cols)))))
-    # The ground floor of the grid: a glazed base with even mullions and a door.
-    b.append(rect("wl ww", 196, G - 30, 520, 30))
-    b.append(path("wx", "".join(f"M{n(196 + 21 * k)} {G - 30}V{G}" for k in range(1, 25))))
-    b.append(double_door(196 + pitch * 4 + 21, 24, G - 26, bottom=G, canopy=False))
-    # Upper floors over the entrance bay: the same window rows, set in concrete.
-    over = [rr(104 + 30 * j, y, 22, 30, 1) for y in rows if y + 30 < 112 for j in range(3)]
-    b.append(group("wl ww", over))
-    # The recessed entrance bay: a dark recess, a coffered soffit in perspective, glass doors.
-    rx0, rx1, rtop = 96, 192, 118
-    b.append(rect("wl wus", rx0, rtop, rx1 - rx0, G - rtop))
-    soff = [(rx0, rtop), (rx1, rtop), (rx1 - 14, rtop + 26), (rx0 + 14, rtop + 26)]
-    b.append(path("wl wv2", poly(soff)))
-    cof = []
-    for k in range(1, 4):  # the coffers: lines converging to the recess's back edge
-        t = k / 4
-        cof.append(f"M{n(rx0 + (rx1 - rx0) * t)} {rtop}L{n(rx0 + 14 + (rx1 - rx0 - 28) * t)} {rtop + 26}")
-    for t in (1 / 3, 2 / 3):
-        y = rtop + 26 * t
-        cof.append(f"M{n(rx0 + 14 * t)} {n(y)}H{n(rx1 - 14 * t)}")
-    b.append(path("wx", "".join(cof)))
-    b.append(rect("wl ww", rx0 + 14, rtop + 26, rx1 - rx0 - 28, G - rtop - 26))
-    b.append(path("wx", "".join(f"M{n(rx0 + 14 + (rx1 - rx0 - 28) * k / 4)} {rtop + 26}V{G}" for k in (1, 3))))
-    b.append(double_door((rx0 + rx1) / 2, 30, G - 38, bottom=G, canopy=False))
-    # The tilted steel-and-glass canopy on two curved arches, in front of the entrance.
-    for ax, lean in ((70, 1), (176, 1)):
-        b.append(path("wl wk", f"M{ax - 3} {G}Q{ax + 8 * lean} 206 {ax + 30} 186L{ax + 34} 190Q{ax + 13 * lean} 208 {ax + 4} {G}Z"))
-    cp = [(34, 188), (228, 164), (242, 180), (46, 212)]  # higher at the back, lower at the front
-    b.append(path("wl ww2", poly(cp)))
-    ribs = "".join(f"M{n(34 + 194 * t)} {n(188 - 24 * t)}L{n(46 + 196 * t)} {n(212 - 32 * t)}" for t in (k / 8 for k in range(1, 8)))
-    b.append(path("wx", ribs + "M40 200L235 172"))
-    b.append(path("wl wk", poly([(46, 212), (242, 180), (242, 185), (46, 217)])))  # the steel fascia
-    # The paving: brick, with circles in perspective, running off the bottom and both edges.
+    b.append(path("wx", "".join(mull) + "".join(f"M{L1} {t}H{R0}" for t in tops[1:-1])))
+    # The brick ends' windows: a column at the left panel's inner edge, two columns on the right.
+    for xs in ((62,), (410, 436)):  # each panel its own grid
+        b.append(group("wl ww", [rr(x, tops[k] + 6, 12, 15, 1) for k in range(1, 8) for x in xs]))
+    # The ground storey of the frame: a glazed base with even mullions either side of the entrance.
+    for x0, x1 in ((L1 + 4, 176), (304, R0 - 4)):
+        b.append(rect("wl ww", x0, tops[0] + 6, x1 - x0, G - tops[0] - 6))
+        b.append(path("wx", "".join(f"M{n(x0 + (x1 - x0) * m / 7)} {tops[0] + 6}V{G}" for m in range(1, 7))
+                      + f"M{x0} {tops[0] + 18}H{x1}"))
+
+    # ---- The entrance bay: open from the paving to the storey line at y = 149 (refs 22, 23).
+    o0, o1, top = 180, 300, tops[3]             # the opening in the facade
+    i0_, i1_, back = 192, 288, top + 22         # the back (glass) wall, seen in perspective
+    floor = G - 8                               # the recess floor at the glass wall (two steps up)
+    # The side returns of the recess (in shadow) and the coffered soffit: a grid of square panels.
+    b.append(path("wl wus", quad((o0, top), (i0_, back), (i0_, floor), (o0, G))))
+    b.append(path("wl wus", quad((o1, top), (i1_, back), (i1_, floor), (o1, G))))
+    b.append(path("wl wv2", quad((o0, top), (o1, top), (i1_, back), (i0_, back))))
+    cols, rows = 8, 3
+    coffers = []
+    for r in range(rows):
+        for c in range(cols):
+            def at(u, v):  # u across the bay, v front (0) to back (1)
+                return lerp(lerp((o0, top), (o1, top), u), lerp((i0_, back), (i1_, back), u), v)
+            u0, u1 = (c + .16) / cols, (c + .84) / cols
+            v0, v1 = (r + .18) / rows, (r + .82) / rows
+            coffers.append(quad(at(u0, v0), at(u1, v0), at(u1, v1), at(u0, v1)))
+    b.append(path("wus", "".join(coffers)))
+    b.append(path("wx", "".join(quad(lerp((o0, top), (i0_, back), r / rows), lerp((o1, top), (i1_, back), r / rows),
+                                     lerp((o1, top), (i1_, back), (r + 1) / rows), lerp((o0, top), (i0_, back), (r + 1) / rows))
+                                for r in range(rows))))
+    # The full-height glass wall: mullions on an even grid, transoms at the storey lines.
+    gw = i1_ - i0_
+    b.append(rect("wl ww", i0_, back, gw, floor - back))
+    b.append(path("wx", "".join(f"M{n(i0_ + gw * m / 8)} {back}V{floor}" for m in range(1, 8) if m != 4)
+                  + f"M{i0_} {tops[2]}H{i1_}M{i0_} {tops[1]}H{i1_}"))
+    b.append(shade(f"M{i0_} {back}h{gw}v18h-{gw}Z", .45))          # the soffit's shadow on the glass
+    b.append(shade(f"M{i0_} {back}h{gw}V{floor}h-{gw}Z", .18))     # the whole recess a step darker
+    # The glass double doors in their dark frame, handles, and the two shallow steps.
+    dw, dt = 32, floor - 32
+    b.append(rect("wl wz", 240 - dw / 2 - 3, dt - 3, dw + 6, floor - dt + 3))
+    b.append(rect("wl ww2", 240 - dw / 2, dt, dw / 2, floor - dt) + rect("wl ww2", 240, dt, dw / 2, floor - dt))
+    b.append(group("wl wv", [rr(232, dt + 10, 3, 12, 1), rr(245, dt + 10, 3, 12, 1)]))
+    b.append(rect("wl wv2", o0 + 6, floor + 4, o1 - o0 - 12, 4) + rect("wl wv2", i0_ - 2, floor, gw + 4, 4))
+
+    # ---- The canopy on its arches. The arches first: each rises from the paving outside the bay and
+    # curves up and in to carry the canopy's front corners; a lit front face, a shaded inner edge.
+    for s in (-1, 1):
+        def X(x):
+            return n(240 + s * (x - 240))
+        outer = f"M{X(104)} {G}C{X(96)} 222 {X(112)} 202 {X(152)} 206"   # ends under the canopy's front corner
+        inner = f"L{X(158)} 219C{X(126)} 216 {X(116)} 232 {X(117)} {G}Z"
+        b.append(path("wl wv", outer + inner))
+        b.append(path("wl wk", f"M{X(110)} {G}C{X(104)} 228 {X(117)} 210 {X(154)} 211L{X(158)} 219"
+                               f"C{X(126)} 216 {X(116)} 232 {X(117)} {G}Z"))
+        b.append(rect("wl wk", 240 + s * 129.5 - 7, G - 3, 14, 4, 1))  # the arch's footing
+    # The canopy, seen from below: a sloped roof projecting forward (its back edge at the facade, its
+    # front edge lower and wider), the steel ribs and a cross beam, the darker underside, the thick edge.
+    bk = ((168, 194), (312, 194))
+    fr = ((134, 214), (346, 214))
+    cq = quad(bk[0], bk[1], fr[1], fr[0])
+    b.append(path("wl ww2", cq))
+    b.append(shade(cq, .42))
+    ribs = "".join(f"M{n(lerp(*bk, k / 10)[0])} {bk[0][1]}L{n(lerp(*fr, k / 10)[0])} {fr[0][1]}" for k in range(1, 10))
+    mid = (lerp(bk[0], fr[0], .5), lerp(bk[1], fr[1], .5))
+    b.append(path("wl", ribs + f"M{n(mid[0][0])} {n(mid[0][1])}H{n(mid[1][0])}"))
+    b.append(rect("wl wv", fr[0][0] - 2, fr[0][1], fr[1][0] - fr[0][0] + 4, 5))   # the lit front edge
+    b.append(path("wl wk", f"M{fr[0][0] - 2} {fr[0][1] + 5}h{fr[1][0] - fr[0][0] + 4}l-2 2H{fr[0][0]}Z"))
+
+    # ---- The paving: brick, circle patterns in perspective along the front, off both edges.
     b.append(rect("wl wpv", -1600, G, 3600, 80))
-    rings = [("wtc", 150, 300, 250, 36), ("wpv", 150, 300, 236, 32), ("wtc", 150, 300, 158, 22), ("wc", 150, 300, 142, 19),
-             ("wtc", 150, 300, 70, 10), ("wc", 150, 300, 52, 7)]
-    b.append("".join(f'<ellipse class="wl {c}" cx="{cx}" cy="{cy}" rx="{rx}" ry="{ry}"/>' for c, cx, cy, rx, ry in rings))
+    rings = []
+    for cx, big in ((240, 1), (-40, .7), (520, .7)):
+        for cls, rx, ry in (("wtc", 250, 38), ("wpv", 236, 34), ("wtc", 158, 24), ("wc", 142, 21), ("wtc", 70, 12), ("wc", 52, 9)):
+            rings.append(f'<ellipse class="wl {cls}" cx="{cx}" cy="306" rx="{n(rx * big)}" ry="{n(ry * big)}"/>')
+    b.append("".join(rings))
     b.append(path("wl", f"M-1600 {G}H2000"))
-    # Round potted shrubs along the front, palms, and the palm at the corner.
+    # Potted shrubs along the front and a palm before each end.
     pots = []
-    for x in (110, 182, 252, 330, 410):
+    for x in (94, 150, 330, 386):
         pots.append(rect("wl wk", x - 7, G - 10, 14, 12, 2))
-        pots.append(f'<circle class="wl wp" cx="{x}" cy="{G - 20}" r="11"/>')
+        pots.append(f'<circle class="wl wp" cx="{x}" cy="{G - 19}" r="10"/>')
     b.append("".join(pots))
-    b.append(palm(292, 168, lean=-4, size=1.25, base=G))
-    b.append(palm(452, 160, lean=5, size=1.3, base=G))
-    b.append(palm(24, 150, lean=6, size=1.4, base=G))
-    svg("campus-curved", "Batch Advisor home hero (refs 20 to 23): the EE building close to front-on, rising past the top edge and running past the right edge. Its left corner is a real corner: the brick-clad side panel with a shaded return face and a palm in front. The grey concrete frame with tall brick piers between columns of glass windows (one even grid), the recessed entrance bay with a coffered soffit and glass doors, the tilted steel-and-glass canopy on two curved arches, palms and round potted shrubs, and brick paving with circles in perspective that runs off the bottom and both edges. Generated: every grid is computed. No logo.", b)
+    b.append(palm(48, 160, lean=-5, size=1.25, base=G + 4))
+    b.append(palm(434, 156, lean=5, size=1.3, base=G + 4))
+    svg("campus-curved", "Batch Advisor home hero (r11, refs 20 to 23): the EE building whole and front-on, its full roofline under the hero's sky and both ends finished (brick-clad end panels, shaded return faces). The grey concrete frame with one even window grid; the entrance as the focal point: a recessed bay two storeys high with a coffered soffit, a full-height glass wall with mullions, glass double doors with handles over two shallow steps, and the sloped steel-and-glass canopy, seen from below with its ribs and thick edge, on two curved steel arches. Palms, potted shrubs, and circle-patterned brick paving that runs off both edges. Generated: every grid is computed. No logo.", b)
 
 
 # ---------------------------------------------------------------- 3. Student: the blocks and lawn

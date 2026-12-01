@@ -98,7 +98,7 @@ class PlacementTests(SimpleTestCase):
                               'preserveAspectRatio="xMaxYMax meet"', html)
                 # The ground runs far past both edges of the hero (r8): nothing floats, no rounded lawn bar.
                 self.assertIn('<rect class="wl wn" x="-1600" y="276" width="3600" height="60"/>'
-                              if doodle != "campus-curved" else '<rect class="wl wpv" x="-1600" y="262" width="3600" height="80"/>', html)
+                              if doodle != "campus-curved" else '<rect class="wl wpv" x="-1600" y="264" width="3600" height="80"/>', html)
                 self.assertIn('class="wq"', html)  # brick texture
                 self.assertIn('class="wl wz"', html)  # an entrance with doors
                 self.assertNotIn("<image", html)  # no logo in the home scenes
@@ -291,17 +291,34 @@ class CampusPanelTests(SimpleTestCase):
                             self.assertAlmostEqual(step / base, round(step / base), delta=0.05)
 
     def test_the_batch_advisor_scene_is_the_ee_building(self):
-        # r10 (refs 20 to 23): one big building, front-on, rising past the top edge (the hero crops it).
+        # r11 (refs 20 to 23): the whole building, front-on, both ends finished, the entrance the focal point.
         svg = render_to_string("includes/doodles/campus-curved.html", {})
-        self.assertIn('<path class="wl wb2" fill="none" d="M0 -260H14V262H0Z"/>'.replace(' fill="none"', ''), svg)  # the shaded return face at the left edge
-        self.assertIn('class="wl wus"', svg)  # the recessed entrance bay
-        self.assertIn('class="wl wv2"', svg)  # its coffered soffit
-        self.assertIn('class="wl ww2"', svg)  # the tilted glass canopy
-        self.assertGreaterEqual(svg.count('class="wl wz"'), 2)  # doors: the entrance and the glazed base
+        # The full roofline shows: the parapet coping sits inside the art, about three quarters of its height up.
+        self.assertIn('<rect class="wl wv" x="8" y="35" width="464" height="7"/>', svg)
+        self.assertNotRegex(svg, r' y="-')  # nothing rises past the top edge any more
+        # Both ends are finished corners: a shaded return face on each side.
+        self.assertIn('<path class="wl wb2" d="M10 41h8V264h-8Z"/>', svg)
+        self.assertIn('<path class="wl wb2" d="M462 41h8V264h-8Z"/>', svg)
+        # The entrance: the recess in shadow, the coffered soffit (24 square panels), the glass wall,
+        # glass double doors in a dark frame with two handles, two shallow steps.
+        self.assertEqual(svg.count('class="wl wus"'), 2)  # the recess's side returns
+        soffit = re.search(r'<path class="wus" d="([^"]+)"', svg).group(1)
+        self.assertEqual(soffit.count("Z"), 24)
+        self.assertIn('<rect class="wl wz" x="221" y="221" width="38" height="35"/>', svg)
+        self.assertEqual(svg.count('class="wl ww2" x='), 2)  # the two glass door leaves
+        self.assertIn('<g class="wl wv"><rect x="232" y="234" width="3" height="12" rx="1"/><rect x="245" y="234"', svg)
+        self.assertEqual(len(re.findall(r'<rect class="wl wv2" x="[\d.]+" y="2(?:56|60)"', svg)), 2)  # the steps
+        # The canopy: sloped (back edge higher than the front), its underside shaded, ribs, a lit edge,
+        # on two arches that rise from the paving (y 264).
+        self.assertIn('<path class="wl ww2" d="M168 194L312 194L346 214L134 214Z"/>', svg)
+        self.assertIn('<path class="wus" opacity="0.42" d="M168 194L312 194L346 214L134 214Z"/>', svg)
+        self.assertEqual(len(re.findall(r'<path class="wl wv" d="M[\d.]+ 264C', svg)), 2)
         self.assertIn('<ellipse class="wl wtc"', svg)  # circles in the paving
         self.assertNotIn("<image", svg)
         # Nothing tall left of x = 0 (that is under the greeting): only the paving runs past the left edge.
         for x in re.findall(r'<(?:rect|circle|ellipse)[^>]* (?:x|cx)="(-[\d.]+)"', svg):
+            self.assertLessEqual(float(x), -40)
+        for x in re.findall(r'<(?:rect|circle)[^>]* (?:x|cx)="(-[\d.]+)"', svg):
             self.assertLessEqual(float(x), -1600)
 
     def test_the_student_scene_flies_the_pakistan_flag(self):

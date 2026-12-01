@@ -82,7 +82,7 @@
   --s-1: 4px; --s-2: 8px; --s-3: 10px; --s-4: 14px; --s-5: 20px; --s-6: 26px; --s-7: 32px; --s-8: 40px;
   --gap: 18px;
   /* Density: sizes that used to be fixed pixels in single rules. Click targets never go below 40px. */
-  --hero-h: clamp(230px, 17.5vw, 340px); /* the home hero's height scales with the viewport (r9) */
+  --hero-h: clamp(240px, 19.5vw, 380px); /* the home hero's height scales with the viewport: about 300px at 1536 (r11) */
   --hero-pad: clamp(18px, 2.2vw, 32px);
   --card-pad: clamp(16px, 1.4vw, 20px);
   --page-pad-x: clamp(16px, 1.8vw, 28px);
