@@ -79,8 +79,8 @@ class SeedNameTests(TestCase):
     def test_a_blank_name_gets_the_seed_name(self):
         User.objects.create_superuser(email=DEMO_ADMIN, full_name="")
         self.seed()
-        self.assertEqual(User.objects.get(email=DEMO_ADMIN).full_name, "Demo Staff Admin")
+        self.assertEqual(User.objects.get(email=DEMO_ADMIN).full_name, "Dr. Saima Akhtar")
 
     def test_new_accounts_get_the_seed_names(self):
         self.seed()
-        self.assertEqual(User.objects.get(email=DEMO_ADVISOR).full_name, "Demo Staff Advisor")
+        self.assertEqual(User.objects.get(email=DEMO_ADVISOR).full_name, "Mr. Imran Javed")

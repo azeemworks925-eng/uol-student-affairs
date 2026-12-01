@@ -192,9 +192,15 @@ class GenderVisibilityTests(TestCase):
                                     expected_period=period.pk, cr=period.gr, gr=ali)
         StudentProfile.objects.update(gender="")
         call_command("seed_demo", stdout=StringIO())
-        self.assertEqual(StudentProfile.objects.get(user=ali).gender, "")  # left for "Check GR"
-        self.assertEqual(rep.current_period(Cohort.of(ali.student_profile)).gr_id, ali.pk)  # not ended
-        self.assertEqual(StudentProfile.objects.filter(gender="").count(), 1)
+        # P4c (DEC-352) changes what happens next: the seed first replaces him by a free female
+        # student of the class, then records his gender, so he is never a Male GR. (Without a free
+        # female student he is kept with his gender unset: test_p4c_polish covers that case.)
+        period = rep.current_period(Cohort.of(ali.student_profile))
+        self.assertNotEqual(period.gr_id, ali.pk)
+        self.assertEqual(period.gr.student_profile.gender, FEMALE)
+        self.assertEqual(period.gr.full_name, "Ayesha Siddiqa")  # Fatima Noor is the CR here, so not free
+        self.assertEqual(StudentProfile.objects.get(user=ali).gender, MALE)
+        self.assertFalse(StudentProfile.objects.filter(gender="").exists())
 
 
 # ---------------------------------------------------------------------------------------------
