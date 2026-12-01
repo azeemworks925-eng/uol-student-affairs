@@ -22,17 +22,20 @@
 {% endblock %}
 {% block main %}
 <main id="main" class="sa-pub" tabindex="-1">
-  <section class="sa-pub-hero" aria-labelledby="hero-title">
-    <div>
-      <h1 class="sa-pub-h1" id="hero-title">Raise a concern. Follow it through to resolved.</h1>
-      <p class="sa-pub-lead">Complaints, questions, meetings and class issues with your Batch Advisor, in one place.</p>
-      {% include "includes/google_sign_in.html" %}
-      <p class="sa-pub-help">Students: use your @student.uol.edu.pk email.</p>
+  <section class="sa-pub-hero sa-day" aria-labelledby="hero-title">
+    {% include "includes/ui/day_sky.html" %}
+    <div class="sa-day-in">
+      <div class="sa-day-copy">
+        <h1 class="sa-pub-h1" id="hero-title">Raise a concern. Follow it through to <span class="sa-pub-mark">resolved.</span></h1>
+        <p class="sa-pub-lead">Complaints, questions, meetings and class issues with your Batch Advisor, in one place.</p>
+        {% include "includes/google_sign_in.html" %}
+        <p class="sa-pub-help">Students: use your @student.uol.edu.pk email.</p>
+      </div>
+      {% include "includes/ui/campus_panel.html" %}
     </div>
-    {% include "includes/ui/campus_panel.html" %}
   </section>
 
-  <section class="sa-pub-sec" id="how" aria-labelledby="how-title">
+  <section class="sa-pub-sec sa-pub-band sa-band--mist" id="how" aria-labelledby="how-title">
     <h2 class="sa-pub-h2" id="how-title">How it works</h2>
     <div class="sa-hw" data-hw>
       <div class="sa-hw-track" aria-hidden="true">
@@ -56,7 +59,7 @@
     </ul>
   </section>
 
-  <section class="sa-pub-sec" id="who" aria-labelledby="who-title">
+  <section class="sa-pub-sec sa-pub-band sa-band--cream" id="who" aria-labelledby="who-title">
     <h2 class="sa-pub-h2" id="who-title">Who it's for</h2>
     <ul class="sa-pub-grid" data-cascade>
       <li class="sa-pub-card"><span class="sa-pub-ic sa-tone--sky"><svg class="sa-i" aria-hidden="true" focusable="false"><use href="#i-user"/></svg></span><h3>Students</h3><p>Raise complaints, ask questions, request meetings and support class issues.</p></li>
@@ -77,9 +80,19 @@
     </ul>
   </section>
 
-  <section class="sa-pub-sec" id="about" aria-labelledby="about-title">
-    <h2 class="sa-pub-h2" id="about-title">About</h2>
-    <p class="sa-pub-about">{% include "includes/disclaimer.html" %}</p>
+  <section class="sa-pub-sec sa-pub-band sa-band--mist" id="about" aria-labelledby="about-title">
+    <div class="sa-pub-about-grid">
+      <div>
+        <h2 class="sa-pub-h2" id="about-title">About</h2>
+        <p class="sa-pub-about">UOL Student Affairs gives students one place to raise a concern with their Batch Advisors and see what happens next. It starts with the Software Engineering Department.</p>
+        <p class="sa-pub-about-note">{% include "includes/disclaimer.html" %}</p>
+      </div>
+      <ul class="sa-pub-facts" data-cascade>
+        <li class="sa-pub-card"><span class="sa-pub-ic sa-tone--mint"><svg class="sa-i" aria-hidden="true" focusable="false"><use href="#i-lock"/></svg></span><div><h3>Private by design</h3><p>Only you, your class's Batch Advisors and the Super Admin can read your complaints.</p></div></li>
+        <li class="sa-pub-card"><span class="sa-pub-ic sa-tone--amber"><svg class="sa-i" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg></span><div><h3>Every step on record</h3><p>Each concern gets a reference, a status history and a resolution note.</p></div></li>
+        <li class="sa-pub-card"><span class="sa-pub-ic sa-tone--sky"><svg class="sa-i" aria-hidden="true" focusable="false"><use href="#i-users"/></svg></span><div><h3>Built around your class</h3><p>Advisors see only the classes assigned to them; your CR and GR speak for the whole class.</p></div></li>
+      </ul>
+    </div>
   </section>
 
   <section class="sa-pub-sec" id="faq" aria-labelledby="faq-title">
