@@ -57,6 +57,7 @@
   --wall-glass: #A9BDB7; --wall-leaf: #6F9C68; --wall-leaf-2: #8EB881; --wall-line: #2B3A33; /* the climbing-wall building, both themes */
   --wall-white: #F5F2EA; --wall-sky: #9CC3E0; --wall-blue: #5D8DBF; --wall-concrete: #B9C0C1; --wall-lawn: #86B274;
   --wall-sign: #2F7D4A; --wall-door: #3A4A44; --wall-flower: #F2C94C; /* the home-hero scenes, the same style, both themes (DEC-356) */
+  --mark-tile: #176B52; --mark-plane: #FFFFFF; --mark-wing: #E3F0EA; --mark-fold: #A9CFBF; --mark-gold: #E8C170; /* the app mark (DEC-371), both themes */
   --logo-gold: #F0C76A; --logo-gold-deep: #CF9A3C; --logo-shade: #7A3326; /* the inlined UOL logo on the climbing wall: ring, outlines and lettering; the Minar detail (r12), both themes */
   --wall-turq: #3F9FB2; --wall-dome: #86CBD3; --wall-terracotta: #C47A57; --wall-teal: #6BA6A3; --wall-green: #93C3A0; --wall-paving: #D9CFBF;
   --wall-magenta: #C8508C; --wall-red: #D6524A; --wall-trunk: #8C6A4C; /* r8 scenes: mosque tile, glass, paving, flowers, trunks */
@@ -2271,3 +2272,27 @@ html:not(.js) .sa-slider-ctrl { display: none; }
 
 /* Academic Structure on phones: "Section DEMO-A" wraps between words, not at the hyphen (audit, 14 Dec). */
 .sa-entry-card .sa-cat-name { overflow-wrap: normal; word-break: normal; hyphens: manual; }
+
+/* The app mark (DEC-371): the paper-plane tile beside a two-line wordmark, "UOL" over "Student Affairs". */
+.sa-wordmark { gap: 10px; align-items: center; }
+.sa-brand-mark { width: 34px; height: 34px; flex: none; display: block; }
+.sa-wordmark-words { display: flex; flex-direction: column; gap: 3px; }
+.sa-wordmark .sa-wordmark-words small { background: none; padding: 0; border-radius: 0; color: var(--primary); font: 700 10px/1 var(--font); letter-spacing: .16em; }
+.sa-wordmark .sa-wordmark-words span { font-size: 17px; line-height: 1.1; }
+.sa-wordmark--light .sa-wordmark-words small { background: none; color: var(--logo-gold); }
+@media (max-width: 767.98px) {
+  .sa-topbar .sa-brand-mark { width: 30px; height: 30px; }
+  .sa-topbar .sa-wordmark .sa-wordmark-words small { display: block; }
+}
+@media (max-width: 419.98px) {
+  /* Narrow phones: the app header keeps the mark alone so search, + and the bell keep their room. */
+  .sa-topbar .sa-wordmark .sa-wordmark-words { display: none; }
+}
+/* On the Forest footer the Forest tile needs a light edge to stay a tile. */
+.sa-wordmark--light .sa-brand-mark { border-radius: 8px; outline: 1.5px solid color-mix(in srgb, var(--on-forest) 45%, transparent); outline-offset: 1px; }
+.sa-brand-mark .m-tile { fill: var(--mark-tile); }
+.sa-brand-mark .m-plane { fill: var(--mark-plane); }
+.sa-brand-mark .m-wing { fill: var(--mark-wing); }
+.sa-brand-mark .m-fold { fill: var(--mark-fold); }
+.sa-brand-mark .m-gold { fill: var(--mark-gold); }
+.sa-brand-mark .m-check { fill: none; stroke: var(--mark-tile); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
