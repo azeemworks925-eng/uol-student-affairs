@@ -36,7 +36,7 @@
   /* Text */
   --text: #15201B;
   --text-2: #4F5E57;
-  --text-3: #6B7A73;
+  --text-3: #5E6D66; /* 4.5:1 or more on every grey surface: timestamps, references, placeholders (QA #1, DEC-364) */
   --text-on-primary: #FFFFFF;
 
   /* Lines */
@@ -1599,7 +1599,7 @@ a.sa-bar-row:hover .sa-bar-label { text-decoration: none; }
 .sa-raise { position: relative; z-index: 1; }
 .sa-dateblock { flex: none; display: inline-grid; justify-items: center; align-content: center; width: 52px; height: 58px; border-radius: var(--r-md); background: var(--t-bg); color: var(--t-ink); line-height: 1.1; }
 .sa-dateblock b { font: 600 20px/1.1 var(--font); font-variant-numeric: tabular-nums; }
-.sa-dateblock small { font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+.sa-dateblock small { font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--t-ink); } /* the tile's own ink, never the list's grey (QA #3, #4) */
 .sa-timeline--links .sa-timeline-head { position: static; }
 .sa-timeline--links .sa-timeline-item:hover .sa-timeline-title { color: var(--primary); }
 .sa-board-grid { list-style: none; margin: 0; padding: 0; }
@@ -2157,4 +2157,48 @@ html:has(.sa-pub) { scroll-behavior: smooth; scroll-padding-top: 80px; }
   .sa-split--app .sa-split-panel { order: 0; }
   .sa-split--app .sa-split-form { padding: var(--s-2) 0 0; }
   .sa-pub-about-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ==========================================================================
+   Visual fixes (DEC-364): phone list pages, tap targets, the meetings calendar bar
+   ========================================================================== */
+/* Phone list pages: the status tiles become one compact row (number over a short label, no icon box), still the
+   filter links they are; the status tabs and the List / Cards toggle share one row, so the first item shows on a
+   390 x 844 screen. Cards are one per row on phones, so "3 | 4 per row" is hidden there. */
+@media (max-width: 575.98px) {
+  .sa-stat-row { grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr)); gap: 6px; }
+  .sa-stat-row > .sa-stat { flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 0; min-height: 44px; padding: 8px 8px 9px; border-radius: var(--r-md); }
+  .sa-stat-row .sa-stat-icon, .sa-stat-row .sa-stat-context { display: none; }
+  .sa-stat-row .sa-stat-value { font-size: 1.25rem; }
+  .sa-stat-row .sa-stat-label { font-size: var(--fs-caption); line-height: 1.25; overflow-wrap: anywhere; }
+  .sa-listbar { flex-wrap: nowrap; }
+  .sa-listbar > .sa-seg { flex: 0 1 auto; min-width: 0; }
+  .sa-listbar-end { flex: none; }
+  .sa-listbar [data-per-row-toggle] { display: none; }
+}
+/* Phone tap targets, 44px or more (QA #2): the filter pills (remove, Reset), the calendar's status pills and the
+   reference copy button. The pills grow to the filter chips' height; the copy button keeps its size and gets a
+   larger invisible hit area. */
+@media (max-width: 767.98px) {
+  .sa-pill--remove, .sa-pill--reset, .sa-cal-status .sa-pill { height: 44px; padding: 0 14px; }
+  .sa-copy { position: relative; }
+  .sa-copy::after { content: ""; position: absolute; inset: -8px; }
+}
+/* Meetings Month / Week on phones (QA #5): the title takes the first row; Today, the arrows and Month · Week · List
+   share the second, so the switch never sits alone on a row; the status pills follow. */
+@media (max-width: 575.98px) {
+  .sa-cal-bar { gap: 10px 6px; }
+  .sa-cal-bar .sa-card-title { flex-basis: 100%; }
+  .sa-cal-bar .sa-cal-move { gap: 2px; }
+  .sa-cal-bar > .sa-view-toggle > a { padding: 0 8px; }
+}
+/* Too narrow for both on one row (under 390px): the switch fills its own row edge to edge, so no gap is left. */
+@media (max-width: 389.98px) {
+  .sa-cal-bar > .sa-view-toggle { flex-basis: 100%; }
+  .sa-cal-bar > .sa-view-toggle > a { flex: 1 1 0; }
+}
+/* Week view on phones: the day strip already names the chosen day, so the grid's own day header is hidden (QA #6). */
+@media (max-width: 767.98px) {
+  .sa-week-corner, .sa-week-head { display: none; }
+  .sa-week { margin-top: var(--s-2); }
 }

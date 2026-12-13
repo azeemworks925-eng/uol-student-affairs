@@ -488,6 +488,7 @@ class WeekViewTests(RedesignTestCase):
         self.assertContains(response, "is-pending")
 
     def test_phone_day_tabs(self):
+        self.book(self.student, 1, time(9, 0))  # an empty week shows only its empty state (DEC-364)
         day = self.monday + timedelta(days=4)
         response = self.get(self.student, "student_meetings_week", week=self.week, day=day.isoformat())
         self.assertEqual([d["is_selected"] for d in response.context["week"]["days"]], [False] * 4 + [True] + [False] * 2)
