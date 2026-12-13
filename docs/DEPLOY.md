@@ -1,29 +1,25 @@
 # Deploying the course demo on PythonAnywhere (DEC-368)
 
 The demo runs at **https://uolstudentaffairs.pythonanywhere.com** on a free PythonAnywhere account
-(username `uolstudentaffairs`), with its own MySQL database. It is a **demo server**: `DEBUG` is off,
+(username `uolstudentaffairs`). The free plan has no MySQL (13 Dec 2026), so the demo keeps its data in an
+SQLite file (`DB_ENGINE=sqlite`); the laptop and any pilot stay on MySQL. It is a **demo server**: `DEBUG` is off,
 and `UOL_DEMO_MODE=True` lets the two `DEMO_STAFF_EMAILS` Gmail addresses sign in as staff until real
 `@se.uol.edu.pk` staff accounts exist. Your laptop's database is not touched.
 
 Never paste secrets (passwords, the secret key, the Google client secret) into chat or commit them.
 They go only into the `.env` file on PythonAnywhere.
 
-## 1. Database (Databases tab)
-
-1. Set a MySQL password (type it yourself; note it).
-2. Create a database named `uolsa`. Its full name is `uolstudentaffairs$uolsa`.
-3. Note the host shown there: `uolstudentaffairs.mysql.pythonanywhere-services.com`.
-
-## 2. Code and virtual environment (a Bash console)
+## 1. Code and virtual environment (a Bash console)
 
 ```bash
 git clone https://github.com/azeemworks925-eng/uol-student-affairs.git
 cd uol-student-affairs
 mkvirtualenv --python=/usr/bin/python3.13 uolsa      # or python3.12 if 3.13 is not offered
-pip install -r requirements.txt
+pip install -r requirements.txt   # mysqlclient may fail to build here: then run
+# pip install $(grep -v mysqlclient requirements.txt)   (SQLite needs no driver)
 ```
 
-## 3. The `.env` file (in `~/uol-student-affairs/`)
+## 2. The `.env` file (in `~/uol-student-affairs/`)
 
 ```bash
 nano ~/uol-student-affairs/.env
@@ -36,11 +32,8 @@ DJANGO_ALLOWED_HOSTS=uolstudentaffairs.pythonanywhere.com
 DJANGO_BEHIND_HTTPS_PROXY=True
 DJANGO_CSRF_TRUSTED_ORIGINS=https://uolstudentaffairs.pythonanywhere.com
 
-DB_NAME=uolstudentaffairs$uolsa
-DB_USER=uolstudentaffairs
-DB_PASSWORD=<the MySQL password from step 1>
-DB_HOST=uolstudentaffairs.mysql.pythonanywhere-services.com
-DB_PORT=3306
+DB_ENGINE=sqlite
+DB_NAME=/home/uolstudentaffairs/uolsa.sqlite3
 
 GOOGLE_OAUTH_CLIENT_ID=<same as on the laptop>
 GOOGLE_OAUTH_CLIENT_SECRET=<same as on the laptop>
@@ -54,7 +47,7 @@ UOL_DEMO_MODE=True
 Make the secret key with:
 `python -c "import secrets; print(secrets.token_urlsafe(50))"`
 
-## 4. Database tables, static files, demo data
+## 3. Database tables, static files, demo data
 
 ```bash
 cd ~/uol-student-affairs
@@ -63,7 +56,7 @@ python manage.py collectstatic --noinput
 python manage.py seed_demo
 ```
 
-## 5. Web app (Web tab)
+## 4. Web app (Web tab)
 
 1. Add a new web app → **Manual configuration** → the same Python version as the virtualenv.
 2. **Source code:** `/home/uolstudentaffairs/uol-student-affairs`
@@ -84,14 +77,14 @@ application = get_wsgi_application()
 
 7. **Reload.**
 
-## 6. Google sign-in (Google Cloud Console → APIs & Services → Credentials → the OAuth client)
+## 5. Google sign-in (Google Cloud Console → APIs & Services → Credentials → the OAuth client)
 
 - **Authorized JavaScript origins:** add `https://uolstudentaffairs.pythonanywhere.com`
 - **Authorized redirect URIs:** add `https://uolstudentaffairs.pythonanywhere.com/accounts/google/login/callback/`
 - **OAuth consent screen:** if it is in *Testing*, only listed test users can sign in. To let any
   student in, **Publish app** (the app asks only for basic profile and email, so no review is needed).
 
-## 7. Updating later
+## 6. Updating later
 
 ```bash
 cd ~/uol-student-affairs && git pull

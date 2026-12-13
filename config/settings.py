@@ -90,6 +90,19 @@ DATABASES = {
     }
 }
 
+# A demo server without MySQL (DEC-368: PythonAnywhere's free plan has no MySQL): DB_ENGINE=sqlite keeps the
+# data in one SQLite file (DB_NAME, by default db.sqlite3 in the project folder). The test suite already runs on
+# SQLite in CI. SQLite has no row locks (the select_for_update protections become no-ops) and serialises writes
+# with its own file lock: fine for a demo, not for a departmental pilot, which stays on MySQL.
+if os.getenv("DB_ENGINE", "mysql").strip().lower() == "sqlite":
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.sqlite3",
+            "NAME": os.getenv("DB_NAME") or str(BASE_DIR / "db.sqlite3"),
+            "OPTIONS": {"timeout": 20},
+        }
+    }
+
 AUTH_USER_MODEL = "accounts.User"
 
 
