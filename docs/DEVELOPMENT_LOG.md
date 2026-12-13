@@ -12,6 +12,41 @@ Rules:
 
 ---
 
+## 2026-12-13 — Product fixes before the final submission (DEC-363)
+
+Branch `fix/product-polish`, created from `main` after PR #43; `origin/main` (PR #44, sidebar scroll fix) merged in before the final test run. No new dependencies, no migrations.
+
+**What was done**
+
+- Privacy wording: one true sentence, "Only you, your Batch Advisors and the department head can see this." (Student Voice, the Private pill, the public home, and a new line under Send complaint). Section issues keep their class-wide wording.
+- Name rule: the Super Admin home's Recent activity names the student instead of "A student" (amends DEC-341). Supporters stay a count.
+- Staff complaints list: opens on Open (Received + Under Review), oldest first; new "All" tab; all-status counts link with `status=all`; list rows now show the grey "Waiting N days" line the cards already had.
+- Closed complaints: Respond and Update status disabled with "Closed complaints can't be changed."; `services.respond` now refuses closed complaints (status changes were already refused). Departments: Deactivate disabled while the department has active staff. The student's Locked pill explains "Use Add information".
+- Forms: 10-character minimum for complaint title and text, advisor responses and status notes, and new section-issue titles (the database check keeps 5 for older issues); meeting dates can't be in the past (picker `min` and server); Send buttons keep the brand colour.
+- Labels: "Under Review" everywhere (the model's label); Voice types in the order Idea, Question, Feedback.
+
+**Already fine (checked, not changed)**
+
+- Student Voice and meeting reasons already required 10 characters. Status changes on closed complaints were already refused on the server. Complaint cards already showed "Waiting N days" with no overdue flag.
+
+**Local data clean-up (owner-approved, not app code)**
+
+- Backed up only `uol_student_affairs` with `mysqldump` to `C:\devackups\` first.
+- Read-only scan for junk text in complaints, history notes, meetings and Voice; the owner chose what to change.
+- From the Django shell, around the record protection for this one-off only: deleted the owner's test complaint CMP-2026-00016 ("Sad") and its one history row (it had no notifications); reworded two junk entries on CMP-2026-00002 (response 43 and Resolved note 44) and the matching text of notification 93.
+- Meeting 12 (a junk reason, still Requested) was left as it is: the app has no student action for a pending request.
+
+**Verified**
+
+- Full suite, CI SQLite settings, after merging `origin/main`: 1457 tests, OK, 35 skipped (MySQL row-lock tests).
+- Headless Chrome on a throwaway SQLite copy with `seed_demo`: 11 changed pages at 1366 and 390 wide, no horizontal overflow, no JavaScript errors; checked by eye.
+
+**Not verified**
+
+- The test suite was not run against the owner's MySQL database.
+
+---
+
 ## 2026-12-02 — Landing v2, part 2: the public pages match the app (DEC-362)
 
 Branch `style/public-matches-app`, created from `main` after PR #42. No new dependencies, no migrations.
