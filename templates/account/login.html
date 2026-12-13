@@ -11,7 +11,10 @@
 {% block main %}{% if request.session_timed_out %}{{ block.super }}{% else %}
 <main id="main" class="sa-split sa-split--app" tabindex="-1">
   <section class="sa-split-form" aria-labelledby="signin-title">
-    <a class="sa-wordmark" href="{% url 'home' %}"><small>UOL</small><span>Student Affairs</span></a>
+    <div class="sa-split-top">
+      <a class="sa-wordmark" href="{% url 'home' %}"><small>UOL</small><span>Student Affairs</span></a>
+      {% if sa_show_theme_toggle %}{% include "includes/ui/theme_toggle.html" %}{% endif %}
+    </div>
     <div class="sa-split-body">
       <p class="sa-signin-pitch">Raise a concern. Follow it through to <span class="sa-pub-mark">resolved.</span></p>
       <div class="sa-signin-card">
