@@ -2002,6 +2002,18 @@ html:has(.sa-pub) { scroll-behavior: smooth; scroll-padding-top: 80px; }
 .js [data-cascade] > :nth-child(6), .js .sa-cgrid > :nth-child(6), .js .sa-rows > :nth-child(6), .js .sa-collection > li:nth-child(6), .js .sa-flow > :nth-child(6), .js .sa-bento > :nth-child(6), .js .sa-page-flow > :nth-child(6) { animation-delay: calc(var(--stagger) * 5); }
 .js [data-cascade] > :nth-child(n+7), .js .sa-cgrid > :nth-child(n+7), .js .sa-rows > :nth-child(n+7), .js .sa-collection > li:nth-child(n+7), .js .sa-flow > :nth-child(n+7), .js .sa-bento > :nth-child(n+7), .js .sa-page-flow > :nth-child(n+7) { animation-delay: calc(var(--stagger) * 6); }
 .sa-collection.is-switching > li { animation: none !important; }
+/* Calmer page loads (DEC-365). The rise cascade plays only on the home pages (the ones with the hero card);
+   list, detail and form pages show their content at once, behind the page cross-fade. On the homes, only the
+   page's own sections rise: never a cascade inside a cascade. Bars, the donut and the line chart draw only on
+   the homes; timeline items no longer rise one by one. Popovers, dialogs, toasts and the nav pill are unchanged. */
+.js .sa-page:not(:has(.sa-hero-card)) :is([data-cascade] > *, .sa-stats > *, .sa-cgrid > *, .sa-rows > *, .sa-collection > li, .sa-grid-2 > *, .sa-flow > *, .sa-bento > *, .sa-page-flow > *),
+.js .sa-page:not(:has(.sa-hero-card)) :is(.sa-progress > i, .sa-bar-track > i, .sa-donut-arc, .sa-line-draw, .sa-line-area),
+.js .sa-page [data-cascade] > * :is(.sa-stats, .sa-cgrid, .sa-rows, .sa-collection, .sa-grid-2, .sa-flow, .sa-bento, .sa-page-flow) > *,
+.js .sa-page[data-cascade] > * :is(.sa-stats, .sa-cgrid, .sa-rows, .sa-collection, .sa-grid-2, .sa-flow, .sa-bento, .sa-page-flow) > *,
+.sa-timeline-item { animation: none; }
+/* Pseudo-elements can't sit inside :is(): the timeline's line and dots get their own rule. The status stepper keeps
+   its short fill, which shows where the item is. */
+.js .sa-page:not(:has(.sa-hero-card)) .sa-timeline::before, .js .sa-page:not(:has(.sa-hero-card)) .sa-timeline-item::before { animation: none; }
 
 @keyframes sa-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @keyframes sa-vt-out { to { opacity: 0; } }
