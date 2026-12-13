@@ -491,12 +491,23 @@ def blocks():
     cx0, cw_, ct = 100, 136, 34
     b.append(brick("wb", cx0, ct, cw_, GY - ct))
     b.append(rect("wl wv", cx0 - 3, ct - 4, cw_ + 6, 8))
-    centres = [cx0 + cw_ * (2 * j + 1) / 10 for j in range(5)]
-    rows = [ct + 14 + 29 * k for k in range(7)]
-    wins = [rr(c - 7, yy, 14, 19) for yy in rows for c in centres]
-    wins += [rr(c - 7, GY - 24, 14, 17) for j, c in enumerate(centres) if j not in (2,)]
+    # From the owner's photos (14 Dec): a dark glass curtain strip down the left side in a grey frame,
+    # a glazed top floor, and tall narrow punched windows with stone sills and lintels.
+    gs = 22
+    b.append(rect("wl wsl", cx0, ct, gs, GY - ct - 30))
+    strip = [rr(cx0 + 4, ct + 6 + 26 * k, gs - 8, 20, 1) for k in range(int((GY - ct - 40) / 26))]
+    b.append(group("wl wtl", strip))
+    bx0, bw = cx0 + gs, cw_ - gs
+    b.append(rect("wl wtl", bx0 + 6, ct + 8, bw - 12, 18))
+    b.append(path("wx", "".join(f"M{n(bx0 + 6 + (bw - 12) * m / 5)} {ct + 8}v18" for m in range(1, 5))))
+    centres = [bx0 + bw * (2 * j + 1) / 8 for j in range(4)]
+    rows = [ct + 40 + 29 * k for k in range(6)]
+    wins = [rr(c - 6, yy, 12, 21) for yy in rows for c in centres]
+    wins += [rr(c - 6, GY - 26, 12, 19) for j, c in enumerate(centres) if j not in (1, 2)]
     b.append(group("wl ww", wins))
-    b.append(path("wx", "".join(f"M{n(c)} {yy}v19" for yy in rows for c in centres)))
+    b.append(path("wx", "".join(f"M{n(c - 6)} {yy + 8}h12" for yy in rows for c in centres)))
+    b.append(group("wl wv", [rr(c - 8, yy + 21, 16, 3, .5) for yy in rows for c in centres]))
+    b.append(path("wx", "".join(f"M{n(c - 7)} {yy - 2.5}h14" for yy in rows for c in centres)))
     b.append(rect("wl wk", 146, 12, 44, 18))
     b.append(path("wx", "M150 17h36M150 21h36M150 25h36"))
     b.append(path("wl", f"M{cx0 + 4} {ct - 4}v-9H{cx0 + 40}M{cx0 + 96} {ct - 13}H{cx0 + cw_ - 4}v9"
@@ -508,7 +519,11 @@ def blocks():
     b.append(tree(30, 226, 19))
     b.append(palm(124, 214, lean=-4, size=.95))
     b.append(palm(214, 214, lean=4, size=.95))
-    b.append(lamp(104) + lamp(232))
+    b.append(lamp(104))
+    # The sports-ground floodlight mast in front of the block (photos, 14 Dec): a tall pole and a lamp grid.
+    b.append(path("wl", f"M246 {GY}V74M243 {GY}h6"))
+    b.append(rect("wl wsl", 238, 58, 16, 16))
+    b.append(group("wl wv", [rr(240 + 7 * i, 60 + 7 * j, 5, 5, .5) for i in (0, 1) for j in (0, 1)]))
     b.append(path("wl", f"M258 {GY}V58"))
     b.append(pakistan_flag(258, 58, 30))
     b.append(tree(372, 220, 20))
