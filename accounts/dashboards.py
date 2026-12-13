@@ -169,25 +169,25 @@ ACTIVITY_TEXT = {
 }
 
 
-def _activity_item(event, *, name_students, url_name):
+def _activity_item(event, *, url_name):
+    # Complaints are identified, so staff always see the student's real name (DEC-363).
     complaint = event.complaint
     by_student = event.actor_id == complaint.student_id
-    anonymous = by_student and not name_students
-    who = ("A student" if anonymous else complaint.student.get_full_name()) if by_student else event.actor.get_full_name()
+    who = complaint.student.get_full_name() if by_student else event.actor.get_full_name()
     if event.kind == Kind.STATUS_CHANGED:
         what = f"moved {complaint.reference} to {event.get_to_status_display()}"
     else:
         what = f"{ACTIVITY_TEXT.get(event.kind, 'updated')} {complaint.reference}"
-    return {"who": who, "what": what, "when": event.created_at, "anonymous": anonymous,
+    return {"who": who, "what": what, "when": event.created_at,
             "tone": status_tone(complaint.status),
             "url": reverse(url_name, args=[complaint.reference])}
 
 
-def _activity(complaints, *, exclude_kinds=(), name_students, url_name):
+def _activity(complaints, *, exclude_kinds=(), url_name):
     events = (ComplaintEvent.objects.filter(complaint__in=complaints.order_by().values("pk"))
               .exclude(kind__in=exclude_kinds).select_related("actor", "complaint__student")
               .order_by("-created_at", "-id")[:ACTIVITY_LIMIT])
-    return [_activity_item(event, name_students=name_students, url_name=url_name) for event in events]
+    return [_activity_item(event, url_name=url_name) for event in events]
 
 
 # --- Super Admin ---------------------------------------------------------------------------------
@@ -234,7 +234,7 @@ def super_admin_dashboard(user, overview):
     weekly, weekly_takeaway = _weekly(in_window, overview.term)
     return {
         "stats": [
-            stat(total, "Complaints", "file", "accent", list_url + term_query),
+            stat(total, "Complaints", "file", "accent", f"{list_url}{term_query}&status=all"),
             stat(open_count, "Open complaints", "clock", "review", f"{list_url}{term_query}&status=open"),
             stat(overview.resolved.count, "Resolved", "check", "resolved", overview.resolved.url),
             stat(rejected.count, "Rejected", "x", "rejected", rejected.url),
@@ -256,8 +256,8 @@ def super_admin_dashboard(user, overview):
         "donut_centre": resolved_percent,
         "open_count": open_count,
         "received": received, "review": review, "rejected": rejected,
-        # Every cohort; students stay anonymous on the Overview.
-        "activity": _activity(in_window, name_students=False, url_name="super_admin_complaint_detail"),
+        # Every cohort; the activity names the student (DEC-363, amends DEC-341).
+        "activity": _activity(in_window, url_name="super_admin_complaint_detail"),
         "activity_url": list_url,
     }
 
@@ -302,7 +302,7 @@ def advisor_dashboard(user, assignments):
         "has_open": any(a.counts["open"] for a in assignments),
         "meetings": decorate(upcoming[:CARD_LIMIT], user),
         # The Batch Advisor history keeps owner changes hidden (Complaints Part 3).
-        "activity": _activity(complaints, exclude_kinds=(Kind.RESPONSIBLE_CHANGED, Kind.OWNER_ON_CLOSE), name_students=True,
+        "activity": _activity(complaints, exclude_kinds=(Kind.RESPONSIBLE_CHANGED, Kind.OWNER_ON_CLOSE),
                               url_name="advisor_complaint_detail"),
         "voice_items": voice_items,
         "issue_items": issue_items,

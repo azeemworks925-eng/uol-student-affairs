@@ -13,7 +13,7 @@
   {% include "includes/form_field.html" with field=form.title %}
   {% include "includes/form_field.html" with field=form.description %}
   {% url 'student_complaints' as cancel_url %}
-  {% include "includes/ui/form_actions.html" with label="Send complaint" cancel_url=cancel_url %}
+  {% include "includes/ui/form_actions.html" with label="Send complaint" cancel_url=cancel_url note="Only you, your Batch Advisors and the department head can see this." %}
 </form>
 {% endblock %}
 {% block side %}{% include "includes/ui/similar.html" %}{% endblock %}
