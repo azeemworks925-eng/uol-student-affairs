@@ -439,7 +439,9 @@ def blocks():
     b.append(rect("wl wv", x0 - 2, top - 4, 204, 8))
     for k in range(1, 5):
         b.append(rect("wl wv", x0, top + 4 + fh * k - 2.5, 200, 5))
-    cols = [x0 + 12 + 26 * j for j in range(8)]
+    # Eight columns spread evenly inside the 200-wide wall with a 12-unit margin each side (the old 26-unit
+    # step ran the last column 8 units past the wall's right edge).
+    cols = [round(x0 + 12 + (200 - 24 - 14) / 7 * j, 1) for j in range(8)]
     wins = []
     for k in range(5):
         for j, x in enumerate(cols):
