@@ -431,6 +431,14 @@ class DepartmentsPageTests(TestCase):
         se.refresh_from_db()
         self.assertTrue(se.is_active)
 
+    def test_the_deactivate_button_is_disabled_while_it_has_active_staff(self):
+        """DEC-363: the button matches the rule the page states."""
+        html = self.client.get(reverse("super_admin_departments")).content.decode()
+        self.assertIn('disabled aria-label="Deactivate Software Engineering (it has active staff)"', html)
+        cs = Department.objects.create(code="cs", name="Computer Science")
+        html = self.client.get(reverse("super_admin_departments")).content.decode()
+        self.assertIn('aria-label="Deactivate Computer Science">Deactivate</button>', html)
+
     def test_nothing_is_deleted(self):
         se = Department.objects.get(code="se")
         self.assertEqual(self.client.delete(reverse("super_admin_department_active", args=[se.pk])).status_code, 405)

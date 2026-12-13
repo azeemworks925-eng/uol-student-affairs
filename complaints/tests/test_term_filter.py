@@ -252,7 +252,7 @@ class BatchAdvisorListTests(TermFilterTestCase):
         self.assertEqual(response.context["list_state"], f"status={Status.RECEIVED}")
         self.assertNotContains(response, "term=")
         url = reverse("advisor_complaint_respond", args=[self.at_start.reference]) + f"?term={self.fall.pk}&status=received"
-        response = self.client.post(url, {"message": "Noted."})
+        response = self.client.post(url, {"message": "Noted, thank you."})
         self.assertEqual(query(response["Location"]), {"status": ["received"]})
 
     def test_queries_are_unchanged_by_a_term_parameter(self):

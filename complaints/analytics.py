@@ -95,6 +95,8 @@ class Overview:
 
 
 def _list_url(**params):
+    # The list opens on Open by default (DEC-363); a count of every status links to All.
+    params.setdefault("status", "all")
     return f"{reverse('super_admin_complaints')}?{urlencode(params)}"
 
 
@@ -211,7 +213,7 @@ def build_overview(user):
                            percent_label=percent_label(not_resolved_count, total), url=""),
         not_resolved_parts=(
             status_share(Status.RECEIVED, "Received"),
-            status_share(Status.UNDER_REVIEW, "Under review"),
+            status_share(Status.UNDER_REVIEW, "Under Review"),
             status_share(Status.REJECTED, "Rejected"),
         ),
         status_takeaway=_status_takeaway(by_status, total),

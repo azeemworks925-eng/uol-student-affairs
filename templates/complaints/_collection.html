@@ -8,8 +8,8 @@
   <ul class="sa-rows{% if not show_person %} sa-rows--no-person{% endif %}" aria-label="Complaints">
     {% include "includes/ui/list_head.html" with c1="Complaint" c2="Student" c4="Updated" %}
     {% for c in page %}{% url detail_url_name c.reference as base %}
-    {% if show_person %}{% include "includes/ui/list_row.html" with url=base|add:query_suffix primary=c.title secondary=c.secondary flags=c.flags person=c.student.get_full_name tone=c.tone status_label=c.get_status_display when=c.last_activity|default:c.created_at %}
-    {% else %}{% include "includes/ui/list_row.html" with url=base|add:query_suffix primary=c.title secondary=c.secondary flags=c.flags tone=c.tone status_label=c.get_status_display when=c.last_activity|default:c.created_at %}{% endif %}
+    {% if show_person %}{% include "includes/ui/list_row.html" with url=base|add:query_suffix primary=c.title secondary=c.secondary note=c.time_line flags=c.flags person=c.student.get_full_name tone=c.tone status_label=c.get_status_display when=c.last_activity|default:c.created_at %}
+    {% else %}{% include "includes/ui/list_row.html" with url=base|add:query_suffix primary=c.title secondary=c.secondary note=c.time_line flags=c.flags tone=c.tone status_label=c.get_status_display when=c.last_activity|default:c.created_at %}{% endif %}
     {% endfor %}
   </ul>
   <ul class="sa-cgrid" aria-label="Complaints">

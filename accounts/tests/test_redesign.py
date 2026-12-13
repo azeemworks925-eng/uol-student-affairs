@@ -270,7 +270,7 @@ class DashboardNumberTests(RedesignTestCase):
 
 
 class OverviewTests(TestCase):
-    """The Overview's cards after DEC-339: every cohort is counted, and students stay anonymous."""
+    """The Overview's cards after DEC-339: every cohort is counted, and the activity names the student (DEC-363)."""
 
     @classmethod
     def setUpTestData(cls):
@@ -296,12 +296,13 @@ class OverviewTests(TestCase):
         response = self.client.get(reverse("super_admin_home"))
         return response, main(response)
 
-    def test_activity_names_no_student(self):
+    def test_activity_names_the_student(self):
+        """Complaints are identified, so staff activity shows the real name (DEC-363, amends DEC-341)."""
         response, region = self.overview()
         self.assertTrue(response.context["dashboard"]["activity"])
-        for student in (*self.small_students, *self.large_students):
-            self.assertNotIn(student.full_name, region)
-        self.assertIn("A student", region)
+        for student in (self.small_students[0], self.large_students[0]):
+            self.assertIn(student.full_name, region)
+        self.assertNotIn("A student", region)
 
     def test_a_small_cohort_is_charted_with_its_real_count(self):
         response, region = self.overview()

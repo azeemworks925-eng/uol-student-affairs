@@ -125,12 +125,10 @@ class OwnerOnClosingTests(P4dTestCase):
 
     def test_the_super_admin_activity_names_it(self):
         complaint_services.change_status(self.advisor, self.complaint, Status.RESOLVED, "Fixed.")
-        activity = dashboards._activity(Complaint.objects.filter(pk=self.complaint.pk), name_students=False,
-                                        url_name="super_admin_complaint_detail")
+        activity = dashboards._activity(Complaint.objects.filter(pk=self.complaint.pk), url_name="super_admin_complaint_detail")
         self.assertEqual(activity[0]["what"], f"became owner of {self.complaint.reference}")
         # The advisor's activity leaves owner changes out, like its history.
-        advisor = dashboards._activity(Complaint.objects.filter(pk=self.complaint.pk), name_students=True,
-                                       exclude_kinds=(Kind.RESPONSIBLE_CHANGED, Kind.OWNER_ON_CLOSE),
+        advisor = dashboards._activity(Complaint.objects.filter(pk=self.complaint.pk), exclude_kinds=(Kind.RESPONSIBLE_CHANGED, Kind.OWNER_ON_CLOSE),
                                        url_name="advisor_complaint_detail")
         self.assertNotIn("owner", " ".join(item["what"] for item in advisor))
 

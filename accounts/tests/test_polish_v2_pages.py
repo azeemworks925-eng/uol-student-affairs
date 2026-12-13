@@ -74,7 +74,7 @@ class RedundantColumnTests(PagesTestCase):
         self.assertFalse(varies([], cohort_key))
 
     def test_the_cohort_shows_only_when_rows_differ(self):
-        both = self.rows(self.get(self.advisor, "advisor_complaints"))
+        both = self.rows(self.get(self.advisor, "advisor_complaints", status="all"))
         self.assertIn("A · S4", both)
         self.assertIn("B · S4", both)
         one = self.rows(self.get(self.single, "advisor_complaints"))

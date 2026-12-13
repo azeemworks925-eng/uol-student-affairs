@@ -1713,6 +1713,8 @@ a.sa-bar-row:hover .sa-bar-label { text-decoration: none; }
 }
 .sa-form-card .sa-stepper { margin-bottom: var(--s-5); }
 .sa-form-card .sa-form-actions { margin-top: var(--s-2); }
+.sa-form-note { display: flex; align-items: center; gap: 6px; margin: var(--s-2) 0 0; color: var(--text-2); font-size: var(--fs-caption); }
+.sa-form-note .sa-i { width: 14px; height: 14px; flex: none; }
 .js .sa-form-card textarea.form-control { overflow: hidden; resize: none; }
 .sa-counter { margin-top: 4px; text-align: right; font-size: var(--fs-caption); color: var(--text-3); font-variant-numeric: tabular-nums; }
 .sa-counter.is-near { color: var(--amber-ink); }

@@ -62,7 +62,7 @@ def component_gallery(request):
         {"label": "Rejected", "state": "current", "tone": "rejected"},
     ]
     statuses = [
-        ("complaint", value, label) for value, label in (("received", "Received"), ("under_review", "Under review"),
+        ("complaint", value, label) for value, label in (("received", "Received"), ("under_review", "Under Review"),
                                                          ("resolved", "Resolved"), ("rejected", "Rejected"))
     ] + [
         ("voice", value, label) for value, label in (("waiting", "Waiting"), ("reviewed", "Reviewed"), ("answered", "Answered"))
@@ -86,7 +86,7 @@ def component_gallery(request):
         "statuses": statuses,
         "pastels": tones.PASTELS,
         "tones": tones.TONES,
-        "voice_types": [("question", "Question"), ("idea", "Idea"), ("feedback", "Feedback")],
-        "choices": [("", "All"), ("received", "Received"), ("under_review", "Under review"), ("resolved", "Resolved")],
+        "voice_types": [("idea", "Idea"), ("question", "Question"), ("feedback", "Feedback")],
+        "choices": [("", "All"), ("received", "Received"), ("under_review", "Under Review"), ("resolved", "Resolved")],
         "themes": ("light", "dark"),
     })

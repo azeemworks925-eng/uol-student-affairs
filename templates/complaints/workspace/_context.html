@@ -4,10 +4,16 @@
     <section class="sa-card sa-daction" aria-labelledby="actions-title">
       {% include "includes/ui/card_head.html" with title="Actions" id="actions-title" %}
       <div class="sa-daction-buttons">
+        {% if is_closed %}
+        <button type="button" class="btn btn-sa-primary" disabled aria-describedby="closed-note">Respond</button>
+        <button type="button" class="btn btn-sa-secondary" disabled aria-describedby="closed-note">Update status</button>
+        {% else %}
         <button type="button" class="btn btn-sa-primary" data-dialog-open="dialog-respond">Respond</button>
         <button type="button" class="btn btn-sa-secondary" data-dialog-open="dialog-status">Update status</button>
+        {% endif %}
         {% if workspace.department_wide %}<button type="button" class="btn btn-sa-ghost" data-dialog-open="dialog-owner">{% if owner %}Change owner{% else %}Assign owner{% endif %}</button>{% endif %}
       </div>
+      {% if is_closed %}<p class="sa-form-note" id="closed-note"><svg class="sa-i" aria-hidden="true" focusable="false"><use href="#i-lock"/></svg>Closed complaints can't be changed.</p>{% endif %}
     </section>
 
     <section class="sa-card sa-ddetails" aria-labelledby="case-details-title">

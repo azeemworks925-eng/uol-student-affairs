@@ -54,7 +54,7 @@ class FormPatternTests(FormsTestCase):
                 self.assertIn('class="sa-banner', html)  # Tier 2 banner
                 self.assertIn('class="sa-form-grid"', html)  # centred card + helper card
                 self.assertIn("data-form", html)  # counters, blur validation, auto-grow
-                self.assertIn("data-requires-valid", html)  # grey until valid
+                self.assertNotIn("data-requires-valid", html)  # the primary keeps the brand colour (DEC-363)
                 self.assertIn('class="btn btn-sa-ghost"', html)  # Cancel as a ghost button
                 self.assertIn('class="sa-card sa-form-tips"', html)
                 self.assertNotIn("data-doodle-slot", html)  # the tips doodle was cut (DEC-354)

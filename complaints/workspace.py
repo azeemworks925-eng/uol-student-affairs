@@ -54,6 +54,7 @@ SUPER_ADMIN_FILTER_PARAMS = (*FILTER_PARAMS, "term")
 Status = Complaint.Status
 Kind = ComplaintEvent.Kind
 OPEN_STATUSES = (Status.RECEIVED, Status.UNDER_REVIEW)
+STAFF_DEFAULT_SORT = "oldest"
 
 
 @dataclass(frozen=True)
@@ -171,6 +172,16 @@ def _headline(visible, workspace):
     return f"{subject} {open_total} open {noun}: {' and '.join(parts)}."
 
 
+def list_status(filters):
+    """The status tab: Open (Received and Under Review) unless another is chosen (DEC-363)."""
+    return filters.value("status") or ComplaintListFilterForm.OPEN
+
+
+def list_sort(filters):
+    """Oldest first unless another sort is chosen, so the longest-waiting complaint is on top (DEC-363)."""
+    return filters.value("sort") or STAFF_DEFAULT_SORT
+
+
 def _filtered(visible, filters, workspace, term=None, with_status=True):
     """The list's filters. Without the status, it is what the stat cards count (Polish v2)."""
     complaints = visible
@@ -190,10 +201,10 @@ def _filtered(visible, filters, workspace, term=None, with_status=True):
     if cohort:  # Validated against the offered choices.
         batch_id, semester_id, section_id = (int(part) for part in cohort.split("."))
         complaints = complaints.filter(batch_id=batch_id, semester_id=semester_id, section_id=section_id)
-    status = filters.value("status") if with_status else ""
+    status = list_status(filters) if with_status else ""
     if status == ComplaintListFilterForm.OPEN:
         complaints = complaints.filter(status__in=OPEN_STATUSES)
-    elif status:
+    elif status and status != ComplaintListFilterForm.ALL:
         complaints = complaints.filter(status=status)
     category = filters.value("category")
     if category:
@@ -249,6 +260,7 @@ def _case_context(user, complaint, forms, workspace):
         "response_form": forms.get("response_form") or AdvisorResponseForm(),
         "status_form": status_form,
         "can_update_status": bool(status_form.fields["new_status"].choices),
+        "is_closed": complaint.status in services.CLOSED_STATUSES,
         "error_panel": forms.get("error_panel", ""),
         # P3-1 and P3-5: name and SAP ID, and only the cohort recorded at submission.
         "student_name": complaint.student.get_full_name(),
@@ -296,7 +308,7 @@ def render_workspace(request, workspace, reference=None, status=200, **forms):
     # Only an existing term chosen from the form's choices filters; anything else is ignored.
     selected_term = next((t for t in terms if str(t.pk) == filters.value("term")), None) if terms else None
     matches = _with_row_details(_filtered(visible, filters, workspace, selected_term))
-    rows = ordering.sort_complaints(list(matches), filters.value("sort"))
+    rows = ordering.sort_complaints(list(matches), list_sort(filters))
     page = Paginator(rows, PAGE_SIZE).get_page(request.GET.get("page"))
     list_display(page.object_list, show_cohort=varies(page.object_list, cohort_key),
                  department_wide=workspace.department_wide)
@@ -323,12 +335,14 @@ def render_workspace(request, workspace, reference=None, status=200, **forms):
         "headline": _headline(visible, workspace),
         "stats": status_stats(_filtered(visible, filters, workspace, selected_term, with_status=False)),
         "filter_specs": _filter_specs(filters, workspace, show_cohort=len(cohorts) > 1 or (workspace.department_wide and bool(cohorts)), terms=terms),
-        "list_defaults": {"sort": ordering.DEFAULT_SORT},
+        "list_defaults": {"sort": STAFF_DEFAULT_SORT, "status": ComplaintListFilterForm.OPEN},
         "query_suffix": f"?{state}" if state else "",
         "list_keys": keys,
-        "current": {name: filters.value(name) for name in (*workspace.filter_params, "sort")},
+        "current": {**{name: filters.value(name) for name in (*workspace.filter_params, "sort")},
+                    "status": list_status(filters)},
         "search_hidden": [(key, request.GET[key]) for key in keys if key not in ("q", "page") and request.GET.get(key)],
         "has_assignments": bool(cohorts) or workspace.department_wide,
+        "has_complaints": visible.exists(),
         "cohort_labels": [] if workspace.department_wide else [label for _, label in cohorts],
         "empty_cohort_label": empty_cohort_label,
         "list_state": state,

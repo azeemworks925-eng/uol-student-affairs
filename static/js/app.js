@@ -701,7 +701,7 @@
     var length = field.value.trim().length;
     if (field.required && !length) return field.getAttribute("data-required") || "Required.";
     if (limits.max && field.value.length > limits.max) return "At most " + limits.max + " characters.";
-    if (limits.min && length && length < limits.min) return "At least " + limits.min + " characters.";
+    if (limits.min && length && length < limits.min) return "Write at least " + limits.min + " characters.";
     if (field.validity.patternMismatch || field.validity.typeMismatch) return field.getAttribute("data-pattern-message") || "Check the format.";
     return "";
   }

@@ -40,8 +40,8 @@
   {% else %}
   <section class="sa-empty sa-empty--lg" aria-labelledby="your-submissions">
     {% include "includes/ui/doodle.html" with name="voice-empty" %}
-    <p class="title">Your questions, ideas and feedback will appear here</p>
-    <p class="sa-empty-text">Only you and your Batch Advisors can see them.</p>
+    <p class="title">Your ideas, questions and feedback will appear here</p>
+    <p class="sa-empty-text">Only you, your Batch Advisors and the department head can see them.</p>
     <a class="btn btn-sa-primary" href="{% url 'student_voice_new' %}?type=question">Ask your first question</a>
   </section>
   {% endif %}

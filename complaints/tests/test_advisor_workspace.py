@@ -183,9 +183,10 @@ class SearchFilterSortTests(WorkspaceTestCase):
         services.change_status(self.advisor, self.classmates, Status.RESOLVED, "Done.")
         self.assertEqual(self.list_refs(self.client.get(LIST, {"status": Status.RESOLVED})), [self.classmates.reference])
         self.assertEqual(self.list_refs(self.client.get(LIST, {"status": "open"})), [self.mine.reference])
-        # P3-4: the default is All.
-        self.assertEqual(len(self.list_refs(self.client.get(LIST))), 2)
-        self.assertEqual(self.client.get(LIST).context["filters"]["status"].value(), None)
+        # DEC-363 (replaces P3-4's All): the default is Open; All is its own tab.
+        self.assertEqual(self.list_refs(self.client.get(LIST)), [self.mine.reference])
+        self.assertEqual(self.client.get(LIST).context["current"]["status"], "open")
+        self.assertEqual(len(self.list_refs(self.client.get(LIST, {"status": "all"}))), 2)
 
     def test_category_filter_and_choices(self):
         response = self.client.get(LIST, {"category": self.categories["other"].pk})
@@ -241,6 +242,13 @@ class SearchFilterSortTests(WorkspaceTestCase):
         self.client.force_login(make_advisor("quiet@se.uol.edu.pk", cohorts=[cohort(self.academics, section="other_section")]))
         self.assertContains(self.client.get(LIST), "No complaints yet")
 
+    def test_no_open_complaints_offers_all(self):
+        for complaint in (self.mine, self.classmates):
+            services.change_status(self.advisor, complaint, Status.RESOLVED, "Done and dusted.")
+        response = self.client.get(LIST)
+        self.assertContains(response, "No open complaints")
+        self.assertContains(response, "?status=all")
+
 
 class RespondTests(WorkspaceTestCase):
     def test_response_is_recorded_without_changing_status(self):
@@ -265,6 +273,38 @@ class RespondTests(WorkspaceTestCase):
         self.assertContains(response, 'aria-describedby="id_message-error id_message_helptext"', status_code=400)
         self.assertContains(response, 'id="id_message_helptext"', status_code=400)
         self.assertEqual(self.mine.events.count(), 1)
+
+
+class ClosedComplaintTests(WorkspaceTestCase):
+    """DEC-363: a Resolved or Rejected complaint is locked for staff, on the page and on the server."""
+
+    def test_the_server_refuses_a_response_or_status_change(self):
+        services.change_status(self.advisor, self.mine, Status.RESOLVED, "Lab hours were extended.")
+        services.change_status(self.advisor, self.classmates, Status.REJECTED, "This is not ours to fix.")
+        for complaint in (self.mine, self.classmates):
+            complaint.refresh_from_db()
+            with self.subTest(status=complaint.status):
+                events = complaint.events.count()
+                with self.assertRaisesMessage(ValidationError, "Closed complaints can't be changed."):
+                    services.respond(self.advisor, complaint, "One more thing to add.")
+                # The view explains and changes nothing (staff_action's refusal message).
+                response = self.client.post(action("respond", complaint), {"message": "One more thing to add."}, follow=True)
+                self.assertContains(response, "Closed complaints can&#x27;t be changed.")
+                response = self.client.post(action("status", complaint), {
+                    "new_status": Status.UNDER_REVIEW, "note": "", "expected_status": complaint.status})
+                self.assertEqual(response.status_code, 400)  # no transition is offered from a closed status
+                complaint.refresh_from_db()
+                self.assertEqual(complaint.events.count(), events)
+
+    def test_the_buttons_are_disabled_with_the_reason(self):
+        html = self.client.get(detail(self.mine)).content.decode()
+        self.assertIn('data-dialog-open="dialog-respond">Respond</button>', html)
+        self.assertNotIn("Closed complaints can't be changed.", html)
+        services.change_status(self.advisor, self.mine, Status.RESOLVED, "Lab hours were extended.")
+        html = self.client.get(detail(self.mine)).content.decode()
+        self.assertIn('disabled aria-describedby="closed-note">Respond</button>', html)
+        self.assertIn('disabled aria-describedby="closed-note">Update status</button>', html)
+        self.assertIn("Closed complaints can't be changed.", html)
 
 
 class StatusUpdateTests(WorkspaceTestCase):

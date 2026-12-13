@@ -152,7 +152,7 @@ def status_stats(visible, param="status"):
     return [
         {"value": counts.get(status, 0), "label": label, "icon": icon, "tone": status_tone(status),
          "param": param, "filter": status}
-        for status, label, icon in ((Status.RECEIVED, "Received", "inbox"), (Status.UNDER_REVIEW, "Under review", "clock"),
+        for status, label, icon in ((Status.RECEIVED, "Received", "inbox"), (Status.UNDER_REVIEW, "Under Review", "clock"),
                                     (Status.RESOLVED, "Resolved", "check"), (Status.REJECTED, "Rejected", "x"))
     ]
 

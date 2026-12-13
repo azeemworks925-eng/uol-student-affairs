@@ -42,10 +42,11 @@ STATUS_TABS = [("", "All"), *Submission.Status.choices]
 # The three type cards at the top of the student's Student Voice page, each opening the form with
 # its type chosen; each card draws its own doodle in its type's colour (DEC-355).
 TYPE_TILES = [
-    {"type": Submission.Type.QUESTION, "label": "Ask a question", "icon": "voice", "doodle": "voice-question",
-     "line": "Your Batch Advisor posts one official answer."},
+    # Idea, Question, Feedback: the form chips' order, used everywhere (DEC-363).
     {"type": Submission.Type.IDEA, "label": "Share an idea", "icon": "sparkle", "doodle": "voice-idea",
      "line": "Suggest something that would make things better."},
+    {"type": Submission.Type.QUESTION, "label": "Ask a question", "icon": "voice", "doodle": "voice-question",
+     "line": "Your Batch Advisor posts one official answer."},
     {"type": Submission.Type.FEEDBACK, "label": "Give feedback", "icon": "check", "doodle": "voice-feedback",
      "line": "Tell us what's working and what isn't."},
 ]
@@ -57,7 +58,7 @@ SUPER_ADMIN_URLS = {"list": "super_admin_voice", "detail": "super_admin_voice_de
 # --- Student ---------------------------------------------------------------------------------
 
 VOICE_TIPS = {
-    "": ["One point per message", "Only you and your Batch Advisors see it"],
+    "": ["One point per message", "Only you, your Batch Advisors and the department head can see this."],
     Submission.Type.QUESTION: ["Ask one question", "Your Batch Advisors answer here"],
     Submission.Type.IDEA: ["One idea at a time", "Say who it would help"],
     Submission.Type.FEEDBACK: ["Say what worked or what didn't", "Keep it to one point"],

@@ -222,7 +222,7 @@ class ValidationTests(MeetingTestCase):
         yesterday = timezone.localdate() - timedelta(days=1)
         response = self.client.post(reverse("student_meeting_request"), {"reason": REASON, "date": yesterday.isoformat(), "time": "10:00"})
         self.assertEqual(response.status_code, 400)
-        self.assertContains(response, "Choose a date and time in the future.", status_code=400)
+        self.assertContains(response, "Pick today or a later date.", status_code=400)  # DEC-363
         self.assertEqual(Meeting.objects.count(), 0)
 
     def test_duration_and_location(self):

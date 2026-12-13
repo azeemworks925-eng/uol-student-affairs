@@ -1,8 +1,10 @@
 {% comment %}
-  A form's buttons: the primary (grey until the form is valid) and Cancel as a ghost button.
-  label; busy_label (shown while sending); cancel_url.
+  A form's buttons: the primary (always in the brand colour; the form is checked when it is sent,
+  DEC-363) and Cancel as a ghost button.
+  label; busy_label (shown while sending); cancel_url; note (optional: one line under the buttons).
 {% endcomment %}
 <div class="sa-form-actions">
-  <button type="submit" class="btn btn-sa-primary" data-requires-valid data-submit-label="{{ busy_label|default:'Sending…' }}">{{ label }}</button>
+  <button type="submit" class="btn btn-sa-primary" data-submit-label="{{ busy_label|default:'Sending…' }}">{{ label }}</button>
   {% if cancel_url %}<a class="btn btn-sa-ghost" href="{{ cancel_url }}">Cancel</a>{% endif %}
 </div>
+{% if note %}<p class="sa-form-note"><svg class="sa-i" aria-hidden="true" focusable="false"><use href="#i-lock"/></svg>{{ note }}</p>{% endif %}

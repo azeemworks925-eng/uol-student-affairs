@@ -157,8 +157,9 @@ class ListTests(SuperAdminWorkspaceTestCase):
     def test_status_filter_options_and_default(self):
         response = self.client.get(LIST)
         values = [value for value, _ in response.context["filters"].fields["status"].choices]
-        # Polish v2: the status is a segmented tab row, with "Open" (Received + Under review) second.
-        self.assertEqual(values, ["", "open", Status.RECEIVED, Status.UNDER_REVIEW, Status.RESOLVED, Status.REJECTED])
+        # DEC-363: "Open" (Received + Under Review) is first and the default; "All" is last.
+        self.assertEqual(values, ["open", Status.RECEIVED, Status.UNDER_REVIEW, Status.RESOLVED, Status.REJECTED, "all"])
+        self.assertEqual(response.context["current"]["status"], "open")
         services.change_status(self.advisor, self.mine, Status.RESOLVED, "Done.")
         self.assertEqual(self.refs(self.client.get(LIST, {"status": Status.RESOLVED})), [self.mine.reference])
 
@@ -241,7 +242,7 @@ class CaseTests(SuperAdminWorkspaceTestCase):
     def test_stale_status_is_refused(self):
         services.change_status(self.advisor, self.mine, Status.UNDER_REVIEW)
         response = self.client.post(action("status", self.mine), {
-            "new_status": Status.REJECTED, "note": "Stale.", "expected_status": Status.RECEIVED,
+            "new_status": Status.REJECTED, "note": "A stale rejection.", "expected_status": Status.RECEIVED,
         })
         self.assertRedirects(response, detail(self.mine), fetch_redirect_response=False)
         self.assertContains(self.client.get(detail(self.mine)), "it changed after you opened it")
