@@ -16,8 +16,9 @@
     <nav class="sa-pnav-links" aria-label="Sections"><a href="#how">How it works</a><a href="#features">Features</a><a href="#about">About</a></nav>
     <details class="sa-pnav-menu" data-pnav-menu>
       <summary aria-label="Sections"><svg class="sa-i" aria-hidden="true" focusable="false"><use href="#i-menu"/></svg></summary>
-      <nav aria-label="Sections menu"><a href="#how">How it works</a><a href="#features">Features</a><a href="#about">About</a></nav>
+      <nav aria-label="Sections menu"><a href="#how">How it works</a><a href="#features">Features</a><a href="#about">About</a>{% if sa_show_theme_toggle %}<div class="sa-pnav-menu-theme"><span>Theme</span>{% include "includes/ui/theme_toggle.html" %}</div>{% endif %}</nav>
     </details>
+    {% if sa_show_theme_toggle %}{% include "includes/ui/theme_toggle.html" with extra_class="sa-pnav-theme" %}{% endif %}
     <a class="btn btn-sa-secondary sa-pnav-signin" href="{% url 'account_login' %}">Sign in</a>
   </div>
 </header>

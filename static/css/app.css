@@ -1833,6 +1833,11 @@ html:has(.sa-pub) { scroll-behavior: smooth; scroll-padding-top: 80px; }
 .sa-pnav-menu summary::-webkit-details-marker { display: none; }
 .sa-pnav-menu nav { position: absolute; right: 0; top: calc(100% + 8px); min-width: 200px; padding: var(--s-2); border-radius: var(--r-md); background: var(--surface); box-shadow: var(--shadow-pop); animation: sa-menu-in var(--dur-pop) var(--ease-out); }
 .sa-pnav-signin { flex: none; }
+/* Light / dark on the public pages (phone feedback 13 Dec): in the header on wide screens, inside the
+   section menu on phones (the header has no room), and beside the wordmark on the sign-in page. */
+.sa-pnav-theme { flex: none; margin-left: var(--s-2); }
+.sa-pnav-menu-theme { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); margin-top: var(--s-2); padding: var(--s-2) 14px 0; border-top: 1px solid var(--border); color: var(--text-2); font-weight: 500; }
+.sa-split-top { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); }
 /* The home page. */
 .sa-pub { width: 100%; max-width: 1200px; margin: 0 auto; padding-inline: clamp(16px, 4vw, 48px); }
 .sa-pub-hero { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: var(--s-6); align-items: stretch; padding-top: clamp(24px, 6vh, 64px); animation: sa-page-in var(--dur-slow) var(--ease-out) backwards; }
@@ -1921,6 +1926,7 @@ html:has(.sa-pub) { scroll-behavior: smooth; scroll-padding-top: 80px; }
 @media (max-width: 767.98px) {
   .sa-pnav-links { display: none; }
   .sa-pnav-menu { display: block; }
+  .sa-pnav .sa-pnav-theme { display: none; }
   .sa-split { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto; align-content: start; }
   .sa-split-body { margin-block: 0; padding-block: var(--s-6) var(--s-5); } /* no stretched gaps around the form (P3a's auto margins) */
   .sa-split-panel { order: -1; }
@@ -1999,6 +2005,8 @@ html:has(.sa-pub) { scroll-behavior: smooth; scroll-padding-top: 80px; }
 }
 
 /* On-load cascade: children of [data-cascade] fade and rise, 60ms apart (banner -> stats -> cards). */
+/* Back on the same page after an action (base.html marks it "sa-kept"): no entrance motion, it just updates. */
+html.sa-kept .sa-page, html.sa-kept .sa-page * { animation: none; }
 .js [data-cascade] > *, .js .sa-stats > *, .js .sa-cgrid > *, .js .sa-rows > *, .js .sa-collection > li, .js .sa-grid-2 > *, .js .sa-flow > *, .js .sa-bento > *, .js .sa-page-flow > * { animation: sa-rise var(--dur) var(--ease-out) both; }
 .js [data-cascade] > :nth-child(2), .js .sa-stats > :nth-child(2), .js .sa-cgrid > :nth-child(2), .js .sa-rows > :nth-child(2), .js .sa-collection > li:nth-child(2), .js .sa-grid-2 > :nth-child(2), .js .sa-flow > :nth-child(2), .js .sa-bento > :nth-child(2), .js .sa-page-flow > :nth-child(2) { animation-delay: calc(var(--stagger) * 1); }
 .js [data-cascade] > :nth-child(3), .js .sa-stats > :nth-child(3), .js .sa-cgrid > :nth-child(3), .js .sa-rows > :nth-child(3), .js .sa-collection > li:nth-child(3), .js .sa-grid-2 > :nth-child(3), .js .sa-flow > :nth-child(3), .js .sa-bento > :nth-child(3), .js .sa-page-flow > :nth-child(3) { animation-delay: calc(var(--stagger) * 2); }

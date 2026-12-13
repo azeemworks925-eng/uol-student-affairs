@@ -200,7 +200,8 @@ def navigation(request):
     """Template context processor: the signed-in user's navigation groups."""
     user = getattr(request, "user", None)
     if not (user and user.is_authenticated) or user.role not in NAVIGATION:
-        return {}
+        # Signed-out pages (home, sign-in) still offer the light / dark choice.
+        return {"sa_show_theme_toggle": getattr(settings, "SHOW_THEME_TOGGLE", True)}
     match = getattr(request, "resolver_match", None)
     current = match.view_name if match else None
     # Read from the database on every request, so a former CR or GR loses the links at once.

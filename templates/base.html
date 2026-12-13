@@ -7,6 +7,11 @@
   <title>{% block title %}UOL Student Affairs{% endblock %}</title>
   {# Before first paint: mark JS on, and apply the remembered theme (or the device's) so nothing flashes. #}
   <script>(function(d){d.classList.add("js");var t=null;try{t=localStorage.getItem("sa-theme")}catch(e){}if(t!=="light"&&t!=="dark"){t=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}d.dataset.theme=t})(document.documentElement)</script>
+  {% comment %}Stay in place after an action (phone feedback 13 Dec): a form posts, the server redirects back to the same
+     page, and the browser would start at the top and replay the entrance motion. app.js notes the page and scroll
+     position when a form is sent; if this load is that same page within 30 seconds, mark it "sa-kept", skip the
+     page transition and the motion, and scroll back (at the end of the body, once the content exists).{% endcomment %}
+  <script>(function(d){try{var k=JSON.parse(sessionStorage.getItem("sa-keep")||"null");sessionStorage.removeItem("sa-keep");if(k&&k.p===location.pathname+location.search&&!location.hash&&Date.now()-k.t<30000){d.classList.add("sa-kept");window.saKeepY=k.y;if("scrollRestoration" in history)history.scrollRestoration="manual";addEventListener("pagereveal",function(e){if(e.viewTransition)e.viewTransition.skipTransition()})}}catch(e){}})(document.documentElement)</script>
   <meta name="color-scheme" content="light dark">
   <link rel="icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml">
   <link rel="preload" href="{% static 'fonts/Inter-latin-variable.woff2' %}" as="font" type="font/woff2" crossorigin>
@@ -19,6 +24,7 @@
   {% include "includes/icons.html" %}
   {% block body %}{% endblock %}
   {% include "includes/messages.html" %}
+  <script>if(window.saKeepY)window.scrollTo({top:window.saKeepY,behavior:"instant"});</script>
   <script src="{% static 'vendor/bootstrap-5.3.3/bootstrap.bundle.min.js' %}" defer></script>
   <script src="{% versioned 'js/app.js' %}" defer></script>
   {% block scripts %}{% endblock %}

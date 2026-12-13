@@ -661,6 +661,17 @@
     }
   }
 
+  // --- Stay in place after an action ----------------------------------------------------------------
+  // A posted form (support, reply, accept...) redirects back to the same page; base.html scrolls back to
+  // where the person was. Bubble phase: a form a script handles itself (defaultPrevented) is not noted.
+  document.addEventListener("submit", function (event) {
+    var form = event.target;
+    if (event.defaultPrevented || !form || (form.getAttribute("method") || "").toLowerCase() !== "post") return;
+    try {
+      window.sessionStorage.setItem("sa-keep", JSON.stringify({ p: location.pathname + location.search, y: Math.round(window.scrollY), t: Date.now() }));
+    } catch (error) { /* not stored: the page simply starts at the top */ }
+  });
+
   // --- Count-up and fill -----------------------------------------------------------------------
   var numberFormat = window.Intl ? new Intl.NumberFormat() : null;
   function format(value) { return numberFormat ? numberFormat.format(value) : String(value); }
@@ -668,7 +679,7 @@
     var end = parseInt(el.getAttribute("data-countup"), 10);
     if (isNaN(end) || String(end) !== el.textContent.trim().replace(/[,\s]/g, "")) return; // only plain integers
     el.textContent = format(end);
-    if (REDUCED.matches || end === 0) return;
+    if (REDUCED.matches || end === 0 || root.classList.contains("sa-kept")) return;
     var start = null, duration = 600;
     el.textContent = format(0);
     function step(now) {
