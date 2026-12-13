@@ -458,8 +458,11 @@ class WeekViewTests(RedesignTestCase):
         self.assertContains(response, f'href="{reverse("advisor_meeting_detail", args=[meeting.pk])}"')
 
     def test_range_extends_to_fit_early_and_late_meetings(self):
-        self.book(self.student, 0, time(7, 15), 30)
-        self.book(self.classmate, 1, time(19, 0), 60)
+        # Meetings booked before university hours were enforced (DEC-370) can still sit outside them.
+        from unittest import mock
+        with mock.patch("meetings.services.hours_problem", return_value=None):
+            self.book(self.student, 0, time(7, 15), 30)
+            self.book(self.classmate, 1, time(19, 0), 60)
         week = self.get(self.advisor, "advisor_meetings_week", week=self.week).context["week"]
         self.assertEqual(week["slots"][0]["label"], "07:00")
         self.assertEqual(week["slots"][-1]["label"], "19:30")

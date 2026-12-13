@@ -9,7 +9,7 @@ from accounts.permissions import visible_student_profiles
 
 from .models import DURATIONS, LOCATION_MAX, NOTE_MAX, REASON_MAX, REASON_MESSAGE, REASON_MIN, Meeting
 from .presentation import local_datetime
-from .services import PAST_MESSAGE
+from .services import CLOSE_AT, OPEN_AT, PAST_MESSAGE, hours_problem
 
 
 def _date_field(label):
@@ -48,6 +48,9 @@ class FutureTimeMixin:
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["date"].widget.attrs["min"] = timezone.localdate().isoformat()
+        # The time picker suggests university hours (DEC-370); the server checks them either way.
+        self.fields["time"].widget.attrs.update(min=OPEN_AT.strftime("%H:%M"), max=CLOSE_AT.strftime("%H:%M"))
+        self.fields["time"].help_text = "Monday to Saturday, 8:00 AM to 5:00 PM."
 
     def clean_date(self):
         day = self.cleaned_data["date"]
@@ -59,8 +62,11 @@ class FutureTimeMixin:
         data = super().clean()
         if data.get("date") and data.get("time"):
             starts_at = local_datetime(data["date"], data["time"])
+            problem = hours_problem(starts_at, data.get("duration") or 0)
             if starts_at <= timezone.now():
                 self.add_error("time", PAST_MESSAGE)
+            elif problem:
+                self.add_error("date" if "Monday to Saturday. Pick" in problem else "time", problem)
             else:
                 data["starts_at"] = starts_at
         return data

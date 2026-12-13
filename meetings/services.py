@@ -15,6 +15,8 @@ Errors:
 - django.core.exceptions.ValidationError: the input or the meeting's state does not allow it.
 """
 
+import datetime
+
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
 from django.utils import timezone
@@ -30,6 +32,24 @@ from .permissions import advisor_can_act, is_own_meeting
 Status = Meeting.Status
 Kind = MeetingEvent.Kind
 PAST_MESSAGE = "Choose a date and time in the future."
+
+# University hours (owner decision, 14 Dec 2026, DEC-370): meetings run Monday to Saturday,
+# 8:00 to 17:00 Pakistan time, and must end by 17:00.
+OPEN_AT, CLOSE_AT = datetime.time(8, 0), datetime.time(17, 0)
+MEETING_DAYS = range(0, 6)  # Monday = 0 ... Saturday = 5; Sunday is closed
+HOURS_MESSAGE = "Meetings are Monday to Saturday, 8:00 AM to 5:00 PM."
+SUNDAY_MESSAGE = "Meetings are Monday to Saturday. Pick another day."
+
+
+def hours_problem(starts_at, duration=0):
+    """None if a meeting at starts_at lasting `duration` minutes fits university hours, else the message."""
+    local = timezone.localtime(starts_at)
+    if local.weekday() not in MEETING_DAYS:
+        return SUNDAY_MESSAGE
+    ends = local + datetime.timedelta(minutes=duration or 0)
+    if local.time() < OPEN_AT or ends.time() > CLOSE_AT or ends.date() != local.date():
+        return HOURS_MESSAGE
+    return None
 
 
 def _locked(meeting):
@@ -54,6 +74,8 @@ def _clean_slot(starts_at, duration, location):
         raise ValidationError(PAST_MESSAGE)
     if duration not in DURATIONS:
         raise ValidationError("Choose a duration of 15, 30, 45 or 60 minutes.")
+    if hours_problem(starts_at, duration):
+        raise ValidationError(hours_problem(starts_at, duration))
     location = (location or "").strip()
     if not location:
         raise ValidationError("Enter where the meeting will take place.")
@@ -93,6 +115,8 @@ def request_meeting(student, *, reason, preferred_at):
         raise ValidationError("No Batch Advisor is assigned to your section yet.")
     if preferred_at is None or preferred_at <= timezone.now():
         raise ValidationError(PAST_MESSAGE)
+    if hours_problem(preferred_at):
+        raise ValidationError(hours_problem(preferred_at))
     meeting = Meeting(
         student=student, batch=profile.batch, semester=profile.semester, section=profile.section,
         reason=(reason or "").strip(), preferred_at=preferred_at,
