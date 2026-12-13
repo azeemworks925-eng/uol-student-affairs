@@ -31,7 +31,7 @@ Branch `fix/product-polish`, created from `main` after PR #43; `origin/main` (PR
 
 **Local data clean-up (owner-approved, not app code)**
 
-- Backed up only `uol_student_affairs` with `mysqldump` to `C:\devackups\` first.
+- Backed up only `uol_student_affairs` with `mysqldump` to `C:\dev\backups\` first.
 - Read-only scan for junk text in complaints, history notes, meetings and Voice; the owner chose what to change.
 - From the Django shell, around the record protection for this one-off only: deleted the owner's test complaint CMP-2026-00016 ("Sad") and its one history row (it had no notifications); reworded two junk entries on CMP-2026-00002 (response 43 and Resolved note 44) and the matching text of notification 93.
 - Meeting 12 (a junk reason, still Requested) was left as it is: the app has no student action for a pending request.
