@@ -166,7 +166,7 @@ class DoodleFileTests(SimpleTestCase):
 
     def test_doodle_weight_stays_small(self):
         total = sum(len(render_to_string(f"includes/doodles/{p.name}", {}).encode()) for p in self.files())
-        self.assertLess(total, 90_000)  # r12: the inlined logo vector adds about 20 KB (was 72 KB; r8 was 60 KB)
+        self.assertLess(total, 92_000)  # the inlined logo vector adds about 20 KB (was 72 KB; r8 was 60 KB); the EE facade's pillars (13 Dec) about 1 KB more
         for scene in ("campus", "campus-curved", "campus-blocks"):
             self.assertLess(len(render_to_string(f"includes/doodles/{scene}.html", {}).encode()), 18_000)
 
@@ -317,7 +317,7 @@ class CampusPanelTests(SimpleTestCase):
         # on two arches that rise from the paving (y 264).
         self.assertIn('<path class="wl ww2" d="M168 194L312 194L346 214L134 214Z"/>', svg)
         self.assertIn('<path class="wus" opacity="0.42" d="M168 194L312 194L346 214L134 214Z"/>', svg)
-        self.assertEqual(len(re.findall(r'<path class="wl wv" d="M[\d.]+ 264C', svg)), 2)
+        self.assertEqual(len(re.findall(r'<path class="wl wk" d="M[\d.]+ 264C', svg)), 2)  # r12: dark grey steel arches
         self.assertIn('<ellipse class="wl wtc"', svg)  # circles in the paving
         self.assertNotIn("<image", svg)
         # Nothing tall left of x = 0 (that is under the greeting): only the paving runs past the left edge.
