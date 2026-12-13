@@ -172,7 +172,7 @@ def student_activity(user, sap_id):
     return [
         {"label": "Complaints", "value": complaints.count(), "icon": "file",
          "detail": f"{complaints.filter(status__in=OPEN_COMPLAINTS).count()} open",
-         "url": reverse("super_admin_complaints") + search if search else ""},
+         "url": reverse("super_admin_complaints") + search + "&status=all" if search else ""},
         {"label": "Student Voice", "value": voice.count(), "icon": "voice",
          "detail": f"{voice.filter(status=Submission.Status.WAITING).count()} waiting",
          "url": reverse("super_admin_voice") + search if search else ""},

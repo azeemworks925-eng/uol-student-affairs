@@ -15,10 +15,15 @@ from .ordering import STAFF_SORTS
 from .services import NOTE_REQUIRED, STAFF_TRANSITIONS, eligible_advisors
 
 TITLE_LIMIT = Complaint._meta.get_field("title").max_length
+# DEC-363: titles, complaint text, advisor responses and status notes need at least 10 characters.
+TEXT_MIN = 10
+MIN_MESSAGE = f"Write at least {TEXT_MIN} characters."
 
 
-def _textarea(rows, placeholder="", counter=False):
+def _textarea(rows, placeholder="", counter=False, minimum=False):
     attrs = {"class": "form-control", "rows": rows, "maxlength": TEXT_LIMIT, "placeholder": placeholder}
+    if minimum:  # the same minimum checked as you type (static/js/app.js)
+        attrs["data-min"] = TEXT_MIN
     if counter:  # a live character counter (static/js/app.js) instead of a helper sentence
         attrs["data-counter"] = ""
     return forms.Textarea(attrs=attrs)
@@ -41,16 +46,19 @@ class ComplaintSubmissionForm(AccessibleErrorsMixin, forms.Form):
         error_messages={"invalid_choice": "Choose an available subcategory."},
     )
     title = forms.CharField(
+        min_length=TEXT_MIN,
         max_length=TITLE_LIMIT,
         strip=True,
-        widget=forms.TextInput(attrs={"class": "form-control", "autocomplete": "off", "data-counter": ""}),
-        error_messages={"required": "Give your complaint a short title."},
+        widget=forms.TextInput(attrs={"class": "form-control", "autocomplete": "off", "data-counter": "",
+                                      "data-min": TEXT_MIN}),
+        error_messages={"required": "Give your complaint a short title.", "min_length": MIN_MESSAGE},
     )
     description = forms.CharField(
+        min_length=TEXT_MIN,
         max_length=TEXT_LIMIT,
         strip=True,
-        widget=_textarea(6, counter=True),
-        error_messages={"required": "Describe your complaint."},
+        widget=_textarea(6, counter=True, minimum=True),
+        error_messages={"required": "Describe your complaint.", "min_length": MIN_MESSAGE},
     )
 
     def __init__(self, *args, **kwargs):
@@ -119,11 +127,12 @@ STATUS_NOTE_LABELS = {
 class AdvisorResponseForm(AccessibleErrorsMixin, forms.Form):
     message = forms.CharField(
         label="Response to the student",
+        min_length=TEXT_MIN,
         max_length=TEXT_LIMIT,
         strip=True,
-        widget=_textarea(5),
+        widget=_textarea(5, minimum=True),
         help_text="Visible to the student. Sending a response does not change the status.",
-        error_messages={"required": "Write a response."},
+        error_messages={"required": "Write a response.", "min_length": MIN_MESSAGE},
     )
 
 
@@ -143,10 +152,12 @@ class StatusUpdateForm(AccessibleErrorsMixin, forms.Form):
         # Without JavaScript the label states the rule; with it, the label follows the choice.
         label="Note to the student (required for Resolved and Rejected)",
         required=False,
+        min_length=TEXT_MIN,  # checked only when a note is written (Under Review needs none)
         max_length=TEXT_LIMIT,
         strip=True,
-        widget=_textarea(4),
+        widget=_textarea(4, minimum=True),
         help_text="Visible to the student in the complaint's history.",
+        error_messages={"min_length": MIN_MESSAGE},
     )
     expected_status = forms.ChoiceField(choices=Complaint.Status.choices, widget=forms.HiddenInput)
 
@@ -180,7 +191,8 @@ class ComplaintListFilterForm(forms.Form):
     academic-term filter (pass `terms`)."""
 
     SORTS = STAFF_SORTS  # merge-sorted in Python (complaints.ordering)
-    OPEN = "open"
+    OPEN = "open"  # the default when no status is chosen (DEC-363)
+    ALL = "all"
     UNASSIGNED = "unassigned"
 
     q = forms.CharField(label="Search", required=False, max_length=100, strip=True, widget=forms.SearchInput)
@@ -194,7 +206,7 @@ class ComplaintListFilterForm(forms.Form):
         super().__init__(data)
         self.fields["cohort"].choices = [("", all_cohorts_label)] + cohorts
         self.fields["status"].choices = (
-            [("", "All")] + ([(self.OPEN, "Open")] if include_open else []) + list(Complaint.Status.choices)
+            ([(self.OPEN, "Open")] if include_open else []) + list(Complaint.Status.choices) + [(self.ALL, "All")]
         )
         if owners is not None:
             # Current owners (eligible advisors or Super Admins who took over) and Unassigned.

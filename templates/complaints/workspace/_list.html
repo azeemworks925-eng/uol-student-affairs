@@ -32,6 +32,8 @@
     {% url urls.list as all_url %}{% include "includes/ui/empty.html" with title="No complaints in this class" text=empty_cohort_label link_url=all_url link_label="Show all complaints" %}
   {% elif has_filters %}
     {% include "includes/ui/empty.html" with variant="no-results" title="No results" text="Nothing matches these filters." %}
+  {% elif current.status == "open" and has_complaints %}
+    {% url urls.list as list_url_base %}{% include "includes/ui/empty.html" with title="No open complaints" text="Nothing is waiting." link_url=list_url_base|add:"?status=all" link_label="Show all complaints" %}
   {% else %}
     {% include "includes/ui/empty.html" with title="No complaints yet" %}
   {% endif %}
