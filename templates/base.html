@@ -12,6 +12,9 @@
      position when a form is sent; if this load is that same page within 30 seconds, mark it "sa-kept", skip the
      page transition and the motion, and scroll back (at the end of the body, once the content exists).{% endcomment %}
   <script>(function(d){try{var k=JSON.parse(sessionStorage.getItem("sa-keep")||"null");sessionStorage.removeItem("sa-keep");if(k&&k.p===location.pathname+location.search&&!location.hash&&Date.now()-k.t<30000){d.classList.add("sa-kept");window.saKeepY=k.y;if("scrollRestoration" in history)history.scrollRestoration="manual";addEventListener("pagereveal",function(e){var v=e.viewTransition;if(v){v.ready.catch(function(){});v.finished.catch(function(){});v.updateCallbackDone.catch(function(){});v.skipTransition()}})}}catch(e){}})(document.documentElement)</script>
+  {% comment %}Meetings open on the remembered view (Month by default). Decided here, before anything is drawn, so the
+     List page never flashes on the way to the calendar (owner report, 14 Dec). app.js keeps remembering the choice.{% endcomment %}
+  <script>(function(d){try{var p=location.pathname;if(/^\/(student|advisor|super-admin)\/meetings\/$/.test(p)&&!location.search&&!location.hash){var v=localStorage.getItem("sa-meetings-view")||"month";if(v==="month"||v==="week"){d.style.visibility="hidden";location.replace(p+v+"/")}}}catch(e){}})(document.documentElement)</script>
   <meta name="color-scheme" content="light dark">
   <link rel="icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml">
   <link rel="preload" href="{% static 'fonts/Inter-latin-variable.woff2' %}" as="font" type="font/woff2" crossorigin>

@@ -49,7 +49,10 @@ class AdvisorNotificationTests(TestCase):
                              status_code=303, fetch_redirect_response=False)
 
     def test_meeting_request_and_voice_notify_the_class_advisors(self):
-        when = timezone.now() + datetime.timedelta(days=3)
+        day = timezone.localdate() + datetime.timedelta(days=3)
+        while day.weekday() == 6:  # university hours: Monday to Saturday (DEC-370)
+            day += datetime.timedelta(days=1)
+        when = timezone.make_aware(datetime.datetime.combine(day, datetime.time(10, 0)))
         meetings.request_meeting(self.student, reason="Advice on my semester project plan.", preferred_at=when)
         self.assertTrue(self.mine(self.both, "staff.meeting").exists())
         self.assertFalse(self.mine(self.only_b, "staff.meeting").filter(body__startswith=self.student.get_full_name().split()[0]).exists())

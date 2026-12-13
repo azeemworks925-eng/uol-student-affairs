@@ -682,3 +682,23 @@ class SeedTests(TestCase):
             call_command("seed_demo", stdout=StringIO())
         for meeting in Meeting.objects.exclude(starts_at=None):
             self.assertLess(timezone.localtime(meeting.starts_at).weekday(), 5)
+
+
+class UniversityHoursTests(TestCase):
+    """DEC-370: meetings are Monday to Saturday, 8:00 to 17:00 (Pakistan time), ending by 17:00."""
+
+    def at(self, weekday, hour, minute=0):
+        import datetime
+        from django.utils import timezone
+        day = timezone.localdate() + datetime.timedelta(days=7)
+        day += datetime.timedelta(days=(weekday - day.weekday()) % 7)
+        return timezone.make_aware(datetime.datetime.combine(day, datetime.time(hour, minute)))
+
+    def test_rules(self):
+        from meetings.services import HOURS_MESSAGE, SUNDAY_MESSAGE, hours_problem
+        self.assertIsNone(hours_problem(self.at(0, 8, 0), 30))      # Monday 8:00
+        self.assertIsNone(hours_problem(self.at(5, 16, 30), 30))    # Saturday, ends 17:00
+        self.assertEqual(hours_problem(self.at(6, 10)), SUNDAY_MESSAGE)
+        self.assertEqual(hours_problem(self.at(2, 1)), HOURS_MESSAGE)        # 1 AM
+        self.assertEqual(hours_problem(self.at(2, 7, 45)), HOURS_MESSAGE)    # before 8
+        self.assertEqual(hours_problem(self.at(2, 16, 45), 30), HOURS_MESSAGE)  # ends 17:15
