@@ -156,7 +156,9 @@ CREATE_ACTIONS = {
         CreateAction("Request meeting", "calendar", "student_meeting_request", pastel="mint"),
     ],
     User.Role.BATCH_ADVISOR: [CreateAction("Schedule meeting", "calendar", "advisor_meeting_schedule", pastel="mint")],
-    User.Role.SUPER_ADMIN: [CreateAction("Add Batch Advisor", "user", "super_admin_staff", "?new=1", pastel="mint")],
+    # No top-bar action for the Super Admin: each page shows its own main action in its banner, so
+    # "Add Batch Advisor" appears once, on the Staff page (DEC-364). ?new=1 still opens that dialog.
+    User.Role.SUPER_ADMIN: [],
 }
 # The current CR or GR of an active cohort only.
 RAISE_ISSUE = CreateAction("Raise a section issue", "hand", "student_issue_new", pastel="amber")

@@ -151,11 +151,11 @@ class CreateControlTests(TestCase):
 
     def test_each_role(self):
         self.assertEqual([a["label"] for a in create_actions(self.advisor)], ["Schedule meeting"])
-        self.assertEqual([a["label"] for a in create_actions(self.admin)], ["Add Batch Advisor"])
+        self.assertEqual(create_actions(self.admin), [])  # each page's own action instead (DEC-364)
         self.assertEqual([a["label"] for a in create_actions(self.student)],
                          ["New complaint", "Voice submission", "Request meeting"])
         self.assertIsNotNone(create_control(create_actions(self.advisor))["button"])
-        self.assertIsNotNone(create_control(create_actions(self.admin))["button"])
+        self.assertEqual(create_control(create_actions(self.admin)), {"button": None, "menu": []})
         self.assertIsNone(create_control(create_actions(self.student))["button"])
         for role, actions in CREATE_ACTIONS.items():
             for action in actions:

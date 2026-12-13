@@ -13,6 +13,10 @@
   {% if is_student %}{% include "includes/ui/banner.html" with doodle="meetings" title="Meetings" pastel="mint" action_template="meetings/_request_action.html" %}{% else %}{% include "includes/ui/banner.html" with doodle="meetings" title="Meetings" pastel="mint" %}{% endif %}
   <section class="sa-card sa-cal-card" aria-labelledby="cal-title">
     {% include "meetings/_cal_bar.html" with cal=week title=week.title unit="week" active="week" %}
+    {% if not week.has_meetings %}
+    {# An empty week shows only the empty state: no empty 08:00 to 17:30 grid, no repeated day (QA #6, DEC-364). #}
+    {% include "includes/ui/empty.html" with title="No meetings this week" %}
+    {% else %}
     <nav class="sa-week-tabs" aria-label="Choose a day">
       {% for day in week.days %}<a href="{{ day.query }}"{% if day.is_selected %} aria-current="date"{% endif %}><span>{{ day.date|date:"D" }}</span><b>{{ day.date.day }}</b></a>{% endfor %}
     </nav>
@@ -37,7 +41,7 @@
       </div>
       {% endfor %}
     </div>
+    {% endif %}
   </section>
-  {% if not week.has_meetings %}{% include "includes/ui/empty.html" with title="No meetings this week" %}{% endif %}
 </div>
 {% endblock %}

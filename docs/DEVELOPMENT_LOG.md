@@ -12,6 +12,34 @@ Rules:
 
 ---
 
+## 2026-12-13 — Visual and phone fixes (DEC-364); page loads and sidebar recorded (DEC-365)
+
+Branch `fix/visual-polish`, created from `main` after PR #46. No new dependencies, no migrations. Flat colours only, no new animations; PR #44 (sidebar scroll position) and PR #46 (page-load animations only on the home pages) are kept as they are.
+
+**What was done**
+
+- Phone list pages (under 576px): the status tiles are one row of small tiles (number and label, no icon box), still filter links; the status tabs and the List / Cards toggle share one row; "3 | 4 per row" is hidden on phones. At 390 x 844 the first item starts at y 380 to 450 on Complaints, Section issues, Voice, Students and Staff (was 713 to 769).
+- The Locked pill is gone from the staff complaint pages; the student's stays.
+- Super Admin Overview: Complaints per week uses straight segments and at least 15% headroom (rounded up to an even axis top); By category bars are each category's share of the total, matching the percentage.
+- Super Admin header: no top-bar create button (amends DEC-335); "Add Batch Advisor" appears once, in the Staff page's banner.
+- Contrast: `--text-3` is `#5E6D66` in the light theme (4.6:1 or more on the grey surfaces); the meeting date tiles' weekday and month use the tile's ink (QA #1, #3, #4).
+- Phone tap targets: remove-filter, Reset and calendar status pills 44px tall; a 44px hit area on the copy button (QA #2).
+- Meetings on phones: Today, the arrows and Month · Week · List on one row at 390 wide (full width under 390, no gap); no repeated day header in Week; an empty week shows only its empty state (QA #5, #6).
+- Favicon: `static/img/favicon.svg` (the UOL mark on a Forest disc) in `base.html` and the admin; `/favicon.ico` redirects to it; the 500 page links `/favicon.ico` (QA #12).
+- Fixed on the way: PR #44's multi-line `{# #}` comment printed as text at the top of every signed-in page; it is now a `{% comment %}` (the script itself is unchanged).
+- DEC-365 records PR #44 and PR #46, which were merged without a decision entry.
+
+**Verified**
+
+- Full suite, CI SQLite settings: 1470 tests, OK, 35 skipped (MySQL row-lock tests). New tests in `accounts/tests/test_visual_fixes.py`; three older tests updated for the Super Admin header and the chart axis, and the phone day-tab test now books a meeting.
+- Headless Chrome on a throwaway SQLite copy with `seed_demo`: the list pages, both complaint detail views, the Super Admin home, Staff, Students and Meetings Month / Week / List at 1366 and 390 wide, light and dark (the Meetings bar also at 375 and 360). No horizontal overflow, no JavaScript errors, no failed requests (the favicon 404 is gone); measured tile and list positions, pill heights, chart geometry and bar widths; checked by eye.
+
+**Not verified**
+
+- The test suite was not run against the owner's MySQL database. The physical laptop in Opera and a real phone were not used.
+
+---
+
 ## 2026-12-13 — Product fixes before the final submission (DEC-363)
 
 Branch `fix/product-polish`, created from `main` after PR #43; `origin/main` (PR #44, sidebar scroll fix) merged in before the final test run. No new dependencies, no migrations.

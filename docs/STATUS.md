@@ -2,7 +2,7 @@
 
 **As of:** 2026-12-13 · **Course demo:** held on 2026-11-26 · **Now:** building toward the final submission
 
-**Product fixes are done (DEC-363); next: CSS consolidation, then final QA**
+**Visual fixes are done (DEC-364); next: CSS consolidation, then final QA**
 
 An independent BS Software Engineering student project. It is not an official University of
 Lahore system. For the full history, see [`DEVELOPMENT_LOG.md`](DEVELOPMENT_LOG.md); for every
@@ -39,10 +39,11 @@ Every V1 module is merged into `main`:
 | P3b Doodles + moments | The doodle set into every empty slot P1, P2 and P3a left (auth, error pages, form tips, banners, detail heroes, empty states), success moments and the loading plane; the campus art (home heroes, sign-in and public home), the official logo, and a density pass | Done (PR #41, 1 Dec; DEC-354 to DEC-360). The owner accepted the r11 EE building and the flag on 1 Dec; P3b art is closed |
 | Landing v2 | Public home and sign-in in the app's own language: a rounded Forest scene card with the building larger on a lawn strip, the logo thickened with a flat brick highlight, a bigger headline and Google button, the app's soft white cards, About rebuilt, sign-in wording for first-timers and one pitch on both pages (QA #9, #10). The first version's sky and outlined cards (DEC-361) were replaced the same evening because they did not match the app | Done (DEC-361, DEC-362) |
 | Product fixes | From the 2 Dec browser review and `QA_REPORT.md`: demo data, privacy wording, one name-display rule, advisor queue order, disabled actions on locked items, no past meeting dates, a custom 404. Check each against DECISIONS first: cancellation requests are record-only (DEC-311) and there is no "waiting for you" queue (DEC-312) | Done (DEC-363): one privacy sentence, staff see student names, the staff list opens on Open oldest first, closed complaints locked for staff, minimum lengths, no past meeting dates, brand-colour Send buttons, one spelling for statuses and Voice types |
-| CSS consolidation | `static/css/app.css` into one layer (see Known limitations); with it the grey-text contrast token (QA #1, #3, #4), 44px phone targets (QA #2) and the Meetings phone layout (QA #5, #6) | Not started |
+| Visual fixes | Phone list pages (compact status tiles, tabs and List / Cards on one row), no Locked pill for staff, the Super Admin weekly chart (straight lines, 15% headroom) and By category bars at their share, the Super Admin header button, the grey-text token and date tiles (QA #1, #3, #4), 44px phone targets (QA #2), the Meetings phone layout (QA #5, #6), the favicon (QA #12); recorded with them: calmer page loads and the steady sidebar (PR #44, #46) | Done (DEC-364, DEC-365) |
+| CSS consolidation | `static/css/app.css` into one layer (see Known limitations). The contrast, tap-target and Meetings phone fixes it was to carry were done in Visual fixes (DEC-364) | Not started |
 | Final QA | Full pass of every page, every role, light and dark, before the final submission | Not started |
 
-Order from 30 Nov (teacher feedback after the 26 Nov demo): **P3a → P4a → P4b → P4c → P4d → P3b → CSS consolidation → final QA.** Updated 2 Dec: **Landing v2 → product fixes → CSS consolidation → final QA.**
+Order from 30 Nov (teacher feedback after the 26 Nov demo): **P3a → P4a → P4b → P4c → P4d → P3b → CSS consolidation → final QA.** Updated 2 Dec: **Landing v2 → product fixes → CSS consolidation → final QA.** Updated 13 Dec: visual fixes before CSS consolidation.
 
 Open P3b points settled on 2 Dec (delegated by the owner; note under DEC-360): DEC-354 and DEC-355 approved as built; the loading plane, dialog-header doodles and sidebar plane are cut; the first campus-art round is approved as a whole.
 
@@ -72,7 +73,7 @@ and "AC is dead" are real records on the owner's own student account and are kep
 
 ## Last verified commit
 
-`fix/product-polish` (DEC-363), with `origin/main` (PR #44) merged in. The full suite with the CI SQLite settings: 1457 tests, all passed, 35 skipped (the MySQL row-lock concurrency tests). Not yet run on the owner's MySQL. The changed pages were checked in headless Chrome at 1366 and 390 wide on a throwaway SQLite copy. GitHub Actions runs the SQLite suite on the pull request.
+`fix/visual-polish` (DEC-364), branched from `main` after PR #46. The full suite with the CI SQLite settings: 1470 tests, all passed, 35 skipped (the MySQL row-lock concurrency tests). Not yet run on the owner's MySQL. The changed pages were checked in headless Chrome at 1366 and 390 wide (and 375 and 360 for the Meetings bar), light and dark, on a throwaway SQLite copy with `seed_demo`. GitHub Actions runs the SQLite suite on the pull request.
 
 ## Known limitations
 
@@ -88,7 +89,7 @@ and "AC is dead" are real records on the owner's own student account and are kep
 - **The Overview shows small classes.** Small-cohort suppression was removed (DEC-339), so a
   class with one or two students shows its real complaint count. The Overview is Super Admin
   only and never names a student, but the figures are not anonymous (DEC-341).
-- **`static/css/app.css` is about 170 KB.** P4d added 1,661 bytes (171,874 bytes); the file
+- **`static/css/app.css` is about 190 KB** (189,350 bytes after DEC-364, which added 2,881); the file
   still stacks three layers (original, redesign, Polish v2). Consolidating it into one layer is
   known debt for a separate, later task.
 - **Production static files need `collectstatic`.** With `DEBUG` off the portal serves hashed

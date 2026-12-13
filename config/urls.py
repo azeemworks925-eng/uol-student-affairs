@@ -1,4 +1,6 @@
 from django.contrib import admin
+from django.http import HttpResponseRedirect
+from django.templatetags.static import static
 from django.urls import include, path
 
 from accounts.dev_views import component_gallery
@@ -9,6 +11,8 @@ from meetings.urls import advisor_patterns as meetings_advisor, student_patterns
 from voice.urls import advisor_patterns as voice_advisor, student_patterns as voice_student, super_admin_patterns as voice_super_admin
 
 urlpatterns = [
+    # Browsers and other clients still ask for /favicon.ico; send them to the UOL mark (DEC-364).
+    path("favicon.ico", lambda request: HttpResponseRedirect(static("img/favicon.svg"))),
     # Must precede admin.site.urls: replaces the admin's password login page.
     path("admin/login/", admin_login_redirect, name="admin_login_redirect"),
     path("admin/", admin.site.urls),

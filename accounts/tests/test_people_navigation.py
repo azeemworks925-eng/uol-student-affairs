@@ -52,7 +52,7 @@ class NavigationTests(TestCase):
         sidebar = html[html.index('<aside class="sa-sidebar"'):html.index("</aside>")]
         for name in ("super_admin_students", "super_admin_staff", "super_admin_structure", "super_admin_terms"):
             self.assertIn(f'href="{reverse(name)}"', sidebar)
-        self.assertIn(f'href="{reverse("super_admin_staff")}?new=1"', html)
+        self.assertNotIn("data-create-action", html)  # no top-bar action for the Super Admin (DEC-364)
 
     def test_detail_pages_keep_their_sidebar_item_current(self):
         self.client.force_login(self.admin)
