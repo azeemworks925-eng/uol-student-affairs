@@ -18,7 +18,8 @@ from django.db.models import Q
 from django.db.models.functions import Length
 from django.db.models.lookups import GreaterThanOrEqual, LessThanOrEqual
 
-TITLE_MIN = 5
+TITLE_MIN = 10  # new issues (DEC-363); the database check keeps the older floor below
+TITLE_STORED_MIN = 5  # the check constraint's floor, so issues published before DEC-363 stay valid
 TITLE_MAX = 120
 DESCRIPTION_MIN = 20
 DESCRIPTION_MAX = 2000
@@ -123,7 +124,7 @@ class CollectiveIssue(models.Model):
             models.Index(fields=["batch", "semester", "section", "-created_at"], name="issue_cohort_recent_idx"),
         ]
         constraints = [
-            models.CheckConstraint(condition=_length_between("title", TITLE_MIN, TITLE_MAX),
+            models.CheckConstraint(condition=_length_between("title", TITLE_STORED_MIN, TITLE_MAX),
                                    name="collective_issue_title_length"),
             models.CheckConstraint(condition=_length_between("description", DESCRIPTION_MIN, DESCRIPTION_MAX),
                                    name="collective_issue_description_length"),

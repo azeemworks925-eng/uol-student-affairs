@@ -38,8 +38,22 @@ def _reason_field(label):
     )
 
 
+PAST_DATE_MESSAGE = "Pick today or a later date."
+
+
 class FutureTimeMixin:
-    """Joins `date` and `time` (Asia/Karachi) into cleaned_data["starts_at"], which must be in the future."""
+    """Joins `date` and `time` (Asia/Karachi) into cleaned_data["starts_at"], which must be in the future.
+    The date can't be before today: the picker's `min` and the server both say so (DEC-363)."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["date"].widget.attrs["min"] = timezone.localdate().isoformat()
+
+    def clean_date(self):
+        day = self.cleaned_data["date"]
+        if day < timezone.localdate():
+            raise forms.ValidationError(PAST_DATE_MESSAGE)
+        return day
 
     def clean(self):
         data = super().clean()
