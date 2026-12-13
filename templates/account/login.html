@@ -17,6 +17,7 @@
     </div>
     <div class="sa-split-body">
       <p class="sa-signin-pitch">Raise a concern. Follow it through to <span class="sa-pub-mark">resolved.</span></p>
+      <p class="sa-signin-sub">Complaints, questions, meetings and class issues with your Batch Advisor, in one place.</p>
       <div class="sa-signin-card">
         <h1 class="sa-auth-title" id="signin-title">Sign in</h1>
         <p class="sa-auth-line">Use your UOL Google account. First time? Students register right after signing in.</p>
@@ -24,6 +25,12 @@
         <p class="sa-auth-hint">Students: use your @student.uol.edu.pk email.</p>
         {% include "includes/back_home.html" %}
       </div>
+      {% comment %}What's inside (owner request, 14 Dec): the three things students do most, in the app's own tones.{% endcomment %}
+      <ul class="sa-signin-features" aria-label="What you can do">
+        <li class="sa-tone--sky"><span class="sa-signin-ic" aria-hidden="true"><svg class="sa-i" focusable="false"><use href="#i-file"/></svg></span><span><strong>Complaints</strong>Track every step</span></li>
+        <li class="sa-tone--lavender"><span class="sa-signin-ic" aria-hidden="true"><svg class="sa-i" focusable="false"><use href="#i-voice"/></svg></span><span><strong>Student Voice</strong>Ask your advisor</span></li>
+        <li class="sa-tone--mint"><span class="sa-signin-ic" aria-hidden="true"><svg class="sa-i" focusable="false"><use href="#i-calendar"/></svg></span><span><strong>Meetings</strong>Book a time</span></li>
+      </ul>
     </div>
     <p class="sa-split-foot">{% include "includes/disclaimer.html" %}</p>
   </section>
