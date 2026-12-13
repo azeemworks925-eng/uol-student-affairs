@@ -42,6 +42,7 @@ Every V1 module is merged into `main`:
 | Visual fixes | Phone list pages (compact status tiles, tabs and List / Cards on one row), no Locked pill for staff, the Super Admin weekly chart (straight lines, 15% headroom) and By category bars at their share, the Super Admin header button, the grey-text token and date tiles (QA #1, #3, #4), 44px phone targets (QA #2), the Meetings phone layout (QA #5, #6), the favicon (QA #12); recorded with them: calmer page loads and the steady sidebar (PR #44, #46) | Done (DEC-364, DEC-365) |
 | CSS consolidation | `static/css/app.css` into one layer (see Known limitations). The contrast, tap-target and Meetings phone fixes it was to carry were done in Visual fixes (DEC-364) | Not started |
 | Teacher feedback (13 Dec) | Public home: a 5-second slideshow of the four campus scenes in the hero, pictures on the feature and audience cards, an even Privacy grid, and a footer with the university's official contact details (DEC-366) | Done |
+| Online demo | PythonAnywhere at https://uolstudentaffairs.pythonanywhere.com (DEC-368, docs/DEPLOY.md): demo-server settings in the code; account and setup in progress | In progress |
 | Final QA | Full pass of every page, every role, light and dark, before the final submission | Not started |
 
 Order from 30 Nov (teacher feedback after the 26 Nov demo): **P3a → P4a → P4b → P4c → P4d → P3b → CSS consolidation → final QA.** Updated 2 Dec: **Landing v2 → product fixes → CSS consolidation → final QA.** Updated 13 Dec: visual fixes before CSS consolidation.
