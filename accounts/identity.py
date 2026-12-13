@@ -5,7 +5,7 @@ Email identity rules for UOL Student Affairs.
 - Students: exactly an eight-digit SAP ID at @student.uol.edu.pk (DEC-011).
 - Staff (Batch Advisors and the Super Admin): <name>@<code>.uol.edu.pk, where <code> is an
   active academics.Department (DEC-348). Plain @uol.edu.pk is not a staff address.
-- DEMO_STAFF_EMAILS: laptop demo staff addresses, only while DEBUG is True (DEC-327).
+- DEMO_STAFF_EMAILS: demo staff addresses, only while DEBUG or UOL_DEMO_MODE is True (DEC-327, DEC-368).
 """
 
 import re
@@ -70,11 +70,11 @@ def inactive_department_for_email(email):
 
 def demo_staff_emails():
     """
-    The laptop-only demo staff addresses (DEC-327), in the order listed. Empty unless DEBUG is
-    True, so the setting has no effect on a production server. A student-domain or malformed
-    address is never a demo staff address.
+    The demo staff addresses (DEC-327), in the order listed. Empty unless DEBUG is True or the
+    server is a demo server (UOL_DEMO_MODE, DEC-368), so the setting has no effect on a real
+    production server. A student-domain or malformed address is never a demo staff address.
     """
-    if not settings.DEBUG:
+    if not (settings.DEBUG or settings.DEMO_MODE):
         return []
     emails = []
     for email in map(normalize_email, settings.DEMO_STAFF_EMAILS):

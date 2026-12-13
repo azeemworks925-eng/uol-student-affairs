@@ -354,7 +354,7 @@ ASSIGNMENT_GONE = "This assignment was already removed."
 def create_staff_account(*, email, full_name, role, actor, cohorts=()):
     """A Batch Advisor (with any exact cohorts) or Super Admin who signs in with Google. The
     model enforces the staff email rule (an active department's email, DEC-348), including
-    DEMO_STAFF_EMAILS only while DEBUG. An empty name falls back to the suggested one."""
+    DEMO_STAFF_EMAILS only while DEBUG or UOL_DEMO_MODE. An empty name falls back to the suggested one."""
     if role not in User.STAFF_ROLES:
         raise ValueError("Only staff accounts are created here.")
     if cohorts and role != User.Role.BATCH_ADVISOR:

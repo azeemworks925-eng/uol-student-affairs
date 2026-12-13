@@ -159,8 +159,19 @@ UOL_GOOGLE_ALLOWED_HOSTED_DOMAINS = env_list(
 )
 # The first Super Admin's email for `manage.py bootstrap_super_admin` when --email is not given.
 UOL_FIRST_SUPER_ADMIN_EMAIL = os.getenv("UOL_FIRST_SUPER_ADMIN_EMAIL", "").strip()
-# Laptop demo only (DEC-327): used only while DEBUG is True (see accounts.identity).
+# Demo staff addresses (DEC-327): used while DEBUG is True, or on a demo server where UOL_DEMO_MODE is True
+# (DEC-368: the course demo online, until real @<code>.uol.edu.pk staff accounts exist). Only these exact
+# addresses are let in as staff; every other staff address still needs an active department's email.
 DEMO_STAFF_EMAILS = env_list("DEMO_STAFF_EMAILS")
+DEMO_MODE = env_bool("UOL_DEMO_MODE", False)
+
+# --- Hosting (DEC-368) -----------------------------------------------------------------
+# Behind a proxy that ends HTTPS (PythonAnywhere), trust its X-Forwarded-Proto so Django builds https
+# links (Google's redirect URI must match exactly) and redirects plain http to https.
+if env_bool("DJANGO_BEHIND_HTTPS_PROXY", False):
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+    SECURE_SSL_REDIRECT = True
+CSRF_TRUSTED_ORIGINS = env_list("DJANGO_CSRF_TRUSTED_ORIGINS")
 
 # --- Sessions and cookies --------------------------------------------------------------
 

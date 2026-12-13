@@ -134,6 +134,23 @@ class StaffEmailRuleTests(TestCase):
         self.assertFalse(hasattr(settings, "UOL_STAFF_EMAIL_DOMAINS"))
 
 
+@override_settings(DEBUG=False, DEMO_MODE=True, DEMO_STAFF_EMAILS=["teacher@gmail.com"])
+class DemoServerTests(TestCase):
+    """DEC-368: on a demo server (UOL_DEMO_MODE) the listed addresses, and only those, count as staff with DEBUG off."""
+
+    def test_listed_address_is_staff_and_others_are_not(self):
+        from accounts import identity
+        self.assertTrue(identity.is_staff_email("teacher@gmail.com"))
+        self.assertFalse(identity.is_staff_email("someone.else@gmail.com"))
+        self.assertFalse(identity.is_staff_email("12345678@student.uol.edu.pk"))
+
+    def test_listed_address_can_be_added_as_staff(self):
+        admin = make_super_admin()
+        user = services.create_staff_account(email="teacher@gmail.com", full_name="T", role=User.Role.BATCH_ADVISOR,
+                                             actor=admin)
+        self.assertEqual(user.role, User.Role.BATCH_ADVISOR)
+
+
 @override_settings(DEBUG=False, DEMO_STAFF_EMAILS=["teacher@gmail.com"])
 class PersonalGmailOutsideDebugTests(TestCase):
     def test_cannot_be_added_as_staff(self):
