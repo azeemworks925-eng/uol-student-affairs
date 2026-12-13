@@ -21,6 +21,7 @@ def snapshot():
 
 
 @override_settings(DEMO_STAFF_EMAILS=[])  # independent of the laptop's .env
+@override_settings(ADVISOR_NOTIFICATIONS=False)  # student-side rules; the advisor side: notifications/tests/test_staff.py
 class SeedDemoTests(TestCase):
     def run_seed(self):
         out = StringIO()

@@ -349,6 +349,7 @@ class SuperAdminTests(MeetingTestCase):
         self.assertEqual(Meeting.objects.filter(status=Status.REQUESTED).count(), 1)
 
 
+@override_settings(ADVISOR_NOTIFICATIONS=False)  # student-side rules; the advisor side: notifications/tests/test_staff.py
 class NotificationTests(MeetingTestCase):
     def test_each_advisor_action_notifies_the_student(self):
         services.confirm(self.advisor, self.request(), **slot())

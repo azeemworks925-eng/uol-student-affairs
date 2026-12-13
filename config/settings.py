@@ -233,3 +233,7 @@ STORAGES = {
 }
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+# Batch Advisors are notified of what students start in their classes (DEC-369). The older
+# student-side notification tests turn it off to keep their counts exact.
+ADVISOR_NOTIFICATIONS = env_bool("ADVISOR_NOTIFICATIONS", True)

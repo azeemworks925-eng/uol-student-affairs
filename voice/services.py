@@ -13,6 +13,8 @@ from django.utils import timezone
 from accounts.models import StudentProfile
 
 from .models import TEXT_MAX, Submission
+from notifications import staff as staff_notifications
+
 from .notifications import notify_student
 from .permissions import can_act
 
@@ -39,7 +41,9 @@ def submit(student, *, type, text):
         type=type, text=(text or "").strip(),
     )
     submission.full_clean()
-    submission.save()
+    with transaction.atomic():
+        submission.save()
+        staff_notifications.voice_submission(submission)  # DEC-369
     return submission
 
 

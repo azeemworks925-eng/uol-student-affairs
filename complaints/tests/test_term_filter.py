@@ -10,7 +10,7 @@ from unittest import mock
 from urllib.parse import parse_qs, urlparse
 
 from django.db import connection
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 
@@ -230,6 +230,7 @@ class AccessTests(TermFilterTestCase):
         self.assertEqual(self.get(term=self.fall.pk).status_code, 302)
 
 
+@override_settings(ADVISOR_NOTIFICATIONS=False)  # student-side rules; the advisor side: notifications/tests/test_staff.py
 class BatchAdvisorListTests(TermFilterTestCase):
     """The Batch Advisor list has no term filter and ignores a forged `term` parameter."""
 

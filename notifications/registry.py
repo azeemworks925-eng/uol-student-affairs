@@ -50,6 +50,19 @@ REGISTRY = {
     "issue.resolved": NotificationType(
         source_model="issues.issueevent", destinations=frozenset({"student_issue_detail"})
     ),
+    # Batch Advisor notifications (DEC-369, notifications.staff)
+    "staff.complaint": NotificationType(
+        source_model="complaints.complaintevent", destinations=frozenset({"advisor_complaint_detail"})
+    ),
+    "staff.meeting": NotificationType(
+        source_model="meetings.meetingevent", destinations=frozenset({"advisor_meeting_detail"})
+    ),
+    "staff.voice": NotificationType(
+        source_model="voice.submission", destinations=frozenset({"advisor_voice_detail"})
+    ),
+    "staff.issue": NotificationType(
+        source_model="issues.issueevent", destinations=frozenset({"advisor_issue_detail"})
+    ),
 }
 
 

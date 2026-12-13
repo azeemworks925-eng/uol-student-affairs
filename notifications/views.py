@@ -31,7 +31,7 @@ def notification_list(request):
         "page": page,
         "unread": unread,
         "unread_line": (f"You have {unread} unread notification{'' if unread == 1 else 's'}."
-                        if unread else "No unread notifications."),
+                        if unread else ("No unread notifications." if page.paginator.count else "")),
     })
 
 

@@ -2268,3 +2268,6 @@ html:not(.js) .sa-slider-ctrl { display: none; }
   .sa-slides { height: auto; aspect-ratio: 4 / 3; }
   .sa-slider-ctrl { right: 12px; }
 }
+
+/* Academic Structure on phones: "Section DEMO-A" wraps between words, not at the hyphen (audit, 14 Dec). */
+.sa-entry-card .sa-cat-name { overflow-wrap: normal; word-break: normal; hyphens: manual; }

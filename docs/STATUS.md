@@ -1,6 +1,6 @@
 # Project status
 
-**As of:** 2026-12-13 · **Course demo:** held on 2026-11-26 · **Now:** building toward the final submission
+**As of:** 2026-12-14 · **Course demo:** held on 2026-11-26 · **Now:** building toward the final submission
 
 **Visual fixes are done (DEC-364); next: CSS consolidation, then final QA**
 
@@ -43,6 +43,7 @@ Every V1 module is merged into `main`:
 | CSS consolidation | `static/css/app.css` into one layer (see Known limitations). The contrast, tap-target and Meetings phone fixes it was to carry were done in Visual fixes (DEC-364) | Not started |
 | Teacher feedback (13 Dec) | Public home: a 5-second slideshow of the four campus scenes in the hero, pictures on the feature and audience cards, an even Privacy grid, and a footer with the university's official contact details (DEC-366) | Done |
 | Online demo | Live at https://uolstudentaffairs.pythonanywhere.com (DEC-368, docs/DEPLOY.md): SQLite demo data, Google sign-in published, Super Admin and Batch Advisor set by DEMO_STAFF_EMAILS. Renew the free site monthly (Web tab, "Run until 1 month from today"). | Done |
+| Full audit (14 Dec) | Every page as six roles on laptop and phone, light and dark (1,812 loads: no errors); 4,095 privacy probes and a search-leak check (no leaks); end-to-end complaint, meeting and Voice flows. Fixes shipped: filter chip on phones, console error, Locked pill for staff, past-meeting calendar links, dialog focus, closed-complaint wording, notifications empty text, structure names on phones; advisor notifications added (DEC-369) | Done |
 | Final QA | Full pass of every page, every role, light and dark, before the final submission | Not started |
 
 Order from 30 Nov (teacher feedback after the 26 Nov demo): **P3a → P4a → P4b → P4c → P4d → P3b → CSS consolidation → final QA.** Updated 2 Dec: **Landing v2 → product fixes → CSS consolidation → final QA.** Updated 13 Dec: visual fixes before CSS consolidation.
@@ -96,8 +97,7 @@ and "AC is dead" are real records on the owner's own student account and are kep
   known debt for a separate, later task.
 - **Production static files need `collectstatic`.** With `DEBUG` off the portal serves hashed
   file names from the manifest (DEC-345), so a deployment must run `collectstatic` first.
-- **No production deployment yet.** The portal runs only on a local laptop. Production
-  static-file serving, HTTPS settings, hosting and backups are not configured, and a privacy
-  review is required before any pilot use (DEC-322).
+- **Demo deployment only.** The portal runs on a free PythonAnywhere demo server with SQLite
+  (DEC-368). Backups are not configured, and a privacy review is required before any pilot use (DEC-322).
 - **CI does not cover MySQL-only behaviour.** The row-lock concurrency tests run only
   locally on MySQL.

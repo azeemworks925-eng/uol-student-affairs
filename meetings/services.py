@@ -22,6 +22,8 @@ from django.utils import timezone
 from accounts.models import AdvisorAssignment, StudentProfile
 
 from .models import DURATIONS, LOCATION_MAX, NOTE_MAX, Meeting, MeetingEvent
+from notifications import staff as staff_notifications
+
 from .notifications import notify_student
 from .permissions import advisor_can_act, is_own_meeting
 
@@ -38,6 +40,7 @@ def _locked(meeting):
 def _record(meeting, kind, actor, note=""):
     event = MeetingEvent.objects.create(meeting=meeting, kind=kind, actor=actor, note=note)
     notify_student(event)
+    staff_notifications.meeting_event(event)  # DEC-369
     return event
 
 

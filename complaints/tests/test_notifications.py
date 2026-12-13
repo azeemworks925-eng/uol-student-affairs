@@ -5,7 +5,7 @@ from unittest import mock
 
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, connections, transaction
-from django.test import TestCase, TransactionTestCase, skipUnlessDBFeature
+from django.test import TestCase, TransactionTestCase, override_settings, skipUnlessDBFeature
 from django.urls import reverse
 
 from accounts.tests.helpers import restore_seed_department
@@ -28,6 +28,7 @@ Status = Complaint.Status
 Kind = ComplaintEvent.Kind
 
 
+@override_settings(ADVISOR_NOTIFICATIONS=False)  # student-side rules; the advisor side: notifications/tests/test_staff.py
 class ProducerTestCase(TestCase):
     @classmethod
     def setUpTestData(cls):
@@ -48,6 +49,7 @@ class ProducerTestCase(TestCase):
         return Notification.objects.filter(target_arg=self.complaint.reference)
 
 
+@override_settings(ADVISOR_NOTIFICATIONS=False)  # student-side rules; the advisor side: notifications/tests/test_staff.py
 class StatusNotificationTests(ProducerTestCase):
     def test_each_staff_status_change_notifies_the_student_once(self):
         services.change_status(self.advisor, self.complaint, Status.UNDER_REVIEW)
@@ -87,6 +89,7 @@ class StatusNotificationTests(ProducerTestCase):
         self.assertEqual(self.notifications().count(), 1)  # only the co-advisor's real change
 
 
+@override_settings(ADVISOR_NOTIFICATIONS=False)  # student-side rules; the advisor side: notifications/tests/test_staff.py
 class ResponseNotificationTests(ProducerTestCase):
     def test_response_notifies_the_student_with_a_role_attributed_preview(self):
         event = services.respond(self.advisor, self.complaint, "We are checking with the timetable office.")
@@ -121,6 +124,7 @@ class ResponseNotificationTests(ProducerTestCase):
         self.assertEqual(body, "Batch Advisor: Mr. Bilal Shah from the timetable office will call you.")
 
 
+@override_settings(ADVISOR_NOTIFICATIONS=False)  # student-side rules; the advisor side: notifications/tests/test_staff.py
 class ExclusionTests(ProducerTestCase):
     def test_other_complaint_events_notify_nobody(self):
         services.add_further_information(self.student, self.complaint, "More detail.")
@@ -161,6 +165,7 @@ class ExclusionTests(ProducerTestCase):
         self.assertEqual(Notification.objects.filter(source_id=event.pk).count(), 1)
 
 
+@override_settings(ADVISOR_NOTIFICATIONS=False)  # student-side rules; the advisor side: notifications/tests/test_staff.py
 class TransactionTests(ProducerTestCase):
     def test_rolled_back_actions_leave_no_notification(self):
         for action in (
@@ -196,6 +201,7 @@ class TransactionTests(ProducerTestCase):
 
 
 @skipUnlessDBFeature("has_select_for_update")
+@override_settings(ADVISOR_NOTIFICATIONS=False)  # student-side rules; the advisor side: notifications/tests/test_staff.py
 class ConcurrentStatusNotificationTests(TransactionTestCase):
     """Two advisors act on the same stale page at once: one change, one notification (MySQL)."""
 

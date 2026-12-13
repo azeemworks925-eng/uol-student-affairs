@@ -3,7 +3,7 @@
 import re
 
 from django.db import connection
-from django.test import Client, RequestFactory, TestCase
+from django.test import Client, RequestFactory, TestCase, override_settings
 from django.urls import reverse
 
 from accounts.tests.helpers import cohort, make_academics, make_advisor, make_student, make_super_admin
@@ -134,6 +134,7 @@ class OpenTests(ViewTestCase):
         self.assertNotContains(destination, "Classmate private complaint", status_code=404)
 
 
+@override_settings(ADVISOR_NOTIFICATIONS=False)  # student-side rules; the advisor side: notifications/tests/test_staff.py
 class ListTests(ViewTestCase):
     def test_list_shows_own_notifications_and_viewing_does_not_mark_read(self):
         response = self.client.get(LIST)
@@ -200,6 +201,7 @@ class ListTests(ViewTestCase):
         self.assertContains(second, "We are checking.")  # the oldest
 
 
+@override_settings(ADVISOR_NOTIFICATIONS=False)  # student-side rules; the advisor side: notifications/tests/test_staff.py
 class HeaderTests(ViewTestCase):
     def header_links(self, html):
         bell = html[html.index('<details class="sa-pop sa-bell"'):]
