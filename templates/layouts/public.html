@@ -10,10 +10,7 @@
   {% endblock %}
   {% block main %}{% endblock %}
   {% block footer %}
-  <footer class="sa-public-foot">
-    {# TODO(owner): add a contact address here once one is chosen; none is in the repo yet. #}
-    <p>{% include "includes/disclaimer.html" %} <a href="https://github.com/azeemworks925-eng/uol-student-affairs">Source on GitHub</a></p>
-  </footer>
+  {% include "includes/public_footer.html" %}
   {% endblock %}
 </div>
 {% endblock %}

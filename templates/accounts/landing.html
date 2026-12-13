@@ -4,7 +4,9 @@
   role's home instead. Every claim here is backed by the code: the Privacy pills follow the
   permission modules (complaints, voice, meetings, issues) and DEC-341. Section-issue support is a
   count whose supporters are never shown (DEC-324); the page never calls anything anonymous. Works without
-  JavaScript; the phone menu is a native <details>.
+  JavaScript; the phone menu is a native <details>. Since DEC-366 (teacher feedback, 13 Dec): the hero
+  pictures rotate (includes/ui/campus_slider.html), the feature and audience cards carry the module
+  illustrations, and the footer has the university's contact details.
 {% endcomment %}
 {% block title %}UOL Student Affairs · Raise and track student concerns{% endblock %}
 {% block header %}
@@ -31,7 +33,7 @@
         {% include "includes/google_sign_in.html" %}
         <p class="sa-pub-help">Students: use your @student.uol.edu.pk email.</p>
       </div>
-      {% include "includes/ui/campus_panel.html" %}
+      {% include "includes/ui/campus_slider.html" %}
     </div>
   </section>
 
@@ -52,20 +54,20 @@
   <section class="sa-pub-sec" id="features" aria-labelledby="features-title">
     <h2 class="sa-pub-h2" id="features-title">Features</h2>
     <ul class="sa-pub-grid" data-cascade>
-      <li class="sa-pub-card"><span class="sa-pub-ic sa-tone--sky"><svg class="sa-i" aria-hidden="true" focusable="false"><use href="#i-file"/></svg></span><h3>Complaints</h3><p>Raise a concern, get a reference and follow each status to a resolution note.</p></li>
-      <li class="sa-pub-card"><span class="sa-pub-ic sa-tone--lavender"><svg class="sa-i" aria-hidden="true" focusable="false"><use href="#i-voice"/></svg></span><h3>Student Voice</h3><p>Share an idea, ask a question or give feedback to your class's Batch Advisors.</p></li>
-      <li class="sa-pub-card"><span class="sa-pub-ic sa-tone--peach"><svg class="sa-i" aria-hidden="true" focusable="false"><use href="#i-calendar"/></svg></span><h3>Meetings</h3><p>Request a meeting, then add the confirmed time to Google Calendar.</p></li>
-      <li class="sa-pub-card"><span class="sa-pub-ic sa-tone--mint"><svg class="sa-i" aria-hidden="true" focusable="false"><use href="#i-hand"/></svg></span><h3>Section issues</h3><p>Your CR or GR raises an issue for the whole class; classmates add their support.</p></li>
+      <li class="sa-pub-card sa-pub-card--media"><div class="sa-pub-media sa-tone--sky" aria-hidden="true">{% include "includes/ui/doodle.html" with name="banner-complaints" size="card" %}</div><h3>Complaints</h3><p>Raise a concern, get a reference and follow each status to a resolution note.</p></li>
+      <li class="sa-pub-card sa-pub-card--media"><div class="sa-pub-media sa-tone--lavender" aria-hidden="true">{% include "includes/ui/doodle.html" with name="banner-voice" size="card" %}</div><h3>Student Voice</h3><p>Share an idea, ask a question or give feedback to your class's Batch Advisors.</p></li>
+      <li class="sa-pub-card sa-pub-card--media"><div class="sa-pub-media sa-tone--peach" aria-hidden="true">{% include "includes/ui/doodle.html" with name="banner-meetings" size="card" %}</div><h3>Meetings</h3><p>Request a meeting, then add the confirmed time to Google Calendar.</p></li>
+      <li class="sa-pub-card sa-pub-card--media"><div class="sa-pub-media sa-tone--mint" aria-hidden="true">{% include "includes/ui/doodle.html" with name="banner-issues" size="card" %}</div><h3>Section issues</h3><p>Your CR or GR raises an issue for the whole class; classmates add their support.</p></li>
     </ul>
   </section>
 
   <section class="sa-pub-sec" id="who" aria-labelledby="who-title">
     <h2 class="sa-pub-h2" id="who-title">Who it's for</h2>
     <ul class="sa-pub-grid" data-cascade>
-      <li class="sa-pub-card"><span class="sa-pub-ic sa-tone--sky"><svg class="sa-i" aria-hidden="true" focusable="false"><use href="#i-user"/></svg></span><h3>Students</h3><p>Raise complaints, ask questions, request meetings and support class issues.</p></li>
-      <li class="sa-pub-card"><span class="sa-pub-ic sa-tone--mint"><svg class="sa-i" aria-hidden="true" focusable="false"><use href="#i-badge"/></svg></span><h3>CR and GR</h3><p>Raise section issues for the class and read the advisors' responses.</p></li>
-      <li class="sa-pub-card"><span class="sa-pub-ic sa-tone--amber"><svg class="sa-i" aria-hidden="true" focusable="false"><use href="#i-inbox"/></svg></span><h3>Batch Advisors</h3><p>Work through their classes' complaints, oldest first, answer Voice and confirm meetings.</p></li>
-      <li class="sa-pub-card"><span class="sa-pub-ic sa-tone--lavender"><svg class="sa-i" aria-hidden="true" focusable="false"><use href="#i-chart"/></svg></span><h3>Department head</h3><p>The Super Admin manages people, classes and terms, and sees the term overview.</p></li>
+      <li class="sa-pub-card sa-pub-card--media"><div class="sa-pub-media sa-tone--sky" aria-hidden="true">{% include "includes/ui/doodle.html" with name="banner-students" size="card" %}</div><h3>Students</h3><p>Raise complaints, ask questions, request meetings and support class issues.</p></li>
+      <li class="sa-pub-card sa-pub-card--media"><div class="sa-pub-media sa-tone--mint" aria-hidden="true">{% include "includes/ui/doodle.html" with name="banner-crgr" size="card" %}</div><h3>CR and GR</h3><p>Raise section issues for the class and read the advisors' responses.</p></li>
+      <li class="sa-pub-card sa-pub-card--media"><div class="sa-pub-media sa-tone--amber" aria-hidden="true">{% include "includes/ui/doodle.html" with name="banner-staff" size="card" %}</div><h3>Batch Advisors</h3><p>Work through their classes' complaints, oldest first, answer Voice and confirm meetings.</p></li>
+      <li class="sa-pub-card sa-pub-card--media"><div class="sa-pub-media sa-tone--lavender" aria-hidden="true">{% include "includes/ui/doodle.html" with name="banner-departments" size="card" %}</div><h3>Department head</h3><p>The Super Admin manages people, classes and terms, and sees the term overview.</p></li>
     </ul>
   </section>
 

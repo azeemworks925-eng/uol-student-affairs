@@ -1,0 +1,43 @@
+{% comment %}
+  The public footer (DEC-366, teacher feedback 13 Dec). The university's contact details are copied from
+  uol.edu.pk (checked 13 Dec 2026): they are for university enquiries; this portal is not run by UOL.
+  Section links point at the home page, so they also work from the sign-in and error pages.
+{% endcomment %}
+<footer class="sa-foot">
+  <div class="sa-foot-in">
+    <div class="sa-foot-brand">
+      <a class="sa-wordmark sa-wordmark--light" href="{% url 'home' %}"><small>UOL</small><span>Student Affairs</span></a>
+      <p>Raise a concern with your Batch Advisor and follow it through to resolved.</p>
+    </div>
+    <nav class="sa-foot-col" aria-label="Portal">
+      <h2>Portal</h2>
+      <ul>
+        <li><a href="{% url 'home' %}#how">How it works</a></li>
+        <li><a href="{% url 'home' %}#features">Features</a></li>
+        <li><a href="{% url 'home' %}#about">About</a></li>
+        <li><a href="{% url 'home' %}#faq">Questions</a></li>
+        <li><a href="{% url 'account_login' %}">Sign in</a></li>
+      </ul>
+    </nav>
+    <div class="sa-foot-col">
+      <h2>The University of Lahore</h2>
+      <ul class="sa-foot-contact">
+        <li><svg class="sa-i" aria-hidden="true" focusable="false"><use href="#i-building"/></svg><span>1-Km Defence Road, Near Bhuptian Chowk, Lahore, Pakistan 54792</span></li>
+        <li><svg class="sa-i" aria-hidden="true" focusable="false"><use href="#i-bell"/></svg><a href="tel:+9242111865865">+92 42 111-865-865</a></li>
+        <li><svg class="sa-i" aria-hidden="true" focusable="false"><use href="#i-inbox"/></svg><a href="mailto:info@uol.edu.pk">info@uol.edu.pk</a></li>
+        <li><svg class="sa-i" aria-hidden="true" focusable="false"><use href="#i-open"/></svg><a href="https://uol.edu.pk/" rel="noopener">uol.edu.pk</a></li>
+      </ul>
+    </div>
+    <div class="sa-foot-col">
+      <h2>Project</h2>
+      <ul>
+        <li><a href="https://github.com/azeemworks925-eng/uol-student-affairs" rel="noopener">Source on GitHub</a></li>
+        <li>Software Engineering Department</li>
+      </ul>
+    </div>
+  </div>
+  <div class="sa-foot-bar">
+    <p>{% include "includes/disclaimer.html" %}</p>
+    <p>© {% now "Y" %} UOL Student Affairs</p>
+  </div>
+</footer>

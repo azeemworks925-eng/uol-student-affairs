@@ -1,0 +1,21 @@
+{% comment %}
+  The public home hero's slideshow (DEC-366, teacher feedback 13 Dec): the four campus scenes cross-fade
+  every 5 seconds. Without JavaScript only the first shows. It pauses on hover or keyboard focus, while the
+  tab is hidden, and with the pause button; with reduced motion it never moves by itself (WCAG 2.2.2).
+  The dots choose a picture. The pictures are decorative, so the region names the campus buildings only.
+{% endcomment %}
+<div class="sa-slider" data-slider role="group" aria-roledescription="slideshow" aria-label="Pictures of the UOL campus">
+  <div class="sa-slides">
+    <div class="sa-slide is-active" data-slide aria-label="The climbing-wall building">{% include "includes/ui/doodle.html" with name="climbing-wall" size="slide" %}</div>
+    <div class="sa-slide" data-slide aria-label="The EE building">{% include "includes/ui/doodle.html" with name="campus-curved" size="slide" %}</div>
+    <div class="sa-slide" data-slide aria-label="The mosque">{% include "includes/ui/doodle.html" with name="campus" size="slide" %}</div>
+    <div class="sa-slide" data-slide aria-label="The academic blocks">{% include "includes/ui/doodle.html" with name="campus-blocks" size="slide" %}</div>
+  </div>
+  <div class="sa-slider-ctrl">
+    <button class="sa-slider-btn" type="button" data-slider-pause aria-pressed="false" aria-label="Pause slideshow"><svg class="sa-slider-ic sa-slider-ic--pause" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="4" y="3" width="3" height="10" rx="1"/><rect x="9" y="3" width="3" height="10" rx="1"/></svg><svg class="sa-slider-ic sa-slider-ic--play" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M5 3.2v9.6a.6.6 0 0 0 .9.5l7.4-4.8a.6.6 0 0 0 0-1L5.9 2.7a.6.6 0 0 0-.9.5z"/></svg></button>
+    <button class="sa-slider-dot" type="button" data-slide-to="0" aria-current="true" aria-label="Picture 1: the climbing-wall building"></button>
+    <button class="sa-slider-dot" type="button" data-slide-to="1" aria-current="false" aria-label="Picture 2: the EE building"></button>
+    <button class="sa-slider-dot" type="button" data-slide-to="2" aria-current="false" aria-label="Picture 3: the mosque"></button>
+    <button class="sa-slider-dot" type="button" data-slide-to="3" aria-current="false" aria-label="Picture 4: the academic blocks"></button>
+  </div>
+</div>

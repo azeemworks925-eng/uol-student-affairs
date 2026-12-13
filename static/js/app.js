@@ -925,4 +925,40 @@
     }, { threshold: 0.4 });
     observer.observe(section);
   });
+
+  // --- Public home: the hero slideshow (DEC-366) ------------------------------------------------
+  // The four campus scenes cross-fade every 5 seconds. It waits while the pointer or keyboard focus is
+  // on it, while the tab is hidden, and after the pause button; with reduced motion it never moves by
+  // itself (the dots still work). Without JavaScript the first scene simply stays.
+  each("[data-slider]", function (slider) {
+    var slides = slider.querySelectorAll("[data-slide]");
+    var dots = slider.querySelectorAll("[data-slide-to]");
+    var pause = slider.querySelector("[data-slider-pause]");
+    var index = 0, timer = null, stopped = REDUCED.matches, held = false;
+    if (slides.length < 2) return;
+    function show(next) {
+      index = (next + slides.length) % slides.length;
+      Array.prototype.forEach.call(slides, function (slide, k) { slide.classList.toggle("is-active", k === index); });
+      Array.prototype.forEach.call(dots, function (dot, k) { dot.setAttribute("aria-current", String(k === index)); });
+    }
+    function schedule() {
+      window.clearInterval(timer); timer = null;
+      if (stopped || held || document.hidden) return;
+      timer = window.setInterval(function () { show(index + 1); }, 5000);
+    }
+    function setStopped(value) {
+      stopped = value;
+      pause.setAttribute("aria-pressed", String(stopped));
+      pause.setAttribute("aria-label", stopped ? "Play slideshow" : "Pause slideshow");
+      schedule();
+    }
+    Array.prototype.forEach.call(dots, function (dot, k) { dot.addEventListener("click", function () { show(k); schedule(); }); });
+    pause.addEventListener("click", function () { setStopped(!stopped); });
+    slider.addEventListener("mouseenter", function () { held = true; schedule(); });
+    slider.addEventListener("mouseleave", function () { held = false; schedule(); });
+    slider.addEventListener("focusin", function () { held = true; schedule(); });
+    slider.addEventListener("focusout", function () { held = slider.matches(":hover"); schedule(); });
+    document.addEventListener("visibilitychange", schedule);
+    setStopped(stopped);
+  });
 })();
