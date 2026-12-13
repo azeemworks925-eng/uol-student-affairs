@@ -319,6 +319,9 @@ svg.sa-i { width: 18px; height: 18px; flex: none; fill: none; stroke: currentCol
   [data-sidebar="collapsed"] .sa-sidebar .sa-nav-group span { opacity: 0; }
   [data-sidebar="collapsed"] .sa-sidebar .sa-nav-link:hover::after,
   [data-sidebar="collapsed"] .sa-sidebar .sa-nav-link:focus-visible::after { content: attr(data-tip); position: absolute; left: calc(100% + 10px); top: 50%; z-index: 1040; padding: 6px 10px; border-radius: 6px; background: var(--sa-ink); color: var(--sa-surface); font: 500 14px/1.2 var(--sa-ui); white-space: nowrap; transform: translateY(-50%); animation: sa-crossfade var(--dur-fast) var(--ease-out); }
+/* The sidebar is sticky, so it is its own layer: without a z-index its collapsed tooltips paint under the page
+   content beside it. 1020 keeps it above the page and below the top bar (1030) and its menus. */
+.sa-sidebar { z-index: 1020; }
 }
 
 /* Menus */
