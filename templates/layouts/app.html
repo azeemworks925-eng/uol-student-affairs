@@ -48,8 +48,8 @@
     {% include "includes/nav_groups.html" with slide=True %}
     {% include "includes/sidebar_foot.html" %}
   </aside>
-  {# Keep the sidebar's scroll position between pages (it is a new page each time, so it would start at the top);
-     inline right after the sidebar so it runs before the first paint and the view transition sees the right spot. #}
+  {% comment %}Keep the sidebar's scroll position between pages (it is a new page each time, so it would start at the top);
+     inline right after the sidebar so it runs before the first paint and the view transition sees the right spot.{% endcomment %}
   <script>(function(){try{var s=document.getElementById("sa-sidebar"),y=sessionStorage.getItem("sa-side-y");if(y)s.scrollTop=+y;var a=s.querySelector("[aria-current=page]");if(a){var r=a.getBoundingClientRect(),b=s.getBoundingClientRect();if(r.top<b.top||r.bottom>b.bottom)a.scrollIntoView({block:"nearest"});}addEventListener("pagehide",function(){try{sessionStorage.setItem("sa-side-y",s.scrollTop)}catch(e){}});}catch(e){}})();</script>
 
   <div class="sa-main">
