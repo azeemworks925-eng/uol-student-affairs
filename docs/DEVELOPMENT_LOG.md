@@ -12,6 +12,31 @@ Rules:
 
 ---
 
+## 2026-12-13 — Public home after teacher feedback (DEC-366)
+
+Branch `feat/home-slider-footer`. No new dependencies, no migrations.
+
+**Why:** the teacher said the home page looked simple, had no footer and no pictures in the cards, and asked for a slider on the main picture that changes every 5 seconds.
+
+**What was done**
+
+- Hero slideshow of the four campus scenes, cross-fading every 5 s; pause/play, dots, pause on hover/focus/hidden tab, still under reduced motion, first scene without JavaScript.
+- Module illustrations on the Features and Who it's for cards; Privacy as an even grid.
+- A footer on every public page with portal and project links, the disclaimer and the university's contact details from uol.edu.pk.
+- The climbing wall's brick pattern renamed to `sa-cw-brick` so all four scenes can share one page.
+- Tests: the slideshow markup, the card pictures and the footer details (the old "no contact in the footer" test is replaced).
+
+**Verified**
+
+- Full suite (CI SQLite settings): 1471 tests, OK, 35 skipped.
+- Chrome: the slide index went 0, 1, 2, 3 at 5-second steps; it stayed put after Pause and under reduced motion; no console errors; no horizontal overflow at 390 px; each scene resolves its own brick pattern.
+
+**Not verified**
+
+- Not run against the owner's MySQL database.
+
+---
+
 ## 2026-12-13 — Visual and phone fixes (DEC-364); page loads and sidebar recorded (DEC-365)
 
 Branch `fix/visual-polish`, created from `main` after PR #46. No new dependencies, no migrations. Flat colours only, no new animations; PR #44 (sidebar scroll position) and PR #46 (page-load animations only on the home pages) are kept as they are.
