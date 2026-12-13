@@ -30,6 +30,10 @@ STAFF_TRANSITIONS = {
     Status.RESOLVED: set(),
     Status.REJECTED: set(),
 }
+# A Resolved or Rejected complaint is locked for staff (DEC-363); only the student can reopen a
+# resolved one (Still not resolved).
+CLOSED_STATUSES = (Status.RESOLVED, Status.REJECTED)
+CLOSED_MESSAGE = "Closed complaints can't be changed."
 NOTE_REQUIRED = {
     Status.RESOLVED: "A resolution note is required.",
     Status.REJECTED: "A rejection reason is required.",
@@ -158,6 +162,8 @@ def respond(actor, complaint, message):
     if not can_manage_complaint(actor, complaint):
         raise PermissionDenied("You cannot respond to this complaint.")
     complaint = _locked(complaint)
+    if complaint.status in CLOSED_STATUSES:
+        raise ValidationError(CLOSED_MESSAGE)
     message = _text(message)
     if not message:
         raise ValidationError({"message": "Write a response."})

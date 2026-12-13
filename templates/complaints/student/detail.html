@@ -6,7 +6,7 @@
 {% block crumb %}<li class="mono">{{ complaint.reference }}</li>{% endblock %}
 {% block content %}
 <div class="sa-dpage">
-  {% include "includes/ui/detail_hero.html" with tone=tone doodle=complaint.status|status_doodle:"complaint" reference=complaint.reference status_label=complaint.get_status_display title=complaint.title text=complaint.description journey=journey pills_template="complaints/_locked_pill.html" %}
+  {% include "includes/ui/detail_hero.html" with tone=tone doodle=complaint.status|status_doodle:"complaint" reference=complaint.reference status_label=complaint.get_status_display title=complaint.title text=complaint.description journey=journey pills_template="complaints/student/_locked_pill.html" %}
 
   <div class="sa-dmain">{% include "complaints/_timeline.html" %}</div>
 
