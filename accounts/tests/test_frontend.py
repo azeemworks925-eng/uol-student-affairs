@@ -410,9 +410,15 @@ class LandingPageTests(TestCase):
         # The phone menu is a native <details>; the FAQ answers too.
         self.assertIn('<details class="sa-pnav-menu"', html)
         self.assertGreaterEqual(html.count("<details>"), 3)
-        # The hero's panel is the campus skyline alone (DEC-356); the How it works track is decorative.
-        self.assertIn('<div class="sa-campus">', html)
-        self.assertIn('<svg data-doodle="climbing-wall"', html)
+        # The hero's picture is a slideshow of the four campus scenes (DEC-366); without JavaScript the
+        # first stays and the controls are hidden. The How it works track is decorative.
+        self.assertIn('data-slider role="group" aria-roledescription="slideshow"', html)
+        self.assertIn('<div class="sa-slide is-active" data-slide', html)
+        for scene in ("climbing-wall", "campus-curved", "campus", "campus-blocks"):
+            self.assertIn(f'<svg data-doodle="{scene}" class="sa-art sa-art--slide"', html)
+        self.assertEqual(html.count('class="sa-slide is-active"'), 1)
+        self.assertIn('data-slider-pause aria-pressed="false" aria-label="Pause slideshow"', html)
+        self.assertEqual(html.count("data-slide-to="), 4)
         self.assertIn('<div class="sa-hw-track" aria-hidden="true">', html)
         # How it works: no plane; a document, a clock and a check; it plays once, from JavaScript.
         self.assertNotIn("sa-hw-plane", html)
@@ -420,10 +426,22 @@ class LandingPageTests(TestCase):
         for icon in ("#i-file", "#i-clock", "#i-check"):
             self.assertIn(f'<span class="sa-hw-node" aria-hidden="true"><svg class="sa-i" aria-hidden="true" focusable="false"><use href="{icon}"/>', html)
 
-    def test_footer_links_the_repository_and_has_no_invented_contact(self):
+    def test_footer_has_the_university_contact_and_the_repository(self):
+        # DEC-366 (teacher feedback, 13 Dec): the university's own contact details, as published on uol.edu.pk.
         html = self.client.get(reverse("home")).content.decode()
         self.assertIn('href="https://github.com/azeemworks925-eng/uol-student-affairs"', html)
-        self.assertNotIn("mailto:", html)
+        self.assertIn("1-Km Defence Road, Near Bhuptian Chowk, Lahore, Pakistan 54792", html)
+        self.assertIn('href="tel:+9242111865865"', html)
+        self.assertIn('href="mailto:info@uol.edu.pk"', html)
+        self.assertIn('href="https://uol.edu.pk/"', html)
+        # Section links point at the home page, so they work from the sign-in and error pages too.
+        self.assertIn('href="/#how"', html)
+
+    def test_cards_carry_their_module_pictures(self):
+        html = self.client.get(reverse("home")).content.decode()
+        for name in ("banner-complaints", "banner-voice", "banner-meetings", "banner-issues",
+                     "banner-students", "banner-crgr", "banner-staff", "banner-departments"):
+            self.assertIn(f'<svg data-doodle="{name}" class="sa-art sa-art--card"', html)
 
     @override_settings(SOCIALACCOUNT_PROVIDERS=GOOGLE_PROVIDERS)
     def test_sign_in_is_one_csrf_protected_post(self):
