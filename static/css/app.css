@@ -2170,7 +2170,7 @@ html:has(.sa-pub) { scroll-behavior: smooth; scroll-padding-top: 80px; }
   .sa-stat-row > .sa-stat { flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 0; min-height: 44px; padding: 8px 8px 9px; border-radius: var(--r-md); }
   .sa-stat-row .sa-stat-icon, .sa-stat-row .sa-stat-context { display: none; }
   .sa-stat-row .sa-stat-value { font-size: 1.25rem; }
-  .sa-stat-row .sa-stat-label { font-size: var(--fs-caption); line-height: 1.25; overflow-wrap: anywhere; }
+  .sa-stat-row .sa-stat-label { font-size: var(--fs-caption); line-height: 1.25; overflow-wrap: normal; hyphens: auto; } /* a long word wraps with a hyphen, never mid-word without one ("Represente / d") */
   .sa-listbar { flex-wrap: nowrap; }
   .sa-listbar > .sa-seg { flex: 0 1 auto; min-width: 0; }
   .sa-listbar-end { flex: none; }
