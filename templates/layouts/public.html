@@ -5,7 +5,7 @@
 <div class="sa-public">
   {% block header %}
   <header class="sa-public-head">
-    <a class="sa-wordmark" href="{% url 'home' %}"><small>UOL</small><span>Student Affairs</span></a>
+    <a class="sa-wordmark" href="{% url 'home' %}">{% include "includes/ui/brand_mark.html" %}<span class="sa-wordmark-words"><small>UOL</small><span>Student Affairs</span></span></a>
   </header>
   {% endblock %}
   {% block main %}{% endblock %}
