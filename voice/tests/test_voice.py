@@ -285,15 +285,15 @@ class StudentPageLayoutTests(VoiceTestCase):
         html = self.client.get(self.url).content.decode()
         for line in self.LINES:
             self.assertIn(line.replace("'", "&#x27;"), html)
-        for doodle in ("voice-question", "voice-idea", "voice-feedback"):
+        for doodle in ("voice-idea", "voice-question", "voice-feedback"):
             self.assertIn(f'<svg data-doodle="{doodle}"', html)
 
     def test_no_submissions_shows_the_large_empty_state(self):
         html = self.client.get(self.url).content.decode()
         self.assertIn("Your submissions", html)
         self.assertIn('<svg data-doodle="voice-empty" class="sa-art sa-art--l"', html)
-        self.assertIn("Your questions, ideas and feedback will appear here", html)
-        self.assertIn("Only you and your Batch Advisors can see them.", html)
+        self.assertIn("Your ideas, questions and feedback will appear here", html)
+        self.assertIn("Only you, your Batch Advisors and the department head can see them.", html)
         self.assertIn(f'href="{reverse("student_voice_new")}?type=question">Ask your first question</a>', html)
 
     def test_submissions_show_newest_first_with_the_cards_still_on_top(self):

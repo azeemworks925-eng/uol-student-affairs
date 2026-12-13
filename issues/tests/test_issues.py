@@ -87,12 +87,12 @@ class RaisingTests(IssueTestCase):
         self.assertEqual(self.page(self.cr, "student_issue_new").status_code, 404)
 
     def test_validation_limits_after_trimming(self):
-        for title, description in (("abcd", DESCRIPTION), ("   abcd   ", DESCRIPTION), ("x" * 121, DESCRIPTION),
+        for title, description in (("abcd", DESCRIPTION), ("   abcd   ", DESCRIPTION), ("Projector", DESCRIPTION), ("x" * 121, DESCRIPTION),
                                    (TITLE, "x" * 19), (TITLE, " " * 30), (TITLE, "x" * 2001)):
             with self.subTest(title=title[:8], length=len(description)), self.assertRaises(ValidationError):
                 self.publish(title=title, description=description)
         self.assertEqual(len(self.publish(title="x" * 120, description="y" * 2000).description), 2000)
-        self.assertEqual(self.publish(title="  Five!  ", description="z" * 20).title, "Five!")
+        self.assertEqual(self.publish(title="  Ten chars!  ", description="z" * 20).title, "Ten chars!")  # DEC-363: 10
 
     def test_browser_line_endings_count_as_one_character(self):
         text = "\r\n".join(["x" * 99] * 20)  # 2019 characters as sent, 1999 as stored
@@ -365,7 +365,7 @@ class VisibilityTests(IssueTestCase):
         self.assertContains(home, issue.reference)
         board = home.content.decode().split('id="board-title"')[1].split("</section>")[0]
         self.assertIn(reverse("student_issue_support", args=[issue.reference]), board)  # still open for support
-        self.assertNotIn("Under review", board)
+        self.assertNotIn("Under Review", board)
 
     def test_inactive_cohort_issue_leaves_the_noticeboard(self):
         issue = self.publish()

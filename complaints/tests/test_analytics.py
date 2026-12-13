@@ -161,7 +161,7 @@ class WindowAndAggregationTests(OverviewTestCase):
         overview, region = self.overview()
         self.assertEqual((overview.resolved.count, overview.not_resolved.count), (2, 4))
         self.assertEqual([(p.label, p.count) for p in overview.not_resolved_parts],
-                         [("Received", 1), ("Under review", 2), ("Rejected", 1)])
+                         [("Received", 1), ("Under Review", 2), ("Rejected", 1)])
         self.assertEqual(overview.resolved.count + overview.not_resolved.count, overview.total)
         self.assertEqual(overview.status_takeaway, "2 of 6 resolved (33%).")
         # Rejected complaints are never described as awaiting action (DEC-313).
@@ -176,7 +176,7 @@ class WindowAndAggregationTests(OverviewTestCase):
         overview, region = self.overview()
         cohort_b = (self.a["other_batch"].pk, self.a["semester"].pk, self.a["section"].pk)
         cell = next(c for c in overview.cohorts if c.label.startswith("Spring 2025"))
-        self.assertEqual(cell.url, f"{LIST}?cohort={cohort_value(*cohort_b)}&term={self.term.pk}")
+        self.assertEqual(cell.url, f"{LIST}?cohort={cohort_value(*cohort_b)}&term={self.term.pk}&status=all")
         response = self.client.get(cell.url)
         self.assertEqual(response.context["page"].paginator.count, cell.count)
         category = next(c for c in overview.categories if c.label == "Analytics Other")

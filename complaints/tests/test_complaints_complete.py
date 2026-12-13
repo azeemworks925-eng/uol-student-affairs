@@ -84,7 +84,7 @@ class StaffSortTests(CompleteTestCase):
     def test_every_sort_option(self):
         a1, z1, a2, z2 = (c.reference for c in (self.a1, self.z1, self.a2, self.z2))
         expected = {
-            "": [a1, z2, z1, a2],  # latest activity: a1 (day 5), then the day-4 status changes
+            "": [a1, z1, a2, z2],  # staff default: oldest first (DEC-363)
             "activity": [a1, z2, z1, a2],
             "newest": [z2, a2, z1, a1],
             "oldest": [a1, z1, a2, z2],
@@ -93,11 +93,12 @@ class StaffSortTests(CompleteTestCase):
             # Test Academic (a1, z2 by latest activity), then Test Other (z1, a2)
             "category": [a1, z2, z1, a2],
             "cohort": [a1, z2, z1, a2],  # one cohort: latest activity breaks the tie
-            "nonsense": [a1, z2, z1, a2],
+            "nonsense": [a1, z1, a2, z2],
         }
         for sort, order in expected.items():
             with self.subTest(sort=sort):
-                self.assertEqual(refs(self.client.get(ADVISOR_LIST, {"sort": sort})), order)
+                # status=all: every status; the default Open tab is covered in test_advisor_workspace.
+                self.assertEqual(refs(self.client.get(ADVISOR_LIST, {"sort": sort, "status": "all"})), order)
 
     def test_super_admin_cohort_sort(self):
         self.client.force_login(self.admin)
@@ -112,10 +113,11 @@ class StaffSortTests(CompleteTestCase):
         for i in range(PAGE_SIZE + 1):
             with at(6, i):
                 submit(self.ali, self.categories["academic"], title=f"Bulk {i}")
-        response = self.client.get(ADVISOR_LIST, {"sort": "oldest", "category": self.categories["academic"].pk})
+        params = {"status": "all", "sort": "oldest", "category": self.categories["academic"].pk}
+        response = self.client.get(ADVISOR_LIST, params)
         self.assertEqual(refs(response)[0], self.a1.reference)
-        self.assertContains(response, f'href="?category={self.categories["academic"].pk}&amp;sort=oldest&amp;page=2"')
-        second = self.client.get(ADVISOR_LIST, {"sort": "oldest", "category": self.categories["academic"].pk, "page": 2})
+        self.assertContains(response, f'href="?status=all&amp;category={self.categories["academic"].pk}&amp;sort=oldest&amp;page=2"')
+        second = self.client.get(ADVISOR_LIST, {**params, "page": 2})
         self.assertEqual(len(refs(second)), 3)  # 23 academic complaints in the cohort
 
     def test_query_count_does_not_grow_with_rows(self):
@@ -216,7 +218,7 @@ class TrieSearchTests(CompleteTestCase):
         }
         for q, expected in cases.items():
             with self.subTest(q=q):
-                self.assertEqual(set(refs(self.client.get(ADVISOR_LIST, {"q": q}))), expected)
+                self.assertEqual(set(refs(self.client.get(ADVISOR_LIST, {"q": q, "status": "all"}))), expected)
 
     def test_reference_and_title_search_still_work(self):
         self.client.force_login(self.admin)
