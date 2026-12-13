@@ -1,7 +1,7 @@
 """
 `python manage.py seed_demo`: realistic demo data for local development and the course demo.
 
-- Runs only when DEBUG is True (never on a production settings file).
+- Runs only when DEBUG is True or on a demo server (UOL_DEMO_MODE, DEC-368); never on a real production server.
 - Safe to run again: everything is looked up first and created only if missing; a complaint
   that already exists (same student and title) is left exactly as it is.
 - Keeps the existing demo accounts (demo.admin@se.uol.edu.pk, demo.advisor@se.uol.edu.pk,
@@ -218,11 +218,11 @@ SECTION_ISSUES = [
 
 
 class Command(BaseCommand):
-    help = "Create demo data for local development (DEBUG only). Safe to run again."
+    help = "Create demo data for local development or a demo server (DEBUG or UOL_DEMO_MODE only). Safe to run again."
 
     def handle(self, *args, **options):
-        if not settings.DEBUG:
-            raise CommandError("seed_demo only runs when DEBUG is True. It is for local demo data only.")
+        if not (settings.DEBUG or settings.DEMO_MODE):
+            raise CommandError("seed_demo only runs when DEBUG or UOL_DEMO_MODE is True. It is for demo data only.")
         self.created = []
         self.now = timezone.now()
         with transaction.atomic():
