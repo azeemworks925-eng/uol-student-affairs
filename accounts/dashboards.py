@@ -78,40 +78,29 @@ def stat(value, label, icon, tone, url=""):
 # --- Chart geometry ------------------------------------------------------------------------------
 
 def _nice_max(value):
-    """A round axis maximum at or above `value`, always divisible by two."""
+    """A round axis maximum at or above `value`, always a whole even number."""
     value = max(value, 2)
     magnitude = 10 ** (len(str(value)) - 1)
-    for step in (1, 2, 4, 6, 8, 10):
+    for step in (1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10):
         candidate = magnitude * step
-        if candidate >= value and candidate % 2 == 0:
-            return candidate
+        if candidate >= value and candidate == int(candidate) and candidate % 2 == 0:
+            return int(candidate)
     return magnitude * 10
+
+
+HEADROOM_PERCENT = 15  # the line chart's top is at least 15% above the highest week, so the peak is never clipped (DEC-364)
 
 
 def _number(value):
     return f"{value:.2f}".rstrip("0").rstrip(".")
 
 
-def _smooth(points):
-    """A smooth curve through the points (Catmull-Rom as cubic Béziers), kept inside the box."""
-    xy = [(float(p["x"]), float(p["y"])) for p in points]
-    if len(xy) < 3:
-        return "M" + " L".join(f"{_number(x)} {_number(y)}" for x, y in xy)
-    path = [f"M{_number(xy[0][0])} {_number(xy[0][1])}"]
-    for i in range(len(xy) - 1):
-        p0, p1, p2 = xy[max(i - 1, 0)], xy[i], xy[i + 1]
-        p3 = xy[min(i + 2, len(xy) - 1)]
-        c1 = (p1[0] + (p2[0] - p0[0]) / 6, min(max(p1[1] + (p2[1] - p0[1]) / 6, 0), 100))
-        c2 = (p2[0] - (p3[0] - p1[0]) / 6, min(max(p2[1] - (p3[1] - p1[1]) / 6, 0), 100))
-        path.append(f"C{_number(c1[0])} {_number(c1[1])} {_number(c2[0])} {_number(c2[1])} {_number(p2[0])} {_number(p2[1])}")
-    return " ".join(path)
-
-
 def line_chart(labels, values):
-    """Geometry for the area chart partial in a 100 x 100 box; None when there is nothing to plot."""
+    """Geometry for the area chart partial in a 100 x 100 box; None when there is nothing to plot.
+    Straight segments from week to week (no smoothing between weeks, DEC-364)."""
     if not any(values):
         return None
-    top = _nice_max(max(values))
+    top = _nice_max(-(-max(values) * (100 + HEADROOM_PERCENT) // 100))
     count = len(values)
     points = []
     for index, (label, value) in enumerate(zip(labels, values)):
@@ -120,11 +109,10 @@ def line_chart(labels, values):
         points.append({"x": _number(x), "y": _number(y), "label": label, "value": value,
                        "edge": "is-flip" if x > 66 else ("is-start" if x < 34 else "")})
     middle = labels[count // 2]
-    smooth = _smooth(points)
+    path = "M" + " L".join(f"{p['x']} {p['y']}" for p in points)
     return {
-        "path": "M" + " L".join(f"{p['x']} {p['y']}" for p in points),
-        "smooth": smooth,
-        "area": f"{smooth} L{points[-1]['x']} 100 L{points[0]['x']} 100 Z",
+        "path": path,
+        "area": f"{path} L{points[-1]['x']} 100 L{points[0]['x']} 100 Z",
         "points": points,
         "y_ticks": [top, top // 2, 0],
         "x_labels": [labels[0], middle, labels[-1]] if count > 2 else list(labels),
@@ -132,9 +120,10 @@ def line_chart(labels, values):
     }
 
 
-def bar_rows(rows):
-    """Adds each row's width, scaled to the largest value shown."""
-    top = max((row["value"] for row in rows), default=0)
+def bar_rows(rows, total=None):
+    """Adds each row's width: its share of `total` when given (so the bar matches the percentage
+    beside it, DEC-364), otherwise scaled to the largest value shown."""
+    top = total if total is not None else max((row["value"] for row in rows), default=0)
     return [{**row, "width": _number(row["value"] * 100 / top) if top else "0"} for row in rows]
 
 
@@ -244,7 +233,7 @@ def super_admin_dashboard(user, overview):
         "category_bars": bar_rows([
             {"label": c.label, "value": c.count, "note": c.percent_label, "url": c.url, "inactive": c.inactive}
             for c in overview.categories
-        ]),
+        ], total=total),
         "section_bars": bar_rows([
             {"label": c.short_label, "title": c.label, "value": c.count, "url": c.url} for c in overview.cohorts
         ]),

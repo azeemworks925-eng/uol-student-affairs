@@ -323,8 +323,8 @@ class ChartGeometryTests(SimpleTestCase):
     def test_line_chart(self):
         self.assertIsNone(line_chart(["a", "b"], [0, 0]))
         chart = line_chart(["a", "b", "c"], [0, 2, 4])
-        self.assertEqual(chart["y_ticks"], [4, 2, 0])
-        self.assertEqual(chart["path"], "M0 100 L50 50 L100 0")
+        self.assertEqual(chart["y_ticks"], [6, 3, 0])  # 4 + 15% headroom, rounded up (DEC-364)
+        self.assertEqual(chart["path"], "M0 100 L50 66.67 L100 33.33")
         self.assertEqual(chart["desc"], "a: 0; b: 2; c: 4")
 
     def test_bars_scale_to_the_largest_value(self):
