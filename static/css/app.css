@@ -2194,6 +2194,9 @@ html.sa-kept .sa-page, html.sa-kept .sa-page * { animation: none; }
    larger invisible hit area. */
 @media (max-width: 767.98px) {
   .sa-pill--remove, .sa-pill--reset, .sa-cal-status .sa-pill { height: 44px; padding: 0 14px; }
+  /* A long filter name ("Class: DEMO — Fall 2026 · Semester 4 · Section DEMO-A") wraps inside the screen
+     instead of running off its right edge (full audit, 14 Dec). */
+  .sa-pill--remove { max-width: 100%; height: auto; min-height: 44px; white-space: normal; text-align: left; }
   .sa-copy { position: relative; }
   .sa-copy::after { content: ""; position: absolute; inset: -8px; }
 }
