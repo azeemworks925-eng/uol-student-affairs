@@ -236,10 +236,15 @@ class NotifyValidationTests(FoundationTestCase):
             "voice": ("voice.submission", {"student_voice_detail"}),
             "meeting": ("meetings.meetingevent", {"student_meeting_detail"}),
             "issue": ("issues.issueevent", {"student_issue_detail"}),
+            # Batch Advisor notifications (DEC-369)
+            "staff.complaint": ("complaints.complaintevent", {"advisor_complaint_detail"}),
+            "staff.meeting": ("meetings.meetingevent", {"advisor_meeting_detail"}),
+            "staff.voice": ("voice.submission", {"advisor_voice_detail"}),
+            "staff.issue": ("issues.issueevent", {"advisor_issue_detail"}),
         }
         for key, notification_type in registry.REGISTRY.items():
             with self.subTest(type=key):
-                source_model, destinations = expected[key.split(".")[0]]
+                source_model, destinations = expected.get(key) or expected[key.split(".")[0]]
                 self.assertEqual(notification_type.source_model, source_model)
                 self.assertEqual(notification_type.destinations, destinations)
 

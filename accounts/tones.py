@@ -94,6 +94,11 @@ NOTIFICATION_TONES = {
     "issue.published": RECEIVED,
     "issue.response": RECEIVED,
     "issue.resolved": RESOLVED,
+    # Batch Advisor notifications (DEC-369)
+    "staff.complaint": RECEIVED,
+    "staff.meeting": REVIEW,
+    "staff.voice": RECEIVED,
+    "staff.issue": RECEIVED,
 }
 NOTIFICATION_ICONS = {"complaint": "file", "voice": "voice", "meeting": "calendar", "issue": "hand"}
 
@@ -155,5 +160,9 @@ def notification_tone(event_type):
     return NOTIFICATION_TONES.get(str(event_type or ""), NEUTRAL)
 
 
+STAFF_ICONS = {"staff.complaint": "file", "staff.meeting": "calendar", "staff.voice": "voice", "staff.issue": "hand"}
+
+
 def notification_icon(event_type):
-    return NOTIFICATION_ICONS.get(str(event_type or "").split(".", 1)[0], "bell")
+    event_type = str(event_type or "")
+    return STAFF_ICONS.get(event_type) or NOTIFICATION_ICONS.get(event_type.split(".", 1)[0], "bell")

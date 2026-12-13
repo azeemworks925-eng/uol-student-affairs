@@ -285,11 +285,11 @@ class ClosedComplaintTests(WorkspaceTestCase):
             complaint.refresh_from_db()
             with self.subTest(status=complaint.status):
                 events = complaint.events.count()
-                with self.assertRaisesMessage(ValidationError, "Closed complaints can't be changed."):
+                with self.assertRaisesMessage(ValidationError, "Closed complaints can't get new responses or status changes."):
                     services.respond(self.advisor, complaint, "One more thing to add.")
                 # The view explains and changes nothing (staff_action's refusal message).
                 response = self.client.post(action("respond", complaint), {"message": "One more thing to add."}, follow=True)
-                self.assertContains(response, "Closed complaints can&#x27;t be changed.")
+                self.assertContains(response, "Closed complaints can&#x27;t get new responses or status changes.")
                 response = self.client.post(action("status", complaint), {
                     "new_status": Status.UNDER_REVIEW, "note": "", "expected_status": complaint.status})
                 self.assertEqual(response.status_code, 400)  # no transition is offered from a closed status
@@ -299,12 +299,12 @@ class ClosedComplaintTests(WorkspaceTestCase):
     def test_the_buttons_are_disabled_with_the_reason(self):
         html = self.client.get(detail(self.mine)).content.decode()
         self.assertIn('data-dialog-open="dialog-respond">Respond</button>', html)
-        self.assertNotIn("Closed complaints can't be changed.", html)
+        self.assertNotIn("Closed complaints can't get new responses or status changes.", html)
         services.change_status(self.advisor, self.mine, Status.RESOLVED, "Lab hours were extended.")
         html = self.client.get(detail(self.mine)).content.decode()
         self.assertIn('disabled aria-describedby="closed-note">Respond</button>', html)
         self.assertIn('disabled aria-describedby="closed-note">Update status</button>', html)
-        self.assertIn("Closed complaints can't be changed.", html)
+        self.assertIn("Closed complaints can't get new responses or status changes.", html)
 
 
 class StatusUpdateTests(WorkspaceTestCase):

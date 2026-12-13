@@ -578,7 +578,9 @@
     if (!dialog || !dialog.showModal) return;
     dialogOpener = opener || document.activeElement;
     dialog.showModal();
-    var first = dialog.querySelector("[autofocus], input:not([type='hidden']):not([disabled]), select, textarea, button:not([data-dialog-close])");
+    // A dialog reopened with errors puts the cursor in the first field that needs fixing (audit, 14 Dec).
+    var first = dialog.querySelector("[aria-invalid='true'], .is-invalid") ||
+      dialog.querySelector("[autofocus], input:not([type='hidden']):not([disabled]), select, textarea, button:not([data-dialog-close])");
     if (first) first.focus();
   }
   each("[data-dialog-open]", function (button) {

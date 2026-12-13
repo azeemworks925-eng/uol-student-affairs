@@ -339,6 +339,7 @@ class AdvisorActionTests(IssueTestCase):
         self.assertEqual(self.fresh(issue).status, Status.RECEIVED)
 
 
+@override_settings(ADVISOR_NOTIFICATIONS=False)  # student-side rules; the advisor side: notifications/tests/test_staff.py
 class VisibilityTests(IssueTestCase):
     def responded(self):
         issue = self.publish()
@@ -440,6 +441,7 @@ class VisibilityTests(IssueTestCase):
         self.assertNotEqual(self.page(self.advisor, "super_admin_issue_detail", issue.reference).status_code, 200)
 
 
+@override_settings(ADVISOR_NOTIFICATIONS=False)  # student-side rules; the advisor side: notifications/tests/test_staff.py
 class NotificationTests(IssueTestCase):
     def recipients(self, event_type):
         return set(Notification.objects.filter(event_type=event_type).values_list("recipient_id", flat=True))

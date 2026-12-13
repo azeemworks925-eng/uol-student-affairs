@@ -100,7 +100,7 @@ def decorate(meetings, viewer=None, now=None):
         meeting.has_started = meeting.starts_at is not None and meeting.starts_at <= now
         # Option A: both links go through permission-checked views (meetings.views.meeting_google_calendar
         # and meeting_ics), which 404 for anyone who may not see the meeting.
-        has_links = viewer is not None and meeting.is_confirmed
+        has_links = viewer is not None and meeting.is_confirmed and not meeting.has_started  # no "Add to calendar" for the past
         meeting.calendar_url = reverse("meeting_google_calendar", args=[meeting.pk]) if has_links else ""
         meeting.ics_url = reverse("meeting_ics", args=[meeting.pk]) if has_links else ""
     return meetings

@@ -1,1 +1,1 @@
-{% include "includes/ui/lock_pill.html" with kind="locked" %}
+{% if request.user.is_student %}{% include "includes/ui/lock_pill.html" with kind="locked" %}{% endif %}

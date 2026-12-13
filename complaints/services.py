@@ -15,6 +15,8 @@ from accounts.models import StudentProfile, User
 from dsa.edit_distance import find_similar
 
 from .models import Complaint, ComplaintCategory, ComplaintEvent, ComplaintSubcategory
+from notifications import staff as staff_notifications
+
 from .notifications import notify_student
 from .permissions import advisor_has_cohort, can_manage_complaint, is_complaint_owner
 
@@ -33,7 +35,7 @@ STAFF_TRANSITIONS = {
 # A Resolved or Rejected complaint is locked for staff (DEC-363); only the student can reopen a
 # resolved one (Still not resolved).
 CLOSED_STATUSES = (Status.RESOLVED, Status.REJECTED)
-CLOSED_MESSAGE = "Closed complaints can't be changed."
+CLOSED_MESSAGE = "Closed complaints can't get new responses or status changes."
 NOTE_REQUIRED = {
     Status.RESOLVED: "A resolution note is required.",
     Status.REJECTED: "A rejection reason is required.",
@@ -55,6 +57,7 @@ def _record(complaint, actor, kind, **fields):
     event = ComplaintEvent(complaint=complaint, actor=actor, kind=kind, **fields)
     event.full_clean(exclude=["complaint", "actor", "responsible"])
     event.save()
+    staff_notifications.complaint_event(event)  # DEC-369: the class's advisors hear what students start
     return event
 
 

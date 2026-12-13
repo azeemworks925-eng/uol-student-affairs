@@ -26,6 +26,8 @@ from .models import (
     IssueEvent,
     Support,
 )
+from notifications import staff as staff_notifications
+
 from .notifications import notify_published, notify_representatives
 from .permissions import can_act, is_cohort_student
 
@@ -91,6 +93,7 @@ def publish_issue(user, *, title, description):
     issue.save(update_fields=["reference"])
     event = IssueEvent.objects.create(issue=issue, kind=Kind.RAISED, actor=user)
     notify_published(issue, event)
+    staff_notifications.issue_published(issue, event)  # DEC-369
     return issue
 
 

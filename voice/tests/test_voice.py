@@ -6,7 +6,7 @@ from unittest import mock
 from django.contrib.admin.sites import site
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import IntegrityError, transaction
-from django.test import RequestFactory, TestCase
+from django.test import RequestFactory, TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
@@ -361,6 +361,7 @@ class AdvisorWorkspaceTests(VoiceTestCase):
         self.assertContains(self.client.get(self.url), "No classes yet")
 
 
+@override_settings(ADVISOR_NOTIFICATIONS=False)  # student-side rules; the advisor side: notifications/tests/test_staff.py
 class NotificationTests(VoiceTestCase):
     def test_answer_notifies_only_the_student_and_links_to_the_submission(self):
         submission = services.answer(self.advisor, self.submit(), "On Friday.")
