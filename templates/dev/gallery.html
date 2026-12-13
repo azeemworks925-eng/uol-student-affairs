@@ -88,7 +88,7 @@
       {% include "includes/ui/filter_chip.html" with label="Status" param="status" choices=choices current="under_review" %}
       <label class="visually-hidden" for="gallery-sort-{{ theme }}">Sort</label>
       <select class="form-select" id="gallery-sort-{{ theme }}" data-filter data-label="Sort"><option value="newest">Newest</option><option value="oldest">Oldest</option></select>
-      {% include "includes/ui/pill.html" with label="Status: Under review" remove_url="#" %}
+      {% include "includes/ui/pill.html" with label="Status: Under Review" remove_url="#" %}
       <a class="sa-pill sa-pill--reset sa-tone--accent" href="#"><svg class="sa-i" aria-hidden="true"><use href="#i-reset"/></svg>Reset · 2</a>
       <div class="sa-controls-end">{% include "includes/ui/view_toggle.html" with key="gallery" %}</div>
     </div>
@@ -105,13 +105,13 @@
 
   <div class="sa-stats">
     {% include "includes/ui/stat.html" with value=16 label="Open complaints" icon="file" tone="received" url="#" %}
-    {% include "includes/ui/stat.html" with value=7 label="Under review" icon="clock" tone="review" url="#" selected=True %}
+    {% include "includes/ui/stat.html" with value=7 label="Under Review" icon="clock" tone="review" url="#" selected=True %}
     {% include "includes/ui/stat.html" with value=42 label="Resolved" icon="check" tone="resolved" hint="This term" %}
     {% include "includes/ui/stat.html" with value=3 label="Rejected" icon="x" tone="rejected" %}
   </div>
 
   <ul class="sa-cgrid">
-    {% include "includes/ui/card_item.html" with url="#" icon="file" title="Projector in Lab 3 has not worked for two weeks" sub="CMP-2026-00012 · Labs and equipment" status="under_review" status_label="Under review" progress="0.5" f1_label="Updated" f1_value="2h ago" f2_label="Cohort" f2_value="DEMO-A · S4" %}
+    {% include "includes/ui/card_item.html" with url="#" icon="file" title="Projector in Lab 3 has not worked for two weeks" sub="CMP-2026-00012 · Labs and equipment" status="under_review" status_label="Under Review" progress="0.5" f1_label="Updated" f1_value="2h ago" f2_label="Cohort" f2_value="DEMO-A · S4" %}
     {% include "includes/ui/card_item.html" with url="#" icon="hand" title="Water cooler on the second floor" sub="CI-2026-00003" status="resolved" status_label="Resolved" progress="1" f1_label="Supporters" f1_value="18" %}
     {% include "includes/ui/card_item.html" with url="#" icon="voice" pastel="lavender" title="Could the library stay open later during exams?" status="waiting" status_label="Waiting" progress="0.2" f1_label="Type" f1_value="Idea" %}
   </ul>

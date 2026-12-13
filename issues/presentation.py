@@ -115,7 +115,7 @@ def issue_stats(issues):
     return [
         {"value": sum(1 for i in rows if i.status == Status.RECEIVED), "label": "Received", "icon": "inbox",
          "tone": STATUS_TONES[Status.RECEIVED], "param": "status", "filter": Status.RECEIVED},
-        {"value": sum(1 for i in rows if i.status == Status.UNDER_REVIEW), "label": "Under review", "icon": "clock",
+        {"value": sum(1 for i in rows if i.status == Status.UNDER_REVIEW), "label": "Under Review", "icon": "clock",
          "tone": STATUS_TONES[Status.UNDER_REVIEW], "param": "status", "filter": Status.UNDER_REVIEW},
         {"value": sum(1 for i in rows if i.status == Status.RESOLVED), "label": "Resolved", "icon": "check",
          "tone": STATUS_TONES[Status.RESOLVED], "param": "status", "filter": Status.RESOLVED},
