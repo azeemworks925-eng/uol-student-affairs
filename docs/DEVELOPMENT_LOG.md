@@ -12,6 +12,12 @@ Rules:
 
 ---
 
+## 2026-12-13 — Campus art r12 from the owner's photos (DEC-367)
+
+Branch `art/ee-building-facade`. The EE building now matches the photos: brick behind light grey pillars, wide blue three-pane windows, a blank brick left wall, dark grey arches. The mosque's minaret balcony no longer shows sky through its railing. Regenerated with `docs/design/campus_scenes.py` (the other scenes byte-identical). Two art tests updated (the arch colour class; the total doodle budget 90 KB to 92 KB). Full suite: 1471 OK, 35 skipped. Checked in Chrome on the public home slideshow and the Batch Advisor home hero.
+
+---
+
 ## 2026-12-13 — Public home after teacher feedback (DEC-366)
 
 Branch `feat/home-slider-footer`. No new dependencies, no migrations.

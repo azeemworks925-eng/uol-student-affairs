@@ -209,7 +209,9 @@ def mosque():
     b.append(path("wl wc", f"M{n(cx - 8)} 188L{n(cx - 6.5)} 70H{n(cx + 6.5)}L{n(cx + 8)} 188Z"))
     b.append(path("wx", "".join(f"M{n(cx - 7.6 + (y - 70) * 0)} {y}h{n(15)}" for y in (110, 150))))
     b.append(rect("wl wv", cx - 10, 64, 20, 6))
-    b.append(path("wx", f"M{n(cx - 9)} 64V58H{n(cx + 9)}V64M{n(cx - 3)} 64V58M{n(cx + 3)} 64V58"))
+    # The balcony's railing (r12): a solid cream panel with its posts, so no sky shows through the gap below the cap.
+    b.append(rect("wl wc", cx - 9, 58, 18, 6))
+    b.append(path("wx", f"M{n(cx - 3)} 64V58M{n(cx + 3)} 64V58"))
     b.append(rect("wl wc", cx - 5.5, 40, 11, 18))
     b.append(path("wl wtq", f"M{n(cx - 6.5)} 40Q{n(cx - 6.5)} 26 {n(cx)} 20Q{n(cx + 6.5)} 26 {n(cx + 6.5)} 40Z"))
     b.append(path("wl", f"M{n(cx)} 20V12"))
@@ -271,8 +273,9 @@ def lerp(p, q, t):
 def curved():
     """The EE building (refs 20 to 23), whole and front-on: the full roofline shows under the hero's
     green sky (about three quarters of the hero's height), and both ends are finished corners with a
-    shaded return face. Left to right: a brick-clad end panel, the grey concrete frame with one even
-    window grid, the brick end with piers between two window columns.
+    shaded return face. Left to right: a brick-clad end panel, the frame (r12: brick infill behind light grey
+    concrete pillars, wide three-pane blue windows, a light top storey; the left end a blank brick wall),
+    the brick end with piers between two window columns.
 
     The focal point is the entrance (refs 22, 23), centred at x = 240: a recessed bay two storeys
     high with a coffered soffit, a full-height glass wall with mullions and glass double doors over
@@ -290,28 +293,34 @@ def curved():
         b.append(path("wl wb2", f"M{x} {ROOF}h8V{G}h-8Z") + path("wq", f"M{x} {ROOF}h8V{G}h-8Z"))
     b.append(brick("wb", L0, ROOF, L1 - L0, G - ROOF) + brick("wb", R0, ROOF, R1 - R0, G - ROOF))
     b.append(group("wl wk", [rr(x, ROOF, 5, G - ROOF, 0) for x in (L0, L1 - 5, R0, R1 - 5)]))
-    b.append(rect("wl wk", L1, ROOF, R0 - L1, G - ROOF))
+    # The frame (r12, owner's photos of the EE building, 13 Dec): brick infill behind a grid of light grey
+    # concrete pillars, not a flat grey wall.
+    b.append(brick("wb", L1, ROOF, R0 - L1, G - ROOF))
     # The roofline: a plant room behind the parapet, the white coping over the whole width.
     b.append(rect("wl wk", 206, ROOF - 12, 68, 12))
     b.append(path("wx", f"M210 {ROOF - 8}h60M210 {ROOF - 4}h60"))
     b.append(rect("wl wv", L0 - 10, ROOF - 6, R1 - L0 + 20, 7))
-    # The concrete frame's window grid: 13 columns on one pitch, a window per storey, each with a
-    # mullion; below the recess's top (storeys 1 to 3) the five centre columns give way to the entrance.
-    pitch, ww, wh = 24, 16, 17
-    cents = [L1 + pitch / 2 + pitch * j for j in range(13)]
+    # The frame's bays (r12): 13 columns on one pitch, a light grey pillar between each pair, and per storey a
+    # wide window of three panes in blue glass with brick showing between the floors (refs: the owner's
+    # photos). The top storey is a light grey band. Below the recess's top (storeys 1 to 3) the five
+    # centre bays give way to the entrance.
+    pitch, wh = 24, 17
+    b.append(rect("wl wv2", L1, ROOF, R0 - L1, tops[6] - ROOF))
+    pil = [rr(L1 + pitch * j - 2.5, ROOF, 5, tops[0] - ROOF, 0) for j in range(14)]
+    b.append(group("wl wg", pil))
     wins, mull = [], []
     for k in range(1, 8):
         y = tops[k] + 5
-        for j, c in enumerate(cents):
+        for j in range(13):
             if k <= 3 and 4 <= j <= 8:
                 continue
-            wins.append(rr(c - ww / 2, y, ww, wh, 1))
-            mull.append(f"M{n(c)} {y}v{wh}")
-    b.append(group("wl ww", wins))
-    b.append(path("wx", "".join(mull) + "".join(f"M{L1} {t}H{R0}" for t in tops[1:-1])))
-    # The brick ends' windows: a column at the left panel's inner edge, two columns on the right.
-    for xs in ((62,), (410, 436)):  # each panel its own grid
-        b.append(group("wl ww", [rr(x, tops[k] + 6, 12, 15, 1) for k in range(1, 8) for x in xs]))
+            x0 = L1 + pitch * j + 3.5
+            wins.append(rr(x0, y, pitch - 7, wh, .5))
+            mull.append(f"M{n(x0 + (pitch - 7) / 3)} {y}v{wh}M{n(x0 + 2 * (pitch - 7) / 3)} {y}v{wh}M{n(x0)} {n(y + 6)}h{n(pitch - 7)}")
+    b.append(group("wl wd", wins))
+    b.append(path("wx", "".join(mull)))
+    # The brick ends: the left one a blank brick wall (as on the building); two window columns on the right.
+    b.append(group("wl wd", [rr(x, tops[k] + 6, 12, 15, 1) for k in range(1, 8) for x in (410, 436)]))
     # The ground storey of the frame: a glazed base with even mullions either side of the entrance.
     for x0, x1 in ((L1 + 4, 176), (304, R0 - 4)):
         b.append(rect("wl ww", x0, tops[0] + 6, x1 - x0, G - tops[0] - 6))
@@ -360,8 +369,9 @@ def curved():
             return n(240 + s * (x - 240))
         outer = f"M{X(104)} {G}C{X(96)} 222 {X(112)} 202 {X(152)} 206"   # ends under the canopy's front corner
         inner = f"L{X(158)} 219C{X(126)} 216 {X(116)} 232 {X(117)} {G}Z"
-        b.append(path("wl wv", outer + inner))
-        b.append(path("wl wk", f"M{X(110)} {G}C{X(104)} 228 {X(117)} 210 {X(154)} 211L{X(158)} 219"
+        # r12: dark grey steel, as on the building (the owner's photos): the face in concrete grey, the inner edge darker.
+        b.append(path("wl wk", outer + inner))
+        b.append(path("wl wz", f"M{X(110)} {G}C{X(104)} 228 {X(117)} 210 {X(154)} 211L{X(158)} 219"
                                f"C{X(126)} 216 {X(116)} 232 {X(117)} {G}Z"))
         b.append(rect("wl wk", 240 + s * 129.5 - 7, G - 3, 14, 4, 1))  # the arch's footing
     # The canopy, seen from below: a sloped roof projecting forward (its back edge at the facade, its
