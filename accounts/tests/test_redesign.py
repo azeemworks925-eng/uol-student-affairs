@@ -110,8 +110,7 @@ class ShellTests(RedesignTestCase):
         self.assertIn("<span>Schedule meeting</span>", advisor)
         self.assertNotIn('class="sa-pop sa-new"', advisor)
         admin = self.get(self.admin, "super_admin_home").content.decode()
-        self.assertIn(f'href="{reverse("super_admin_staff")}?new=1" data-create-action>', admin)
-        self.assertIn("<span>Add Batch Advisor</span>", admin)
+        self.assertNotIn("data-create-action", admin)  # DEC-364: no top-bar action for the Super Admin
         self.assertNotIn('class="sa-pop sa-new"', admin)
         student = self.get(self.student, "student_home").content.decode()
         self.assertNotIn("data-create-action", student)
