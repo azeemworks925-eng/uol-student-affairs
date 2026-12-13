@@ -168,9 +168,9 @@ class DoodleFileTests(SimpleTestCase):
 
     def test_doodle_weight_stays_small(self):
         total = sum(len(render_to_string(f"includes/doodles/{p.name}", {}).encode()) for p in self.files())
-        self.assertLess(total, 92_000)  # the inlined logo vector adds about 20 KB (was 72 KB; r8 was 60 KB); the EE facade's pillars (13 Dec) about 1 KB more
+        self.assertLess(total, 102_000)  # 14 Dec: the detailed climbing wall and academic block (owner's photos) add about 8 KB;  # the inlined logo vector adds about 20 KB (was 72 KB; r8 was 60 KB); the EE facade's pillars (13 Dec) about 1 KB more
         for scene in ("campus", "campus-curved", "campus-blocks"):
-            self.assertLess(len(render_to_string(f"includes/doodles/{scene}.html", {}).encode()), 18_000)
+            self.assertLess(len(render_to_string(f"includes/doodles/{scene}.html", {}).encode()), 19_000)  # 14 Dec: the academic block got its photo details
 
 
 def luminance(hex_colour):
@@ -234,7 +234,7 @@ class CampusPanelTests(SimpleTestCase):
 
     def test_the_climbing_wall_carries_the_official_gold_logo(self):
         svg = render_to_string("includes/doodles/climbing-wall.html", {})
-        self.assertLess(len(svg.encode()), 30_000)  # r12: was 25 KB before the logo was inlined as vector paths
+        self.assertLess(len(svg.encode()), 38_000)  # 14 Dec: detailed from the owner's photos (was 30 KB);  # r12: was 25 KB before the logo was inlined as vector paths
         # r12: the clean two-tone gold vector (docs/brand-source/uol-logo-gold.svg) inlined as one group of two paths.
         group = re.search(r'<g class="uol-logo"[^>]*>(.*?)</g>', svg, re.S)
         self.assertIsNotNone(group)
