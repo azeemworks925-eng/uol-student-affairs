@@ -359,6 +359,7 @@ svg.sa-i { width: 18px; height: 18px; flex: none; fill: none; stroke: currentCol
 @media (max-width: 991.98px) { .sa-crumbs { display: none; } }
 @media (max-width: 767.98px) {
   .sa-app { display: block; }
+  .sa-main { min-height: calc(100dvh - var(--sa-topbar-h)); }
   .sa-sidebar { display: none; }
   .sa-page { padding: 16px 16px 24px; }
   .sa-topbar { grid-template-columns: minmax(0, 1fr) auto; gap: 0; padding: 0 4px; }

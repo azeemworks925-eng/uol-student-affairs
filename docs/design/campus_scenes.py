@@ -149,11 +149,11 @@ def double_door(cx, w, top, bottom=GY, cls="wz", canopy=True):
     return "".join(out)
 
 
-def svg(name, comment, body):
+def svg(name, comment, body, vx=0):  # vx: viewBox x, to centre a drawing that does not start at 0
     head = ('<defs><pattern id="sa-wall-brick" width="16" height="8" patternUnits="userSpaceOnUse">'
             '<path class="wm" d="M0 8h16M8 0v4M0 4h16M0 4v4M16 4v4"/></pattern></defs>')
     text = (f"{{# {comment} #}}\n"
-            f'<svg data-doodle="{name}" class="sa-art sa-art--{{{{ size|default:\'hero\' }}}}" viewBox="0 0 480 300" '
+            f'<svg data-doodle="{name}" class="sa-art sa-art--{{{{ size|default:\'hero\' }}}}" viewBox="{vx} 0 480 300" '
             f'preserveAspectRatio="xMaxYMax meet" aria-hidden="true" focusable="false">\n  {head}\n'
             + "".join(f"  {line}\n" for line in body) + "</svg>\n")
     (OUT / f"{name}.html").write_text(text, encoding="utf-8")
@@ -523,7 +523,7 @@ def blocks():
     b.append(flower_bed(184, 250, 280, "wrd"))
     b.append(flower_bed(278, 380, 280, "wy"))
     b.append(flower_bed(-60, 38, 280, "wrd"))
-    svg("campus-blocks", "Student and CR/GR home hero (r8, ref 13): the grey glass-and-concrete block (bands, mullions, water tanks), the centre brick block (window grid, plant room, railing, entrance canopy with doors), the lower brick-and-white block with its door; a flagpole, lamp posts, palms and trees with trunks behind a clipped hedge, flower beds along a lawn. Generated: every grid is computed. No logo.", b)
+    svg("campus-blocks", "Student and CR/GR home hero (r8, ref 13): the grey glass-and-concrete block (bands, mullions, water tanks), the centre brick block (window grid, plant room, railing, entrance canopy with doors), the lower brick-and-white block with its door; a flagpole, lamp posts, palms and trees with trunks behind a clipped hedge, flower beds along a lawn. Generated: every grid is computed. No logo.", b, vx=-21)  # drawn over x 2..438: centred, so the left block is not cut at the edge
 
 
 mosque()

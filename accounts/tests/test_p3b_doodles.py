@@ -94,7 +94,9 @@ class PlacementTests(SimpleTestCase):
                 html = render_to_string("includes/ui/hero.html", {"greeting": "Hello", "doodle": doodle})
                 # One set in the climbing-wall style: the same box, the whole scene fitted and anchored
                 # bottom-right at every width (r9), a drawn ground.
-                self.assertIn(f'<svg data-doodle="{doodle}" class="sa-art sa-art--hero" viewBox="0 0 480 300" '
+                # The same 480 x 300 box; the academic blocks shift it 21 left so the drawing is centred.
+                vx = -21 if doodle == "campus-blocks" else 0
+                self.assertIn(f'<svg data-doodle="{doodle}" class="sa-art sa-art--hero" viewBox="{vx} 0 480 300" '
                               'preserveAspectRatio="xMaxYMax meet"', html)
                 # The ground runs far past both edges of the hero (r8): nothing floats, no rounded lawn bar.
                 self.assertIn('<rect class="wl wn" x="-1600" y="276" width="3600" height="60"/>'
