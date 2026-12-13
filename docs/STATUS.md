@@ -2,7 +2,7 @@
 
 **As of:** 2026-12-14 · **Course demo:** held on 2026-11-26 · **Now:** building toward the final submission
 
-**Visual fixes are done (DEC-364); next: CSS consolidation, then final QA**
+**Feature-complete and live (v1.0, 14 Dec 2026). Final QA done; CSS consolidation is left as known debt.**
 
 An independent BS Software Engineering student project. It is not an official University of
 Lahore system. For the full history, see [`DEVELOPMENT_LOG.md`](DEVELOPMENT_LOG.md); for every
@@ -44,7 +44,8 @@ Every V1 module is merged into `main`:
 | Teacher feedback (13 Dec) | Public home: a 5-second slideshow of the four campus scenes in the hero, pictures on the feature and audience cards, an even Privacy grid, and a footer with the university's official contact details (DEC-366) | Done |
 | Online demo | Live at https://uolstudentaffairs.pythonanywhere.com (DEC-368, docs/DEPLOY.md): SQLite demo data, Google sign-in published, Super Admin and Batch Advisor set by DEMO_STAFF_EMAILS. Renew the free site monthly (Web tab, "Run until 1 month from today"). | Done |
 | Full audit (14 Dec) | Every page as six roles on laptop and phone, light and dark (1,812 loads: no errors); 4,095 privacy probes and a search-leak check (no leaks); end-to-end complaint, meeting and Voice flows. Fixes shipped: filter chip on phones, console error, Locked pill for staff, past-meeting calendar links, dialog focus, closed-complaint wording, notifications empty text, structure names on phones; advisor notifications added (DEC-369) | Done |
-| Final QA | Full pass of every page, every role, light and dark, before the final submission | Not started |
+| Late additions (14 Dec) | Advisor notifications (DEC-369); meetings only Monday to Saturday, 8 AM to 5 PM, and no list flash on Meetings (DEC-370); the paper-plane app logo (DEC-371); photo details on the climbing-wall and academic-block scenes | Done |
+| Final QA | Full pass of every page, every role, light and dark, before the final submission | Done (the 14 Dec audit above) |
 
 Order from 30 Nov (teacher feedback after the 26 Nov demo): **P3a → P4a → P4b → P4c → P4d → P3b → CSS consolidation → final QA.** Updated 2 Dec: **Landing v2 → product fixes → CSS consolidation → final QA.** Updated 13 Dec: visual fixes before CSS consolidation.
 
@@ -76,7 +77,7 @@ and "AC is dead" are real records on the owner's own student account and are kep
 
 ## Last verified commit
 
-`fix/visual-polish` (DEC-364), branched from `main` after PR #46. The full suite with the CI SQLite settings: 1470 tests, all passed, 35 skipped (the MySQL row-lock concurrency tests). Not yet run on the owner's MySQL. The changed pages were checked in headless Chrome at 1366 and 390 wide (and 375 and 360 for the Meetings bar), light and dark, on a throwaway SQLite copy with `seed_demo`. GitHub Actions runs the SQLite suite on the pull request.
+`main` after PR #64 (this status update), tagged `v1.0` (14 Dec 2026). The full suite with the CI SQLite settings: 1477 tests, all passed, 35 skipped (the MySQL row-lock concurrency tests, not yet run on the owner's MySQL after the 14 Dec changes). GitHub Actions ran the suite on every pull request. The live demo runs this commit.
 
 ## Known limitations
 
